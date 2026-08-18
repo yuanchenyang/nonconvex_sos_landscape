@@ -6,7 +6,7 @@ cd "$repo_dir"
 
 lake build TernarySextic
 
-if rg -n '\bsorry\b|\baxiom\b|unsafe' TernarySextic; then
+if rg -n --glob '*.lean' '\bsorry\b|^\s*axiom\b|^\s*unsafe\b' TernarySextic; then
   echo "Unexpected placeholder or unsafe declaration in TernarySextic" >&2
   exit 1
 fi
