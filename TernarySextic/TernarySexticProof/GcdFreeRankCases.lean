@@ -78,4 +78,18 @@ theorem gcdFreeResolution_of_rank_cases
   · exact hres (h4 B p u hsymm hpos hp hu hsocp hli hfactor hrank)
   · exact hres (h5 B p u hsymm hpos hp hu hsocp hli hfactor hrank)
 
+/-- Final analytic assembly, parametrized only by the six algebraic branch
+theorems that remain to be supplied: the common-factor branch and the five
+possible positive ranks of the middle catalecticant. -/
+theorem ternarySextic_rankFive_no_spurious_socp_of_commonFactor_and_rank_cases
+    (hcommon : HasCommonFactorResolutionTheorem)
+    (h1 : HasGcdFreeRankResolutionTheorem 1)
+    (h2 : HasGcdFreeRankResolutionTheorem 2)
+    (h3 : HasGcdFreeRankResolutionTheorem 3)
+    (h4 : HasGcdFreeRankResolutionTheorem 4)
+    (h5 : HasGcdFreeRankResolutionTheorem 5) :
+    TernarySexticRankFiveNoSpuriousSOCP :=
+  ternarySextic_rankFive_no_spurious_socp_of_structural_cases
+    hcommon (gcdFreeResolution_of_rank_cases h1 h2 h3 h4 h5)
+
 end TernarySextic
