@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Algebra.MvPolynomial.Degrees
+import Mathlib.Data.Real.Basic
+import Mathlib.LinearAlgebra.BilinearForm.Properties
+import Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 set_option autoImplicit false
 set_option warningAsError true
