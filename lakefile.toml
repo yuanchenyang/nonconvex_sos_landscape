@@ -4,6 +4,7 @@ keywords = ["math", "sos", "lean"]
 defaultTargets = [
   "TernaryQuartic",
   "QuaternaryQuartic",
+  "TernarySextic",
 ]
 
 [leanOptions]
@@ -23,3 +24,7 @@ globs = ["TernaryQuartic.+"]
 [[lean_lib]]
 name = "QuaternaryQuartic"
 globs = ["QuaternaryQuartic.+"]
+
+[[lean_lib]]
+name = "TernarySextic"
+globs = ["TernarySextic.+"]
