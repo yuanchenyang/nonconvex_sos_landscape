@@ -48,7 +48,7 @@ theorem mem_homogeneousPairIdeal_iff
   · rintro ⟨a, b, rfl⟩
     exact ⟨a, b, by simp [mul_comm]⟩
 
-private theorem homogeneousComponent_two_mul_right
+theorem homogeneousComponent_two_mul_right_of_isHomogeneous_two
     (a q : HomogeneousPolynomial) (hq : q.IsHomogeneous 2) :
     MvPolynomial.homogeneousComponent 2 (a * q) =
       MvPolynomial.C (MvPolynomial.coeff 0 a) * q := by
@@ -83,8 +83,8 @@ theorem eq_C_mul_pair_of_isHomogeneous_two_of_mem_ideal
       exact LinearMap.map_add _ _ _
     _ = MvPolynomial.C (MvPolynomial.coeff 0 a) * q₀ +
         MvPolynomial.C (MvPolynomial.coeff 0 b) * q₁ := by
-      rw [homogeneousComponent_two_mul_right a q₀ hq₀,
-        homogeneousComponent_two_mul_right b q₁ hq₁]
+      rw [homogeneousComponent_two_mul_right_of_isHomogeneous_two a q₀ hq₀,
+        homogeneousComponent_two_mul_right_of_isHomogeneous_two b q₁ hq₁]
 
 /-- Coordinate saturation for a relatively-prime pair.  This is the
 degree-free complete-intersection colon calculation; its proof is the
@@ -135,6 +135,90 @@ def homogeneousIdealLinearPart (p : Ideal HomogeneousPolynomial) :
     {p : Ideal HomogeneousPolynomial} {ell : homogeneousLinearSystem} :
     ell ∈ homogeneousIdealLinearPart p ↔ (ell.1 : HomogeneousPolynomial) ∈ p :=
   Iff.rfl
+
+/-- Generic quotient form of saturation at the irrelevant coordinate
+ideal. -/
+theorem quotient_eq_zero_of_all_coordinates_smul_eq_zero_of_saturation
+    (I : Ideal HomogeneousPolynomial)
+    (hsat : ∀ f : HomogeneousPolynomial,
+      (∀ i : Fin 3, homCoordinate i * f ∈ I) → f ∈ I)
+    {x : HomogeneousPolynomial ⧸ I}
+    (hx : ∀ i : Fin 3, homCoordinate i • x = 0) :
+    x = 0 := by
+  obtain ⟨f, rfl⟩ := Ideal.Quotient.mk_surjective x
+  apply Ideal.Quotient.eq_zero_iff_mem.mpr
+  apply hsat
+  intro i
+  apply Ideal.Quotient.eq_zero_iff_mem.mp
+  have hi := hx i
+  simpa [Algebra.smul_def, Ideal.Quotient.algebraMap_eq, homCoordinate,
+    map_mul] using hi
+
+private theorem homogeneousIdealLinearPart_ne_top_of_associatedPrime_of_saturation
+    (I : Ideal HomogeneousPolynomial)
+    (hsat : ∀ f : HomogeneousPolynomial,
+      (∀ i : Fin 3, homCoordinate i * f ∈ I) → f ∈ I)
+    {p : Ideal HomogeneousPolynomial}
+    (hp : p ∈ associatedPrimes HomogeneousPolynomial
+      (HomogeneousPolynomial ⧸ I)) :
+    homogeneousIdealLinearPart p ≠ ⊤ := by
+  intro htop
+  have hpAssociated : IsAssociatedPrime p (HomogeneousPolynomial ⧸ I) :=
+    AssociatedPrimes.mem_iff.mp hp
+  obtain ⟨-, x, hpx⟩ := isAssociatedPrime_iff.mp hpAssociated
+  have hxCoordinates : ∀ i : Fin 3, homCoordinate i • x = 0 := by
+    intro i
+    have hlinear :
+        (⟨homCoordinate i, MvPolynomial.isHomogeneous_X ℝ i⟩ :
+          homogeneousLinearSystem) ∈ homogeneousIdealLinearPart p := by
+      rw [htop]
+      exact Submodule.mem_top
+    have hcoordMem : homCoordinate i ∈ p :=
+      mem_homogeneousIdealLinearPart.mp hlinear
+    rw [hpx, Submodule.mem_colon_singleton, Submodule.mem_bot] at hcoordMem
+    exact hcoordMem
+  have hxZero : x = 0 :=
+    quotient_eq_zero_of_all_coordinates_smul_eq_zero_of_saturation
+      I hsat hxCoordinates
+  apply hpAssociated.isPrime.ne_top
+  rw [hpx, hxZero]
+  ext r
+  simp [Submodule.mem_colon_singleton]
+
+/-- Every coordinate-saturated homogeneous ideal admits a homogeneous
+linear non-zero-divisor.  This is the reusable associated-prime/finite-
+subspace-avoidance step for both complete intersections and
+Hilbert--Burch ideals. -/
+theorem exists_homogeneousIdeal_regular_linear_form_of_coordinate_saturation
+    (I : Ideal HomogeneousPolynomial)
+    (hsat : ∀ f : HomogeneousPolynomial,
+      (∀ i : Fin 3, homCoordinate i * f ∈ I) → f ∈ I) :
+    ∃ ell : homogeneousLinearSystem,
+      IsSMulRegular (HomogeneousPolynomial ⧸ I) ell.1 := by
+  let Q := HomogeneousPolynomial ⧸ I
+  let Ass := associatedPrimes HomogeneousPolynomial Q
+  letI : Fintype Ass :=
+    (associatedPrimes.finite HomogeneousPolynomial Q).fintype
+  let bad : Ass → Submodule ℝ homogeneousLinearSystem :=
+    fun p ↦ homogeneousIdealLinearPart p.1
+  have hbad : ∀ p : Ass, bad p ≠ ⊤ := by
+    intro p
+    exact homogeneousIdealLinearPart_ne_top_of_associatedPrime_of_saturation
+      I hsat p.2
+  obtain ⟨ell, hell⟩ :=
+    Submodule.exists_forall_notMem_of_forall_ne_top bad hbad
+  refine ⟨ell, ?_⟩
+  have hnotUnion :
+      ell.1 ∉ ⋃ p ∈ associatedPrimes HomogeneousPolynomial Q,
+        (p : Set HomogeneousPolynomial) := by
+    intro hmem
+    simp only [Set.mem_iUnion] at hmem
+    obtain ⟨p, hpAssoc, hpMem⟩ := hmem
+    exact hell ⟨p, hpAssoc⟩ hpMem
+  have hunion :=
+    biUnion_associatedPrimes_eq_compl_regular HomogeneousPolynomial Q
+  rw [hunion] at hnotUnion
+  simpa using hnotUnion
 
 private theorem homogeneousIdealLinearPart_ne_top_of_associatedPrime
     {q₀ q₁ : HomogeneousPolynomial}
