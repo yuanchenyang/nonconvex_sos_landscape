@@ -1,6 +1,6 @@
 import TernarySextic.TernarySexticProof.FlatLefschetz
+import TernarySextic.TernarySexticProof.GcdFreeApolar
 import TernarySextic.TernarySexticProof.HomogeneousQuadraticCI
-import TernarySextic.TernarySexticProof.QuadraticPairs
 
 set_option autoImplicit false
 set_option warningAsError true
@@ -93,5 +93,27 @@ theorem exists_flatLefschetzForm_of_coprime_quadraticPair
       ((leftApolarKernel lambda 2 4).smul_mem c₀ (hqmem 0))
       ((leftApolarKernel lambda 2 4).smul_mem c₁ (hqmem 1))
   · exact leftApolarKernel_two_le_flatApolarColon23 lambda ell
+
+/-- The selected complete-intersection `(4,4)` apolar branch has a flat
+Lefschetz form without any saturation or regularity hypothesis: coprimality
+of the canonical quadratic basis is the only geometric input. -/
+theorem exists_flatLefschetzForm_44
+    (lambda : ApolarFunctional)
+    (h2 : apolarHilbertValue lambda 2 4 = 4)
+    (h3 : apolarHilbertValue lambda 3 3 = 4)
+    (hcoprime : ¬ QuadraticPairHasCommonLinearFactor
+      (degreeTwoApolarQuadrics44 lambda h2)) :
+    ∃ ell : Form 1, IsFlatLefschetzForm lambda ell := by
+  let q := degreeTwoApolarQuadrics44 lambda h2
+  apply exists_flatLefschetzForm_of_coprime_quadraticPair
+    (q := q)
+    (degreeTwoApolarQuadrics44_linearIndependent lambda h2)
+    hcoprime
+    (fun i ↦ degreeTwoApolarQuadrics44_mem lambda h2 i)
+  · change LinearMap.range (quadricPairLinearCombination q) =
+      leftApolarKernel lambda 3 3
+    exact range_quadricPairLinearCombination_eq_apolarKernel_44
+      lambda h2 h3 hcoprime
+  · exact h2.trans h3.symm
 
 end TernarySextic
