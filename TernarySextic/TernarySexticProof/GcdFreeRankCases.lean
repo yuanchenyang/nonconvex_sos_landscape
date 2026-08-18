@@ -1,4 +1,5 @@
 import TernarySextic.TernarySexticProof.Catalecticant
+import TernarySextic.TernarySexticProof.Reduction
 import TernarySextic.TernarySexticProof.StructuralCases
 
 set_option autoImplicit false
@@ -24,6 +25,33 @@ def HasGcdFreeRankResolutionTheorem (rank : ℕ) : Prop :=
     Module.finrank ℝ
       (LinearMap.range (catalecticantMap B p u)) = rank →
     residual p u = 0
+
+/-- A rank branch may instead expose the projectively safe interpolation
+presentation constructed by its apolar scheme or complete intersection. -/
+def HasGcdFreeRankPresentationTheorem (rank : ℕ) : Prop :=
+  ∀ (B : DotForm) (p : Poly) (u : RankFiveVec),
+    B.IsSymm →
+    IsPositiveDefinite B →
+    IsSOSSextic p →
+    IsAdmissiblePoint u →
+    IsSOCP B p u →
+    LinearIndependent ℝ u →
+    ¬ FactorCubicsHaveCommonLinearFactor u →
+    Module.finrank ℝ
+      (LinearMap.range (catalecticantMap B p u)) = rank →
+    Nonempty (GradedApolarInterpolationPresentation B p u)
+
+/-- Projective interpolation immediately discharges the corresponding rank
+branch through the negative SOS summand argument. -/
+theorem gcdFreeRankResolution_of_gradedPresentation
+    {rank : ℕ}
+    (hpresentation : HasGcdFreeRankPresentationTheorem rank) :
+    HasGcdFreeRankResolutionTheorem rank := by
+  intro B p u hsymm hpos hp hu hsocp hli hfactor hrank
+  letI : Fact B.toQuadraticMap.PosDef := ⟨hpos⟩
+  exact residual_eq_zero_of_nonempty_gradedApolarInterpolationPresentation
+    hu hp hsocp
+    (hpresentation B p u hsymm hpos hp hu hsocp hli hfactor hrank)
 
 /-- The middle catalecticant has rank from one through five whenever a
 nonzero residual remains.  Thus five rank-specific algebraic resolutions
