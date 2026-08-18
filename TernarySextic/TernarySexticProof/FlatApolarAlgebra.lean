@@ -129,6 +129,58 @@ def flatMultiplicationOperator
       apolarMul23 lambda x a := by
   simp [flatMultiplicationOperator, flatLefschetzEquiv]
 
+theorem apolarMul23_add
+    (lambda : ApolarFunctional) (x y : Form 1)
+    (a : ApolarPieceTwo lambda) :
+    apolarMul23 lambda (x + y) a =
+      apolarMul23 lambda x a + apolarMul23 lambda y a := by
+  refine Submodule.Quotient.induction_on
+    (leftApolarKernel lambda 2 4) a ?_
+  intro f
+  change apolarPieceThreeMk lambda (formMul f (x + y)) =
+    apolarPieceThreeMk lambda (formMul f x) +
+      apolarPieceThreeMk lambda (formMul f y)
+  rw [formMul_add_right, map_add]
+
+theorem apolarMul23_smul
+    (lambda : ApolarFunctional) (c : ℝ) (x : Form 1)
+    (a : ApolarPieceTwo lambda) :
+    apolarMul23 lambda (c • x) a = c • apolarMul23 lambda x a := by
+  refine Submodule.Quotient.induction_on
+    (leftApolarKernel lambda 2 4) a ?_
+  intro f
+  change apolarPieceThreeMk lambda (formMul f (c • x)) =
+    c • apolarPieceThreeMk lambda (formMul f x)
+  rw [formMul_smul_right, map_smul]
+
+theorem flatMultiplicationOperator_add
+    {lambda : ApolarFunctional} {ell : Form 1}
+    (hflat : IsFlatLefschetzForm lambda ell) (x y : Form 1) :
+    flatMultiplicationOperator hflat (x + y) =
+      flatMultiplicationOperator hflat x +
+        flatMultiplicationOperator hflat y := by
+  apply LinearMap.ext
+  intro a
+  apply hflat.1
+  simp only [LinearMap.add_apply, map_add]
+  rw [flatLefschetzMap_flatMultiplicationOperator,
+    flatLefschetzMap_flatMultiplicationOperator,
+    flatLefschetzMap_flatMultiplicationOperator]
+  exact apolarMul23_add lambda x y a
+
+theorem flatMultiplicationOperator_smul
+    {lambda : ApolarFunctional} {ell : Form 1}
+    (hflat : IsFlatLefschetzForm lambda ell) (c : ℝ) (x : Form 1) :
+    flatMultiplicationOperator hflat (c • x) =
+      c • flatMultiplicationOperator hflat x := by
+  apply LinearMap.ext
+  intro a
+  apply hflat.1
+  simp only [LinearMap.smul_apply, map_smul]
+  rw [flatLefschetzMap_flatMultiplicationOperator,
+    flatLefschetzMap_flatMultiplicationOperator]
+  exact apolarMul23_smul lambda c x a
+
 @[simp] theorem flatMultiplicationOperator_ell
     {lambda : ApolarFunctional} {ell : Form 1}
     (hflat : IsFlatLefschetzForm lambda ell) :
@@ -254,6 +306,34 @@ def flatOperatorGenerator
   ⟨flatMultiplicationOperator hflat x,
     Algebra.subset_adjoin ⟨x, rfl⟩⟩
 
+/-- Degree-one forms act as the generating elements of the flat operator
+algebra. -/
+def flatRhoOne
+    {lambda : ApolarFunctional} {ell : Form 1}
+    (hflat : IsFlatLefschetzForm lambda ell) :
+    Form 1 →ₗ[ℝ] FlatOperatorAlgebra hflat where
+  toFun := flatOperatorGenerator hflat
+  map_add' := by
+    intro x y
+    apply Subtype.ext
+    exact flatMultiplicationOperator_add hflat x y
+  map_smul' := by
+    intro c x
+    apply Subtype.ext
+    exact flatMultiplicationOperator_smul hflat c x
+
+@[simp] theorem flatRhoOne_apply
+    {lambda : ApolarFunctional} {ell : Form 1}
+    (hflat : IsFlatLefschetzForm lambda ell) (x : Form 1) :
+    flatRhoOne hflat x = flatOperatorGenerator hflat x := rfl
+
+@[simp] theorem flatRhoOne_ell
+    {lambda : ApolarFunctional} {ell : Form 1}
+    (hflat : IsFlatLefschetzForm lambda ell) :
+    flatRhoOne hflat ell = 1 := by
+  apply Subtype.ext
+  exact flatMultiplicationOperator_ell hflat
+
 /-- Evaluation of a flat operator at the cyclic vector `ell²`. -/
 def flatOperatorEvaluation
     {lambda : ApolarFunctional} {ell : Form 1}
@@ -375,6 +455,53 @@ def flatOperatorEvaluationEquiv
   LinearEquiv.ofBijective (flatOperatorEvaluation hflat)
     ⟨flatOperatorEvaluation_injective hflat,
       flatOperatorEvaluation_surjective hflat⟩
+
+/-- The degree-two quotient map into the flat operator algebra. -/
+def flatRhoTwo
+    {lambda : ApolarFunctional} {ell : Form 1}
+    (hflat : IsFlatLefschetzForm lambda ell) :
+    Form 2 →ₗ[ℝ] FlatOperatorAlgebra hflat :=
+  (flatOperatorEvaluationEquiv hflat).symm.toLinearMap.comp
+    (apolarPieceTwoMk lambda)
+
+@[simp] theorem flatOperatorEvaluation_flatRhoTwo
+    {lambda : ApolarFunctional} {ell : Form 1}
+    (hflat : IsFlatLefschetzForm lambda ell) (q : Form 2) :
+    flatOperatorEvaluation hflat (flatRhoTwo hflat q) =
+      apolarPieceTwoMk lambda q := by
+  change flatOperatorEvaluation hflat
+      ((flatOperatorEvaluationEquiv hflat).symm
+        (apolarPieceTwoMk lambda q)) = _
+  exact (flatOperatorEvaluationEquiv hflat).apply_symm_apply _
+
+@[simp] theorem flatRhoTwo_formMul
+    {lambda : ApolarFunctional} {ell : Form 1}
+    (hflat : IsFlatLefschetzForm lambda ell) (x y : Form 1) :
+    flatRhoTwo hflat (formMul x y) =
+      flatRhoOne hflat x * flatRhoOne hflat y := by
+  apply (flatOperatorEvaluationEquiv hflat).injective
+  change flatOperatorEvaluation hflat (flatRhoTwo hflat (formMul x y)) =
+    flatOperatorEvaluation hflat
+      (flatOperatorGenerator hflat x * flatOperatorGenerator hflat y)
+  rw [flatOperatorEvaluation_flatRhoTwo,
+    flatOperatorEvaluation_generator_mul_generator]
+
+theorem flatRhoTwo_eq_zero_iff
+    {lambda : ApolarFunctional} {ell : Form 1}
+    (hflat : IsFlatLefschetzForm lambda ell) (q : Form 2) :
+    flatRhoTwo hflat q = 0 ↔ q ∈ leftApolarKernel lambda 2 4 := by
+  constructor
+  · intro hq
+    have heval := congrArg (flatOperatorEvaluation hflat) hq
+    rw [flatOperatorEvaluation_flatRhoTwo, map_zero] at heval
+    exact (Submodule.Quotient.mk_eq_zero _).mp heval
+  · intro hq
+    have hmk : apolarPieceTwoMk lambda q = 0 :=
+      (Submodule.Quotient.mk_eq_zero _).mpr hq
+    apply (flatOperatorEvaluationEquiv hflat).injective
+    change flatOperatorEvaluation hflat (flatRhoTwo hflat q) =
+      flatOperatorEvaluation hflat 0
+    rw [flatOperatorEvaluation_flatRhoTwo, hmk, map_zero]
 
 instance instModuleFiniteFlatOperatorAlgebra
     {lambda : ApolarFunctional} {ell : Form 1}
