@@ -285,6 +285,24 @@ theorem totalDegree_dehomogenizeHomPoly_le (p : HomPoly) :
       ((dehomogenizedExponent_sum_le t).trans
         (MvPolynomial.le_totalDegree ht))
 
+/-- Every honestly homogeneous polynomial of degree `d` is the
+homogenization of a degree-tagged affine form.  This is the projective-safe
+surjectivity companion to `homogenizeForm_injective`. -/
+theorem exists_form_homogenizeForm_eq_of_isHomogeneous
+    {d : ℕ} {p : HomPoly} (hp : p.IsHomogeneous d) :
+    ∃ f : Form d, homogenizeForm f = p := by
+  by_cases hzero : p = 0
+  · refine ⟨0, ?_⟩
+    rw [hzero, homogenizeForm]
+    exact Finsupp.sum_zero_index
+  let f : Form d := ⟨dehomogenizeHomPoly p,
+    (totalDegree_dehomogenizeHomPoly_le p).trans_eq
+      (hp.totalDegree hzero)⟩
+  refine ⟨f, ?_⟩
+  apply dehomogenizeHomPoly_injective_on_isHomogeneous
+    (homogenizeForm_isHomogeneous f) hp
+  simp [f]
+
 @[simp] theorem homogenizeForm_zero (d : ℕ) :
     homogenizeForm (0 : Form d) = 0 := by
   apply dehomogenizeHomPoly_injective_on_isHomogeneous
