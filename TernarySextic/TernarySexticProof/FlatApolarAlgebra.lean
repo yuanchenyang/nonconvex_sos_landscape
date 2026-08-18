@@ -593,6 +593,27 @@ theorem ker_flatRhoThree
   ext f
   exact flatRhoThree_eq_zero_iff hflat f
 
+@[simp] theorem flatRhoThree_formMul
+    {lambda : ApolarFunctional} {ell : Form 1}
+    (hflat : IsFlatLefschetzForm lambda ell) (q : Form 2) (x : Form 1) :
+    flatRhoThree hflat (formMul q x) =
+      flatRhoTwo hflat q * flatRhoOne hflat x := by
+  rw [mul_comm]
+  apply (flatOperatorEvaluationEquiv hflat).injective
+  change flatOperatorEvaluation hflat
+      (flatRhoThree hflat (formMul q x)) =
+    flatMultiplicationOperator hflat x
+      (flatOperatorEvaluation hflat (flatRhoTwo hflat q))
+  rw [flatOperatorEvaluation_flatRhoThree,
+    flatOperatorEvaluation_flatRhoTwo]
+  apply hflat.1
+  rw [flatLefschetzMap_flatMultiplicationOperator]
+  change flatLefschetzEquiv hflat
+      ((flatLefschetzEquiv hflat).symm
+        (apolarPieceThreeMk lambda (formMul q x))) =
+    apolarPieceThreeMk lambda (formMul q x)
+  exact (flatLefschetzEquiv hflat).apply_symm_apply _
+
 /-- The degree-two Frobenius pairing before passage to the apolar
 quotient: `⟨a,b⟩ = lambda (ell² a b)`. -/
 def flatApolarPairingRaw (lambda : ApolarFunctional) (ell : Form 1) :
