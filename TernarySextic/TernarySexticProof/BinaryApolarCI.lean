@@ -13,6 +13,155 @@ the maximal binary middle-rank case: its entire cubic apolar kernel has one
 fixed linear factor, so it cannot occur in the independent gcd-free branch.
 -/
 
+/-- Quadrics in the chosen essential linear variables. -/
+def essentialQuadrics (lambda : ApolarFunctional) :
+    Submodule ℝ (Form 2) :=
+  binaryQuadrics (essentialLinearSpace lambda)
+
+private theorem binaryQuadraticProduct_le_kernel_first
+    (lambda : ApolarFunctional) (W : Submodule ℝ (Form 1)) :
+    submoduleProduct (leftApolarKernel lambda 1 5) W ≤
+      leftApolarKernel lambda 2 4 := by
+  refine Submodule.span_le.mpr ?_
+  rintro _ ⟨xy, rfl⟩
+  exact formMul_mem_leftApolarKernel (xy.1 : Form 1)
+    (xy.2 : Form 1) xy.1.2
+
+private theorem binaryQuadraticProduct_le_kernel_second
+    (lambda : ApolarFunctional) (W : Submodule ℝ (Form 1)) :
+    submoduleProduct W (leftApolarKernel lambda 1 5) ≤
+      leftApolarKernel lambda 2 4 := by
+  refine Submodule.span_le.mpr ?_
+  rintro _ ⟨xy, rfl⟩
+  have htarget : formMul (xy.2 : Form 1) (xy.1 : Form 1) ∈
+      leftApolarKernel lambda 2 4 :=
+    formMul_mem_leftApolarKernel (xy.2 : Form 1)
+      (xy.1 : Form 1) xy.2.2
+  have heq : formMul (xy.1 : Form 1) (xy.2 : Form 1) =
+      formMul (xy.2 : Form 1) (xy.1 : Form 1) := by
+    apply Subtype.ext
+    exact formMul_comm (xy.1 : Form 1) (xy.2 : Form 1)
+  change formMul (xy.1 : Form 1) (xy.2 : Form 1) ∈
+    leftApolarKernel lambda 2 4
+  rw [heq]
+  exact htarget
+
+/-- Every quadratic is congruent modulo the degree-two apolar kernel to a
+quadratic in the essential variables. -/
+theorem apolarKernel_sup_essentialQuadrics (lambda : ApolarFunctional) :
+    leftApolarKernel lambda 2 4 ⊔ essentialQuadrics lambda = ⊤ := by
+  let E := leftApolarKernel lambda 1 5
+  let W := essentialLinearSpace lambda
+  let K := leftApolarKernel lambda 2 4
+  let G := essentialQuadrics lambda
+  let U := K ⊔ G
+  have hEW : E ⊔ W = ⊤ := apolarKernel_sup_essentialLinearSpace lambda
+  have hEE : submoduleProduct E E ≤ U :=
+    (binaryQuadraticProduct_le_kernel_first lambda E).trans le_sup_left
+  have hEW' : submoduleProduct E W ≤ U :=
+    (binaryQuadraticProduct_le_kernel_first lambda W).trans le_sup_left
+  have hWE : submoduleProduct W E ≤ U :=
+    (binaryQuadraticProduct_le_kernel_second lambda W).trans le_sup_left
+  have hWW : submoduleProduct W W ≤ U := by
+    change essentialQuadrics lambda ≤ U
+    exact le_sup_right
+  have htopLe : (⊤ : Submodule ℝ (Form 2)) ≤ U := by
+    rw [← submoduleProduct_top_linears_eq_top, ← hEW]
+    simp only [submoduleProduct_sup_left, submoduleProduct_sup_right]
+    exact sup_le (sup_le hEE hWE) (sup_le hEW' hWW)
+  exact top_unique htopLe
+
+/-- Binary quadratic elements annihilated by the sextic functional. -/
+def binaryQuadraticApolarKernel (lambda : ApolarFunctional) :
+    Submodule ℝ (Form 2) :=
+  essentialQuadrics lambda ⊓ leftApolarKernel lambda 2 4
+
+/-- Binary cubic elements annihilated by the sextic functional. -/
+def binaryCubicApolarKernel (lambda : ApolarFunctional) :
+    Submodule ℝ (Form 3) :=
+  essentialCubics lambda ⊓ leftApolarKernel lambda 3 3
+
+/-- Exact rank-nullity inside the essential binary quadratic space. -/
+theorem hilbert_two_add_finrank_binaryQuadraticApolarKernel
+    (lambda : ApolarFunctional) :
+    apolarHilbertValue lambda 2 4 +
+      Module.finrank ℝ (binaryQuadraticApolarKernel lambda) =
+      Module.finrank ℝ (essentialQuadrics lambda) := by
+  have hsup : leftApolarKernel lambda 2 4 ⊔
+      essentialQuadrics lambda = ⊤ :=
+    apolarKernel_sup_essentialQuadrics lambda
+  have hdimSupInf := Submodule.finrank_sup_add_finrank_inf_eq
+    (leftApolarKernel lambda 2 4) (essentialQuadrics lambda)
+  have hrankNullity := LinearMap.finrank_range_add_finrank_ker
+    (apolarPairingAt lambda 2 4)
+  change apolarHilbertValue lambda 2 4 +
+      Module.finrank ℝ (leftApolarKernel lambda 2 4) =
+      Module.finrank ℝ (Form 2) at hrankNullity
+  rw [hsup] at hdimSupInf
+  have hdimSupInf' : Module.finrank ℝ (Form 2) +
+      Module.finrank ℝ
+        (leftApolarKernel lambda 2 4 ⊓ essentialQuadrics lambda :
+          Submodule ℝ (Form 2)) =
+      Module.finrank ℝ (leftApolarKernel lambda 2 4) +
+        Module.finrank ℝ (essentialQuadrics lambda) := by
+    simpa using hdimSupInf
+  have hinter : leftApolarKernel lambda 2 4 ⊓ essentialQuadrics lambda =
+      binaryQuadraticApolarKernel lambda := by
+    rw [inf_comm]
+    rfl
+  rw [hinter] at hdimSupInf'
+  omega
+
+/-- Exact rank-nullity inside the essential binary cubic space. -/
+theorem hilbert_three_add_finrank_binaryCubicApolarKernel
+    (lambda : ApolarFunctional) :
+    apolarHilbertValue lambda 3 3 +
+      Module.finrank ℝ (binaryCubicApolarKernel lambda) =
+      Module.finrank ℝ (essentialCubics lambda) := by
+  have hsup : leftApolarKernel lambda 3 3 ⊔
+      essentialCubics lambda = ⊤ :=
+    apolarKernel_sup_essentialCubics lambda
+  have hdimSupInf := Submodule.finrank_sup_add_finrank_inf_eq
+    (leftApolarKernel lambda 3 3) (essentialCubics lambda)
+  have hrankNullity := LinearMap.finrank_range_add_finrank_ker
+    (apolarPairingAt lambda 3 3)
+  change apolarHilbertValue lambda 3 3 +
+      Module.finrank ℝ (leftApolarKernel lambda 3 3) =
+      Module.finrank ℝ (Form 3) at hrankNullity
+  rw [hsup] at hdimSupInf
+  have hdimSupInf' : Module.finrank ℝ (Form 3) +
+      Module.finrank ℝ
+        (leftApolarKernel lambda 3 3 ⊓ essentialCubics lambda :
+          Submodule ℝ (Form 3)) =
+      Module.finrank ℝ (leftApolarKernel lambda 3 3) +
+        Module.finrank ℝ (essentialCubics lambda) := by
+    simpa using hdimSupInf
+  have hinter : leftApolarKernel lambda 3 3 ⊓ essentialCubics lambda =
+      binaryCubicApolarKernel lambda := by
+    rw [inf_comm]
+    rfl
+  rw [hinter] at hdimSupInf'
+  omega
+
+theorem submoduleProduct_binaryQuadraticKernel_essential_le_cubicKernel
+    (lambda : ApolarFunctional) :
+    submoduleProduct (binaryQuadraticApolarKernel lambda)
+      (essentialLinearSpace lambda) ≤ binaryCubicApolarKernel lambda := by
+  refine Submodule.span_le.mpr ?_
+  rintro _ ⟨fx, rfl⟩
+  constructor
+  · have htarget := formMul_mem_binaryCubics fx.2.2 fx.1.2.1
+    change formMul (fx.1 : Form 2) (fx.2 : Form 1) ∈
+      essentialCubics lambda
+    have heq : formMul (fx.1 : Form 2) (fx.2 : Form 1) =
+        formMul (fx.2 : Form 1) (fx.1 : Form 2) := by
+      apply Subtype.ext
+      exact formMul_comm (fx.1 : Form 2) (fx.2 : Form 1)
+    rw [heq]
+    exact htarget
+  · exact formMul_mem_leftApolarKernel (fx.1 : Form 2)
+      (fx.2 : Form 1) fx.1.2.2
+
 /-- Cubics generated by the degree-one apolar kernel. -/
 def linearApolarProductSpace (lambda : ApolarFunctional) :
     Submodule ℝ (Form 3) :=
