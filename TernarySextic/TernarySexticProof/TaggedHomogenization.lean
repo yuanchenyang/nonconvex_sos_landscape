@@ -325,7 +325,7 @@ theorem totalDegree_dehomogenizeHomPoly_le (p : HomPoly) :
       simp [dehomogenizeHomPoly]
     rw [map_mul, dehomogenize_homogenizeForm, hC,
       dehomogenize_homogenizeForm]
-    exact MvPolynomial.smul_eq_C_mul r f.1
+    exact MvPolynomial.smul_eq_C_mul f.1 r
 
 /-- Homogenization respects multiplication when the degree tags are added. -/
 @[simp] theorem homogenizeForm_formMul
