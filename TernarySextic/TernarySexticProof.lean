@@ -1,4 +1,5 @@
-import TernarySextic.TernarySextic
+import TernarySextic.TernarySexticProof.GcdFreeRankCases
+import TernarySextic.TernarySexticProof.Reduction
 
 set_option autoImplicit false
 set_option warningAsError true
