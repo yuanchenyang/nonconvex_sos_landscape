@@ -1,5 +1,6 @@
 import TernarySextic.TernarySexticProof.GcdFreeApolar55
 import TernarySextic.TernarySexticProof.GcdFreeApolar
+import TernarySextic.TernarySexticProof.SmallApolarGrowthOne
 import TernarySextic.TernarySexticProof.SmallApolarGrowth33
 import TernarySextic.TernarySexticProof.LinearPairProducts
 
