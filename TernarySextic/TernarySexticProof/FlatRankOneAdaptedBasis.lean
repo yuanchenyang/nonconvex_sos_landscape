@@ -1,5 +1,6 @@
 import TernarySextic.TernarySexticProof.FlatRankOnePointIdeal
 import Mathlib.LinearAlgebra.Basis.Basic
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 
 set_option autoImplicit false
@@ -64,5 +65,26 @@ theorem rankOneAdaptedLinearFamily_span_eq_top
     Submodule.span ℝ (Set.range (rankOneAdaptedLinearFamily D)) = ⊤ := by
   apply (rankOneAdaptedLinearFamily_linearIndependent h2 D).span_eq_top_of_card_eq_finrank'
   rw [Fintype.card_fin, finrank_form_one]
+
+/-- The adapted family, packaged as an actual basis. -/
+noncomputable def rankOneAdaptedLinearBasis
+    {lambda : ApolarFunctional} {ell : Form 1}
+    {hflat : IsFlatLefschetzForm lambda ell}
+    (h2 : apolarHilbertValue lambda 2 4 = 1)
+    (D : RankOneLinearKernelBasis hflat) : Module.Basis (Fin 3) ℝ (Form 1) :=
+  basisOfLinearIndependentOfCardEqFinrank
+    (rankOneAdaptedLinearFamily_linearIndependent h2 D) (by
+      rw [Fintype.card_fin, finrank_form_one])
+
+@[simp] theorem rankOneAdaptedLinearBasis_apply
+    {lambda : ApolarFunctional} {ell : Form 1}
+    {hflat : IsFlatLefschetzForm lambda ell}
+    (h2 : apolarHilbertValue lambda 2 4 = 1)
+    (D : RankOneLinearKernelBasis hflat) (i : Fin 3) :
+    rankOneAdaptedLinearBasis h2 D i = rankOneAdaptedLinearFamily D i := by
+  exact congrFun
+    (coe_basisOfLinearIndependentOfCardEqFinrank
+      (rankOneAdaptedLinearFamily_linearIndependent h2 D)
+      (by rw [Fintype.card_fin, finrank_form_one])) i
 
 end TernarySextic
