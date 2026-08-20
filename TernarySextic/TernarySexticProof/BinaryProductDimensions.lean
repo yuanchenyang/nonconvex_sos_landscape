@@ -782,32 +782,30 @@ theorem finrank_binaryQuartics_eq_five_of_finrank_eq_two
     finrank_span_eq_card (binaryQuarticPowerFamily_linearIndependent W hW)]
   simp
 
-/-- Multiplying a two-dimensional space of cubics by a two-dimensional
-space of linear forms produces at least three independent quartics.  This
-is the binary degree-`(3,1)` growth estimate used in the low-essential-rank
-branch. -/
-theorem finrank_submoduleProduct_cubics_linears_ge_three
+/-- Multiplying a space containing two independent degree-`d` forms by a
+two-dimensional space of linear forms produces at least three independent
+degree-`d + 1` forms. -/
+theorem finrank_submoduleProduct_forms_linears_ge_three
+    {d : ℕ}
     (W : Submodule ℝ (Form 1))
-    (Q : Submodule ℝ (Form 3))
+    (Q : Submodule ℝ (Form d))
     (hW : Module.finrank ℝ W = 2)
-    (hQ : Module.finrank ℝ Q = 2) :
+    (hQ : 2 ≤ Module.finrank ℝ Q) :
     3 ≤ Module.finrank ℝ (submoduleProduct Q W) := by
   let q : Fin 2 → Form 1 := binaryBasisLinears W hW
-  letI : Module.Free ℝ Q := Module.Free.of_divisionRing ℝ Q
-  let bQ : Module.Basis (Fin 2) ℝ Q :=
-    Module.finBasisOfFinrankEq ℝ Q hQ
-  let f : Fin 2 → Form 3 := fun i ↦ (bQ i).1
+  obtain ⟨fQ, hfQ⟩ := exists_linearIndependent_of_le_finrank hQ
+  let f : Fin 2 → Form d := fun i ↦ (fQ i).1
   have hqLI : LinearIndependent ℝ q :=
     binaryBasisLinears_linearIndependent W hW
   have hfLI : LinearIndependent ℝ f := by
     rw [LinearIndependent]
     intro l r hlr
-    apply bQ.linearIndependent
+    apply hfQ
     apply Q.injective_subtype
     simpa only [LinearMap.map_finsupp_linearCombination,
       Function.comp_apply, f] using hlr
   have hf₀ne : f 0 ≠ 0 := LinearIndependent.ne_zero 0 hfLI
-  let pair : Fin 2 → Form 4 := fun i ↦ formMul (f 0) (q i)
+  let pair : Fin 2 → Form (d + 1) := fun i ↦ formMul (f 0) (q i)
   have hpairLI : LinearIndependent ℝ pair := by
     rw [LinearIndependent]
     intro l r hlr
@@ -815,14 +813,15 @@ theorem finrank_submoduleProduct_cubics_linears_ge_three
     apply formMulLeft_injective hf₀ne
     simpa only [LinearMap.map_finsupp_linearCombination,
       Function.comp_apply, formMulLeft_apply, pair] using hlr
-  let L : Submodule ℝ (Form 4) := Submodule.span ℝ (Set.range pair)
-  let S : Submodule ℝ (Form 4) := submoduleProduct Q W
+  let L : Submodule ℝ (Form (d + 1)) :=
+    Submodule.span ℝ (Set.range pair)
+  let S : Submodule ℝ (Form (d + 1)) := submoduleProduct Q W
   have hLdim : Module.finrank ℝ L = 2 := by
     simpa [L] using finrank_span_eq_card hpairLI
   have hLle : L ≤ S := by
     refine Submodule.span_le.mpr ?_
     rintro _ ⟨i, rfl⟩
-    exact formMul_mem_submoduleProduct (show f 0 ∈ Q from (bQ 0).2)
+    exact formMul_mem_submoduleProduct (show f 0 ∈ Q from (fQ 0).2)
       (show q i ∈ W from (binaryLinearBasis W hW i).2)
   by_contra hsmall
   have hSupper : Module.finrank ℝ S ≤ 2 := by
@@ -836,10 +835,10 @@ theorem finrank_submoduleProduct_cubics_linears_ge_three
   have hLS : L = S := Submodule.eq_of_le_of_finrank_eq hLle (by
     rw [hLdim, hSdim])
   have hf₁q₀S : formMul (f 1) (q 0) ∈ S :=
-    formMul_mem_submoduleProduct (show f 1 ∈ Q from (bQ 1).2)
+    formMul_mem_submoduleProduct (show f 1 ∈ Q from (fQ 1).2)
       (show q 0 ∈ W from (binaryLinearBasis W hW 0).2)
   have hf₁q₁S : formMul (f 1) (q 1) ∈ S :=
-    formMul_mem_submoduleProduct (show f 1 ∈ Q from (bQ 1).2)
+    formMul_mem_submoduleProduct (show f 1 ∈ Q from (fQ 1).2)
       (show q 1 ∈ W from (binaryLinearBasis W hW 1).2)
   have hf₁q₀L : formMul (f 1) (q 0) ∈ L := by
     rw [hLS]
@@ -888,16 +887,29 @@ theorem finrank_submoduleProduct_cubics_linears_ge_three
       intro hz
       exact LinearIndependent.ne_zero 0 hqLI (Subtype.ext hz)
     have hmul : (f 1).1 * (q 0).1 =
-        ((a 0 • f 0 : Form 3).1) * (q 0).1 := by
+        ((a 0 • f 0 : Form d).1) * (q 0).1 := by
       simpa [ha₁, MvPolynomial.smul_eq_C_mul, mul_assoc] using haVal.symm
     exact mul_right_cancel₀ hq₀Val hmul
-  let d : Fin 2 → ℝ := ![-a 0, 1]
-  have hdSum : ∑ i : Fin 2, d i • f i = 0 := by
-    simp [d, Fin.sum_univ_two, hfEq]
+  let coeff : Fin 2 → ℝ := ![-a 0, 1]
+  have hdSum : ∑ i : Fin 2, coeff i • f i = 0 := by
+    simp [coeff, Fin.sum_univ_two, hfEq]
     module
-  have hdZero := Fintype.linearIndependent_iff.mp hfLI d hdSum
-  have : (1 : ℝ) = 0 := by simpa [d] using hdZero 1
+  have hdZero := Fintype.linearIndependent_iff.mp hfLI coeff hdSum
+  have : (1 : ℝ) = 0 := by simpa [coeff] using hdZero 1
   norm_num at this
+
+/-- Multiplying a two-dimensional space of cubics by a two-dimensional
+space of linear forms produces at least three independent quartics.  This
+is the binary degree-`(3,1)` growth estimate used in the low-essential-rank
+branch. -/
+theorem finrank_submoduleProduct_cubics_linears_ge_three
+    (W : Submodule ℝ (Form 1))
+    (Q : Submodule ℝ (Form 3))
+    (hW : Module.finrank ℝ W = 2)
+    (hQ : Module.finrank ℝ Q = 2) :
+    3 ≤ Module.finrank ℝ (submoduleProduct Q W) := by
+  apply finrank_submoduleProduct_forms_linears_ge_three W Q hW
+  omega
 
 /-- Binary specialization of
 `finrank_submoduleProduct_cubics_linears_ge_three`. -/
