@@ -37,6 +37,18 @@ def cubicExponentSecondVariableTriangleErase03 : Finset CubicExponent :=
 def cubicExponentSecondVariableTriangleErase21 : Finset CubicExponent :=
   cubicExponentSecondVariableTriangle.erase cubicExponent21
 
+private abbrev cubicExponentCoordinateTriangleEraseShapes :
+    Finset (Finset CubicExponent) :=
+  {cubicExponentHomogenizingTriangleErase00,
+    cubicExponentHomogenizingTriangleErase02,
+    cubicExponentHomogenizingTriangleErase20,
+    cubicExponentFirstVariableTriangleErase10,
+    cubicExponentFirstVariableTriangleErase12,
+    cubicExponentFirstVariableTriangleErase30,
+    cubicExponentSecondVariableTriangleErase01,
+    cubicExponentSecondVariableTriangleErase03,
+    cubicExponentSecondVariableTriangleErase21}
+
 /-- There are exactly nine five-pivot cubic sets with the minimal
 nine-element linear shadow. -/
 theorem cubicExponentSet_eq_coordinateTriangleErase_of_card_five_shadow_nine :
@@ -51,7 +63,13 @@ theorem cubicExponentSet_eq_coordinateTriangleErase_of_card_five_shadow_nine :
           S = cubicExponentSecondVariableTriangleErase01 ∨
           S = cubicExponentSecondVariableTriangleErase03 ∨
           S = cubicExponentSecondVariableTriangleErase21 := by
-  native_decide
+  have hmem : ∀ S : Finset CubicExponent,
+      S.card = 5 → (cubicExponentShadow S).card = 9 →
+        S ∈ cubicExponentCoordinateTriangleEraseShapes := by
+    native_decide
+  intro S hS hshadow
+  simpa [cubicExponentCoordinateTriangleEraseShapes] using
+    hmem S hS hshadow
 
 /-- A five-dimensional cubic subspace with nine-dimensional linear shadow
 admits reduced data in one of the nine exact finite equality shapes. -/
@@ -87,8 +105,9 @@ theorem cubicExponentShadow_mono {S T : Finset CubicExponent}
     (hST : S ⊆ T) : cubicExponentShadow S ⊆ cubicExponentShadow T := by
   simp only [cubicExponentShadow]
   exact Finset.union_subset_union
-    (Finset.union_subset_union (Finset.image_mono hST) (Finset.image_mono hST))
-    (Finset.image_mono hST)
+    (Finset.union_subset_union (Finset.image_mono _ hST)
+      (Finset.image_mono _ hST))
+    (Finset.image_mono _ hST)
 
 /-- Coordinate projection remains injective when the leading set is any
 subset of the first-coordinate triangle. -/
