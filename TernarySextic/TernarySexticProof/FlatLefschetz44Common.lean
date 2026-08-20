@@ -146,4 +146,18 @@ theorem exists_flatLefschetzForm_44_commonFactor
   refine ⟨ell, isFlatLefschetzForm_of_colon_eq lambda ell ?_ hcolon⟩
   exact h2.trans h3.symm
 
+/-- The two quadratic-pair cases combine to give a flat Lefschetz form in
+every projectively gcd-free flat `(4,4)` apolar algebra. -/
+theorem exists_flatLefschetzForm_44_of_no_cubicCommonFactor
+    (lambda : ApolarFunctional)
+    (h2 : apolarHilbertValue lambda 2 4 = 4)
+    (h3 : apolarHilbertValue lambda 3 3 = 4)
+    (hnoCommon : ¬ CubicApolarKernelHasCommonLinearFactor lambda) :
+    ∃ ell : Form 1, IsFlatLefschetzForm lambda ell := by
+  by_cases hquadraticCommon : QuadraticPairHasCommonLinearFactor
+      (degreeTwoApolarQuadrics44 lambda h2)
+  · exact exists_flatLefschetzForm_44_commonFactor
+      lambda h2 h3 hquadraticCommon hnoCommon
+  · exact exists_flatLefschetzForm_44 lambda h2 h3 hquadraticCommon
+
 end TernarySextic
