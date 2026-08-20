@@ -266,7 +266,7 @@ def FlatOperatorAlgebra
     (Set.range (flatMultiplicationOperator hflat) :
       Set (Module.End ℝ (ApolarPieceTwo lambda)))
 
-instance instCommRingFlatOperatorAlgebra
+@[instance_reducible] instance instCommRingFlatOperatorAlgebra
     {lambda : ApolarFunctional} {ell : Form 1}
     (hflat : IsFlatLefschetzForm lambda ell) :
     CommRing (FlatOperatorAlgebra hflat) :=
