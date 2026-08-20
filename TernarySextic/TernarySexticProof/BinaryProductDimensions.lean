@@ -893,7 +893,6 @@ theorem finrank_submoduleProduct_forms_linears_ge_three
   let coeff : Fin 2 → ℝ := ![-a 0, 1]
   have hdSum : ∑ i : Fin 2, coeff i • f i = 0 := by
     simp [coeff, Fin.sum_univ_two, hfEq]
-    module
   have hdZero := Fintype.linearIndependent_iff.mp hfLI coeff hdSum
   have : (1 : ℝ) = 0 := by simpa [coeff] using hdZero 1
   norm_num at this
