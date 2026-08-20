@@ -40,6 +40,19 @@ private def dehomogenizeVariable : Fin 3 → Poly :=
 def dehomogenizeHomPoly : HomPoly →+* Poly :=
   MvPolynomial.eval₂Hom MvPolynomial.C dehomogenizeVariable
 
+@[simp] theorem dehomogenizeHomPoly_X (i : Fin 3) :
+    dehomogenizeHomPoly (MvPolynomial.X i) = dehomogenizeVariable i := by
+  simp [dehomogenizeHomPoly]
+
+@[simp] theorem dehomogenizeVariable_zero :
+    dehomogenizeVariable 0 = MvPolynomial.X 0 := rfl
+
+@[simp] theorem dehomogenizeVariable_one :
+    dehomogenizeVariable 1 = MvPolynomial.X 1 := rfl
+
+@[simp] theorem dehomogenizeVariable_two :
+    dehomogenizeVariable 2 = 1 := rfl
+
 @[simp] private theorem affineExponent_castSucc
     (s : Fin 2 →₀ ℕ) (i : Fin 2) :
     affineExponent s i.castSucc = s i := by
