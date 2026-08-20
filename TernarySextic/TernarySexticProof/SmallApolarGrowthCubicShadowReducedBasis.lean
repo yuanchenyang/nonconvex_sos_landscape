@@ -105,9 +105,10 @@ theorem linearIndependent_familyLeadingCoefficientMap
 
 /-- The leading monomial of a nontrivial finite linear combination is the
 largest leading monomial carrying a nonzero coefficient. -/
-private theorem exists_lexDegree_sum_eq_of_active
+theorem exists_lexDegree_sum_eq_of_active
+    {d : ℕ}
     {ι : Type*} [Fintype ι]
-    (q : ι → Form 3) (hne : ∀ i, q i ≠ 0)
+    (q : ι → Form d) (hne : ∀ i, q i ≠ 0)
     (hinj : Function.Injective
       (fun i ↦ MonomialOrder.lex.degree (q i).1))
     (c : ι → ℝ)
@@ -127,9 +128,9 @@ private theorem exists_lexDegree_sum_eq_of_active
   obtain ⟨j, hjactive, hjdegree⟩ :=
     Finset.mem_image.mp hdeltaMem
   have hjc : c j ≠ 0 := (Finset.mem_filter.mp hjactive).2
-  let coeffMap : Form 3 →ₗ[ℝ] ℝ :=
+  let coeffMap : Form d →ₗ[ℝ] ℝ :=
     (MvPolynomial.lcoeff ℝ (m.degree (q j).1)).comp
-      (formSpace 3).subtype
+      (formSpace d).subtype
   have hcoeff :
       coeffMap (∑ i, c i • q i) =
         c j * (q j).1.coeff (m.degree (q j).1) := by
