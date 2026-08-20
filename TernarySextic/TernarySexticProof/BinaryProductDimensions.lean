@@ -17,6 +17,7 @@ open scoped BigOperators
 private def binaryLinearBasis
     (W : Submodule ℝ (Form 1))
     (hW : Module.finrank ℝ W = 2) : Module.Basis (Fin 2) ℝ W :=
+  letI : Module.Free ℝ W := Module.Free.of_divisionRing ℝ W
   Module.finBasisOfFinrankEq ℝ W hW
 
 private def binaryBasisLinears
@@ -28,8 +29,20 @@ private theorem binaryBasisLinears_linearIndependent
     (W : Submodule ℝ (Form 1))
     (hW : Module.finrank ℝ W = 2) :
     LinearIndependent ℝ (binaryBasisLinears W hW) := by
-  exact (binaryLinearBasis W hW).linearIndependent.map'
-    W.subtype (Submodule.ker_subtype W)
+  rw [LinearIndependent]
+  intro l r hlr
+  apply (binaryLinearBasis W hW).linearIndependent
+  apply W.injective_subtype
+  simpa only [LinearMap.map_finsupp_linearCombination,
+    Function.comp_apply, binaryBasisLinears] using hlr
+
+private theorem sum_repr_binaryBasisLinears
+    (W : Submodule ℝ (Form 1))
+    (hW : Module.finrank ℝ W = 2) (x : W) :
+    (∑ i : Fin 2, ((binaryLinearBasis W hW).repr x i) •
+      binaryBasisLinears W hW i) = (x : Form 1) := by
+  simpa only [binaryBasisLinears] using
+    congrArg Subtype.val ((binaryLinearBasis W hW).sum_repr x)
 
 private def binaryQuadraticCoefficientMap
     (W : Submodule ℝ (Form 1))
@@ -80,7 +93,7 @@ private theorem ker_binaryQuadraticCoefficientMap
     apply Subtype.ext
     have hi := congrFun hc i
     fin_cases i <;>
-      simpa [v', q, linearPairKoszul, binaryQuadraticKoszul] using hi.symm
+      simpa [v', q, linearPairKoszul, binaryQuadraticKoszul] using hi
   · intro v hv
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hv
     rw [LinearMap.mem_ker, map_smul]
@@ -110,31 +123,15 @@ private theorem range_binaryQuadraticCoefficientMap
     let b := binaryLinearBasis W hW
     let v : Fin 2 → W := fun i ↦ (b.repr x i) • y
     refine ⟨v, ?_⟩
-    apply Subtype.ext
     have hx := b.sum_repr x
-    have hxval := congrArg Subtype.val hx
-    simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower] at hxval
-    simp [binaryQuadraticCoefficientMap, binaryBasisLinears, v,
-      formMul, MvPolynomial.smul_eq_C_mul] at hxval ⊢
-    linear_combination (xy.2 : Form 1).1 * hxval
-
-/-- Binary quadrics in a two-dimensional linear system have dimension
-three. -/
-theorem finrank_binaryQuadrics_eq_three_of_finrank_eq_two
-    (W : Submodule ℝ (Form 1))
-    (hW : Module.finrank ℝ W = 2) :
-    Module.finrank ℝ (binaryQuadrics W) = 3 := by
-  let T := binaryQuadraticCoefficientMap W hW
-  have hker : Module.finrank ℝ (LinearMap.ker T) = 1 := by
-    rw [ker_binaryQuadraticCoefficientMap W hW]
-    exact finrank_span_singleton (binaryQuadraticKoszul_ne_zero W hW)
-  have hrankNullity := T.finrank_range_add_finrank_ker
-  have hdomain : Module.finrank ℝ (Fin 2 → W) = 4 := by
-    rw [Module.finrank_pi_fintype]
-    simp [hW]
-  rw [hdomain, hker] at hrankNullity
-  rw [← range_binaryQuadraticCoefficientMap W hW]
-  omega
+    have hx' : (b.repr x 0) • (b 0 : W) +
+        (b.repr x 1) • (b 1 : W) = x := by
+      simpa only [Fin.sum_univ_two] using hx
+    change formMul (binaryBasisLinears W hW 0) ((v 0 : W) : Form 1) +
+      formMul (binaryBasisLinears W hW 1) ((v 1 : W) : Form 1) =
+        formMul (x : Form 1) (y : Form 1)
+    rw [← hx']
+    simp [binaryBasisLinears, v, b]
 
 private def binaryQuadraticPowerFamily
     (W : Submodule ℝ (Form 1))
@@ -166,48 +163,108 @@ private theorem binaryQuadraticPowerFamily_linearIndependent
     binaryBasisLinears_linearIndependent W hW
   rw [Fintype.linearIndependent_iff]
   intro c hsum i
-  let Q₀ := homogenizeForm (q 0)
-  let Q₁ := homogenizeForm (q 1)
-  have hQ₀ne : Q₀ ≠ 0 := by
-    intro hzero
-    exact LinearIndependent.ne_zero (0 : Fin 2) hqLI
-      (homogenizeForm_injective 1 (by simpa [Q₀] using hzero))
-  have hrel : IsRelPrime Q₀ Q₁ :=
-    homogenizedLinearPair_isRelPrime hqLI
-  have hhom := congrArg (@homogenizeForm 2) hsum
-  simp only [Fin.sum_univ_three, homogenizeForm_add,
-    homogenizeForm_smul, homogenizeForm_zero,
-    homogenizeForm_formMul] at hhom
-  change c 0 • (Q₀ * Q₀) + c 1 • (Q₀ * Q₁) +
-      c 2 • (Q₁ * Q₁) = 0 at hhom
-  have hc₂ : c 2 = 0 := by
-    by_contra hc₂
-    have hdvd : Q₀ ∣ MvPolynomial.C (c 2) * Q₁ ^ 2 := by
-      refine ⟨-(MvPolynomial.C (c 0) * Q₀ +
-        MvPolynomial.C (c 1) * Q₁), ?_⟩
-      simp only [smul_eq_mul, MvPolynomial.smul_eq_C_mul] at hhom
-      linear_combination hhom
-    have hconst : Q₀ ∣ (MvPolynomial.C (c 2) : HomPoly) :=
-      hrel.pow_right.dvd_of_dvd_mul_right hdvd
-    exact homogenizedLinear_not_dvd_nonzero_constant
-      (LinearIndependent.ne_zero (0 : Fin 2) hqLI) hc₂ hconst
-  have hlin : c 0 • q 0 + c 1 • q 1 = 0 := by
-    apply Subtype.ext
-    have hval := congrArg Subtype.val hsum
-    simp only [Fin.sum_univ_three] at hval
-    simp [binaryQuadraticPowerFamily, q, hc₂, formMul,
-      MvPolynomial.smul_eq_C_mul] at hval
-    have hq₀val : (q 0).1 ≠ 0 := by
-      intro hzero
-      exact LinearIndependent.ne_zero (0 : Fin 2) hqLI (Subtype.ext hzero)
-    apply mul_left_cancel₀ hq₀val
-    simpa [MvPolynomial.smul_eq_C_mul] using hval
+  let v : Fin 2 → Form 1 :=
+    ![c 0 • q 0 + c 1 • q 1, c 2 • q 1]
+  have hv : v ∈ LinearMap.ker (linearPairProductMap q) := by
+    rw [LinearMap.mem_ker]
+    simpa [v, linearPairProductMap, binaryQuadraticPowerFamily, q,
+      Fin.sum_univ_three, formMul_add_right, formMul_smul_right] using hsum
+  have hvSpan := linearPairProductMap_ker_le_koszulLine hqLI hv
+  obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp hvSpan
+  have hr₀ := congrFun hr (0 : Fin 2)
+  have hr₁ := congrFun hr (1 : Fin 2)
+  have hlast : r • q 0 + c 2 • q 1 = 0 := by
+    have hlastEq : r • q 0 = -(c 2 • q 1) := by
+      simpa [v, linearPairKoszul] using congrArg Neg.neg hr₁
+    rw [hlastEq]
+    simp
+  have hlastZero := Fintype.linearIndependent_iff.mp hqLI
+    ![r, c 2] (by simpa [Fin.sum_univ_two] using hlast)
+  have hrzero : r = 0 := by simpa using hlastZero 0
+  have hc₂ : c 2 = 0 := by simpa using hlastZero 1
+  have hfirst : c 0 • q 0 + c 1 • q 1 = 0 := by
+    simpa [v, linearPairKoszul, hrzero] using hr₀.symm
   have hzero := Fintype.linearIndependent_iff.mp hqLI
-    (fun j : Fin 2 ↦ c j) hlin
+    ![c 0, c 1] (by simpa [Fin.sum_univ_two] using hfirst)
   fin_cases i
   · exact hzero 0
   · exact hzero 1
   · exact hc₂
+
+private theorem binaryQuadrics_eq_span_powerFamily
+    (W : Submodule ℝ (Form 1))
+    (hW : Module.finrank ℝ W = 2) :
+    binaryQuadrics W =
+      Submodule.span ℝ (Set.range (binaryQuadraticPowerFamily W hW)) := by
+  apply le_antisymm
+  · refine Submodule.span_le.mpr ?_
+    rintro _ ⟨xy, rfl⟩
+    let x : W := xy.1
+    let y : W := xy.2
+    let q := binaryBasisLinears W hW
+    let P := Submodule.span ℝ
+      (Set.range (binaryQuadraticPowerFamily W hW))
+    change formMul (x : Form 1) (y : Form 1) ∈ P
+    have hx :
+        ((binaryLinearBasis W hW).repr x 0) • q 0 +
+          ((binaryLinearBasis W hW).repr x 1) • q 1 =
+            (x : Form 1) := by
+      simpa only [Fin.sum_univ_two, q] using
+        sum_repr_binaryBasisLinears W hW x
+    have hy :
+        ((binaryLinearBasis W hW).repr y 0) • q 0 +
+          ((binaryLinearBasis W hW).repr y 1) • q 1 =
+            (y : Form 1) := by
+      simpa only [Fin.sum_univ_two, q] using
+        sum_repr_binaryBasisLinears W hW y
+    have hprod : formMul (x : Form 1) (y : Form 1) =
+        (((binaryLinearBasis W hW).repr x 0) *
+            ((binaryLinearBasis W hW).repr y 0)) •
+              binaryQuadraticPowerFamily W hW 0 +
+          (((binaryLinearBasis W hW).repr x 0) *
+              ((binaryLinearBasis W hW).repr y 1) +
+            ((binaryLinearBasis W hW).repr x 1) *
+              ((binaryLinearBasis W hW).repr y 0)) •
+                binaryQuadraticPowerFamily W hW 1 +
+          (((binaryLinearBasis W hW).repr x 1) *
+            ((binaryLinearBasis W hW).repr y 1)) •
+              binaryQuadraticPowerFamily W hW 2 := by
+      rw [← hx, ← hy]
+      apply Subtype.ext
+      simp [binaryQuadraticPowerFamily, q, formMul,
+        MvPolynomial.smul_eq_C_mul]
+      ring
+    rw [hprod]
+    have hmem (i : Fin 3) :
+        binaryQuadraticPowerFamily W hW i ∈ P :=
+      Submodule.subset_span (Set.mem_range_self i)
+    exact P.add_mem
+      (P.add_mem (P.smul_mem _ (hmem 0)) (P.smul_mem _ (hmem 1)))
+      (P.smul_mem _ (hmem 2))
+  · refine Submodule.span_le.mpr ?_
+    rintro _ ⟨i, rfl⟩
+    have hq₀ : binaryBasisLinears W hW 0 ∈ W :=
+      (binaryLinearBasis W hW 0).2
+    have hq₁ : binaryBasisLinears W hW 1 ∈ W :=
+      (binaryLinearBasis W hW 1).2
+    fin_cases i
+    · simpa [binaryQuadraticPowerFamily] using
+        formMul_mem_binaryQuadrics hq₀ hq₀
+    · simpa [binaryQuadraticPowerFamily] using
+        formMul_mem_binaryQuadrics hq₀ hq₁
+    · simpa [binaryQuadraticPowerFamily] using
+        formMul_mem_binaryQuadrics hq₁ hq₁
+
+/-- Binary quadrics in a two-dimensional linear system have dimension
+three. -/
+theorem finrank_binaryQuadrics_eq_three_of_finrank_eq_two
+    (W : Submodule ℝ (Form 1))
+    (hW : Module.finrank ℝ W = 2) :
+    Module.finrank ℝ (binaryQuadrics W) = 3 := by
+  rw [binaryQuadrics_eq_span_powerFamily W hW,
+    finrank_span_eq_card
+      (binaryQuadraticPowerFamily_linearIndependent W hW)]
+  simp
 
 private def binaryCubicCoefficientMap
     (W : Submodule ℝ (Form 1))
@@ -236,7 +293,10 @@ private def binaryCubicKoszulMap
     intro s t
     funext i
     apply Subtype.ext
-    fin_cases i <;> simp [formMul_add_right]
+    fin_cases i
+    · simp [formMul_add_right]
+    · simp [formMul_add_right]
+      abel
   map_smul' := by
     intro r t
     funext i
@@ -250,14 +310,13 @@ private theorem binaryCubicKoszulMap_injective
   intro s t hst
   apply Subtype.ext
   have hzero := congrArg
-    (fun v : Fin 2 → binaryQuadrics W ↦ ((v 0 : binaryQuadrics W) : Form 2).1)
-    hst
-  have hq₁ : (binaryBasisLinears W hW 1).1 ≠ 0 := by
-    intro hzero'
-    exact (binaryLinearBasis W hW).ne_zero (1 : Fin 2)
-      (Subtype.ext hzero')
-  apply mul_left_cancel₀ hq₁
-  simpa [binaryCubicKoszulMap, formMul] using hzero
+    (fun v : Fin 2 → binaryQuadrics W ↦
+      ((v 0 : binaryQuadrics W) : Form 2)) hst
+  have hq₁ : binaryBasisLinears W hW 1 ≠ 0 :=
+    LinearIndependent.ne_zero 1
+      (binaryBasisLinears_linearIndependent W hW)
+  exact formMulLeft_injective hq₁ (by
+    simpa [binaryCubicKoszulMap] using hzero)
 
 private theorem binaryCubicKoszulMap_range_le_ker
     (W : Submodule ℝ (Form 1))
@@ -289,13 +348,17 @@ private theorem range_binaryCubicCoefficientMap
     let b := binaryLinearBasis W hW
     let v : Fin 2 → binaryQuadrics W := fun i ↦ (b.repr x i) • y
     refine ⟨v, ?_⟩
-    apply Subtype.ext
     have hx := b.sum_repr x
-    have hxval := congrArg Subtype.val hx
-    simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower] at hxval
-    simp [binaryCubicCoefficientMap, binaryBasisLinears, v,
-      formMul, MvPolynomial.smul_eq_C_mul] at hxval ⊢
-    linear_combination (xy.2 : Form 2).1 * hxval
+    have hx' : (b.repr x 0) • (b 0 : W) +
+        (b.repr x 1) • (b 1 : W) = x := by
+      simpa only [Fin.sum_univ_two] using hx
+    change formMul (binaryBasisLinears W hW 0)
+        ((v 0 : binaryQuadrics W) : Form 2) +
+      formMul (binaryBasisLinears W hW 1)
+        ((v 1 : binaryQuadrics W) : Form 2) =
+      formMul (x : Form 1) (y : Form 2)
+    rw [← hx']
+    simp [binaryBasisLinears, v, b]
 
 private def binaryCubicPowerFamily
     (W : Submodule ℝ (Form 1))
@@ -318,88 +381,130 @@ private theorem binaryCubicPowerFamily_linearIndependent
   let Q₁ := homogenizeForm (q 1)
   have hrel : IsRelPrime Q₀ Q₁ :=
     homogenizedLinearPair_isRelPrime hqLI
-  have hhom := congrArg (@homogenizeForm 3) hsum
-  simp only [Fin.sum_univ_four, homogenizeForm_add,
-    homogenizeForm_smul, homogenizeForm_zero,
-    homogenizeForm_formMul] at hhom
-  change c 0 • (Q₀ * (Q₀ * Q₀)) +
-      c 1 • (Q₀ * (Q₀ * Q₁)) +
-      c 2 • (Q₀ * (Q₁ * Q₁)) +
-      c 3 • (Q₁ * (Q₁ * Q₁)) = 0 at hhom
+  have hhom :
+      MvPolynomial.C (c 0) * (Q₀ * (Q₀ * Q₀)) +
+        MvPolynomial.C (c 1) * (Q₀ * (Q₀ * Q₁)) +
+        MvPolynomial.C (c 2) * (Q₀ * (Q₁ * Q₁)) +
+        MvPolynomial.C (c 3) * (Q₁ * (Q₁ * Q₁)) = 0 := by
+    simpa [Fin.sum_univ_four, binaryCubicPowerFamily,
+      binaryQuadraticPowerFamily, q, Q₀, Q₁] using
+      congrArg (@homogenizeForm 3) hsum
   have hc₃ : c 3 = 0 := by
     by_contra hc₃
     have hdvd : Q₀ ∣ MvPolynomial.C (c 3) * Q₁ ^ 3 := by
       refine ⟨-(MvPolynomial.C (c 0) * Q₀ ^ 2 +
         MvPolynomial.C (c 1) * Q₀ * Q₁ +
         MvPolynomial.C (c 2) * Q₁ ^ 2), ?_⟩
-      simp only [smul_eq_mul, MvPolynomial.smul_eq_C_mul] at hhom
       linear_combination hhom
     have hconst : Q₀ ∣ (MvPolynomial.C (c 3) : HomPoly) :=
       hrel.pow_right.dvd_of_dvd_mul_right hdvd
     exact homogenizedLinear_not_dvd_nonzero_constant
       (LinearIndependent.ne_zero (0 : Fin 2) hqLI) hc₃ hconst
   have hquad : ∑ j : Fin 3,
-      c j • binaryQuadraticPowerFamily W hW j = 0 := by
+      c j.castSucc • binaryQuadraticPowerFamily W hW j = 0 := by
     apply Subtype.ext
     have hval := congrArg Subtype.val hsum
     simp only [Fin.sum_univ_four] at hval
-    simp [binaryCubicPowerFamily, binaryQuadraticPowerFamily, q, hc₃,
-      formMul, MvPolynomial.smul_eq_C_mul] at hval ⊢
+    simp [Fin.sum_univ_three, binaryCubicPowerFamily,
+      binaryQuadraticPowerFamily, hc₃, formMul,
+      MvPolynomial.smul_eq_C_mul] at hval ⊢
     have hq₀val : (q 0).1 ≠ 0 := by
       intro hzero
       exact LinearIndependent.ne_zero (0 : Fin 2) hqLI (Subtype.ext hzero)
     apply mul_left_cancel₀ hq₀val
-    simpa [Fin.sum_univ_three, binaryQuadraticPowerFamily,
-      MvPolynomial.smul_eq_C_mul] using hval
+    linear_combination hval
   have hzero := Fintype.linearIndependent_iff.mp
     (binaryQuadraticPowerFamily_linearIndependent W hW)
-    (fun j : Fin 3 ↦ c j) hquad
+    (fun j : Fin 3 ↦ c j.castSucc) hquad
   fin_cases i
   · exact hzero 0
   · exact hzero 1
   · exact hzero 2
   · exact hc₃
 
+private theorem binaryCubics_eq_span_powerFamily
+    (W : Submodule ℝ (Form 1))
+    (hW : Module.finrank ℝ W = 2) :
+    binaryCubics W =
+      Submodule.span ℝ (Set.range (binaryCubicPowerFamily W hW)) := by
+  apply le_antisymm
+  · refine Submodule.span_le.mpr ?_
+    rintro _ ⟨xy, rfl⟩
+    let x : W := xy.1
+    let y : binaryQuadrics W := xy.2
+    let q := binaryBasisLinears W hW
+    let P := Submodule.span ℝ
+      (Set.range (binaryCubicPowerFamily W hW))
+    change formMul (x : Form 1) (y : Form 2) ∈ P
+    have hx :
+        ((binaryLinearBasis W hW).repr x 0) • q 0 +
+          ((binaryLinearBasis W hW).repr x 1) • q 1 =
+            (x : Form 1) := by
+      simpa only [Fin.sum_univ_two, q] using
+        sum_repr_binaryBasisLinears W hW x
+    have hySpan : (y : Form 2) ∈ Submodule.span ℝ
+        (Set.range (binaryQuadraticPowerFamily W hW)) := by
+      rw [← binaryQuadrics_eq_span_powerFamily W hW]
+      exact y.2
+    obtain ⟨c, hc⟩ :=
+      (Submodule.mem_span_range_iff_exists_fun ℝ).mp hySpan
+    have hc' :
+        c 0 • binaryQuadraticPowerFamily W hW 0 +
+          c 1 • binaryQuadraticPowerFamily W hW 1 +
+          c 2 • binaryQuadraticPowerFamily W hW 2 = (y : Form 2) := by
+      simpa only [Fin.sum_univ_three] using hc
+    have hprod : formMul (x : Form 1) (y : Form 2) =
+        (((binaryLinearBasis W hW).repr x 0) * c 0) •
+            binaryCubicPowerFamily W hW 0 +
+          (((binaryLinearBasis W hW).repr x 0) * c 1 +
+            ((binaryLinearBasis W hW).repr x 1) * c 0) •
+              binaryCubicPowerFamily W hW 1 +
+          (((binaryLinearBasis W hW).repr x 0) * c 2 +
+            ((binaryLinearBasis W hW).repr x 1) * c 1) •
+              binaryCubicPowerFamily W hW 2 +
+          (((binaryLinearBasis W hW).repr x 1) * c 2) •
+            binaryCubicPowerFamily W hW 3 := by
+      rw [← hx, ← hc']
+      apply Subtype.ext
+      simp [binaryCubicPowerFamily, binaryQuadraticPowerFamily, q, formMul,
+        MvPolynomial.smul_eq_C_mul]
+      ring
+    rw [hprod]
+    have hmem (i : Fin 4) : binaryCubicPowerFamily W hW i ∈ P :=
+      Submodule.subset_span (Set.mem_range_self i)
+    exact P.add_mem
+      (P.add_mem
+        (P.add_mem (P.smul_mem _ (hmem 0)) (P.smul_mem _ (hmem 1)))
+        (P.smul_mem _ (hmem 2)))
+      (P.smul_mem _ (hmem 3))
+  · refine Submodule.span_le.mpr ?_
+    rintro _ ⟨i, rfl⟩
+    have hq₀ : binaryBasisLinears W hW 0 ∈ W :=
+      (binaryLinearBasis W hW 0).2
+    have hq₁ : binaryBasisLinears W hW 1 ∈ W :=
+      (binaryLinearBasis W hW 1).2
+    fin_cases i
+    · simpa [binaryCubicPowerFamily, binaryQuadraticPowerFamily] using
+        formMul_mem_binaryCubics hq₀
+          (formMul_mem_binaryQuadrics hq₀ hq₀)
+    · simpa [binaryCubicPowerFamily, binaryQuadraticPowerFamily] using
+        formMul_mem_binaryCubics hq₀
+          (formMul_mem_binaryQuadrics hq₀ hq₁)
+    · simpa [binaryCubicPowerFamily, binaryQuadraticPowerFamily] using
+        formMul_mem_binaryCubics hq₀
+          (formMul_mem_binaryQuadrics hq₁ hq₁)
+    · simpa [binaryCubicPowerFamily, binaryQuadraticPowerFamily] using
+        formMul_mem_binaryCubics hq₁
+          (formMul_mem_binaryQuadrics hq₁ hq₁)
+
 /-- Binary cubics in a two-dimensional linear system have dimension four. -/
 theorem finrank_binaryCubics_eq_four_of_finrank_eq_two
     (W : Submodule ℝ (Form 1))
     (hW : Module.finrank ℝ W = 2) :
     Module.finrank ℝ (binaryCubics W) = 4 := by
-  let T := binaryCubicCoefficientMap W hW
-  have hkerLower : 2 ≤ Module.finrank ℝ (LinearMap.ker T) := by
-    have hrangeDim : Module.finrank ℝ
-        (LinearMap.range (binaryCubicKoszulMap W hW)) = 2 := by
-      rw [LinearMap.finrank_range_of_inj
-        (binaryCubicKoszulMap_injective W hW), hW]
-    rw [← hrangeDim]
-    exact Submodule.finrank_mono
-      (binaryCubicKoszulMap_range_le_ker W hW)
-  have hrankNullity := T.finrank_range_add_finrank_ker
-  have hdomain : Module.finrank ℝ (Fin 2 → binaryQuadrics W) = 6 := by
-    rw [Module.finrank_pi_fintype]
-    simp [finrank_binaryQuadrics_eq_three_of_finrank_eq_two W hW]
-  have hrangeUpper : Module.finrank ℝ (LinearMap.range T) ≤ 4 := by
-    rw [hdomain] at hrankNullity
-    omega
-  have hfamilyMem : ∀ i : Fin 4,
-      binaryCubicPowerFamily W hW i ∈ binaryCubics W := by
-    intro i
-    fin_cases i <;>
-      exact formMul_mem_binaryCubics
-        (binaryLinearBasis W hW (by first | exact 0 | exact 1)).2
-        (formMul_mem_binaryQuadrics
-          (binaryLinearBasis W hW (by first | exact 0 | exact 1)).2
-          (binaryLinearBasis W hW (by first | exact 0 | exact 1)).2)
-  have hlower : 4 ≤ Module.finrank ℝ (binaryCubics W) := by
-    rw [← finrank_span_eq_card
-      (binaryCubicPowerFamily_linearIndependent W hW)]
-    exact Submodule.finrank_mono
-      (Submodule.span_le.mpr (by
-        rintro _ ⟨i, rfl⟩
-        exact hfamilyMem i))
-  rw [← range_binaryCubicCoefficientMap W hW] at hlower
-  rw [← range_binaryCubicCoefficientMap W hW]
-  omega
+  rw [binaryCubics_eq_span_powerFamily W hW,
+    finrank_span_eq_card (binaryCubicPowerFamily_linearIndependent W hW)]
+  simp
 
 /-- Quartics in a chosen two-dimensional linear system. -/
 def binaryQuartics (W : Submodule ℝ (Form 1)) :
@@ -439,7 +544,10 @@ private def binaryQuarticKoszulMap
     intro s t
     funext i
     apply Subtype.ext
-    fin_cases i <;> simp [formMul_add_right]
+    fin_cases i
+    · simp [formMul_add_right]
+    · simp [formMul_add_right]
+      abel
   map_smul' := by
     intro r t
     funext i
@@ -453,14 +561,13 @@ private theorem binaryQuarticKoszulMap_injective
   intro s t hst
   apply Subtype.ext
   have hzero := congrArg
-    (fun v : Fin 2 → binaryCubics W ↦ ((v 0 : binaryCubics W) : Form 3).1)
-    hst
-  have hq₁ : (binaryBasisLinears W hW 1).1 ≠ 0 := by
-    intro hzero'
-    exact (binaryLinearBasis W hW).ne_zero (1 : Fin 2)
-      (Subtype.ext hzero')
-  apply mul_left_cancel₀ hq₁
-  simpa [binaryQuarticKoszulMap, formMul] using hzero
+    (fun v : Fin 2 → binaryCubics W ↦
+      ((v 0 : binaryCubics W) : Form 3)) hst
+  have hq₁ : binaryBasisLinears W hW 1 ≠ 0 :=
+    LinearIndependent.ne_zero 1
+      (binaryBasisLinears_linearIndependent W hW)
+  exact formMulLeft_injective hq₁ (by
+    simpa [binaryQuarticKoszulMap] using hzero)
 
 private theorem binaryQuarticKoszulMap_range_le_ker
     (W : Submodule ℝ (Form 1))
@@ -492,13 +599,17 @@ private theorem range_binaryQuarticCoefficientMap
     let b := binaryLinearBasis W hW
     let v : Fin 2 → binaryCubics W := fun i ↦ (b.repr x i) • y
     refine ⟨v, ?_⟩
-    apply Subtype.ext
     have hx := b.sum_repr x
-    have hxval := congrArg Subtype.val hx
-    simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower] at hxval
-    simp [binaryQuarticCoefficientMap, binaryBasisLinears, v,
-      formMul, MvPolynomial.smul_eq_C_mul] at hxval ⊢
-    linear_combination (xy.2 : Form 3).1 * hxval
+    have hx' : (b.repr x 0) • (b 0 : W) +
+        (b.repr x 1) • (b 1 : W) = x := by
+      simpa only [Fin.sum_univ_two] using hx
+    change formMul (binaryBasisLinears W hW 0)
+        ((v 0 : binaryCubics W) : Form 3) +
+      formMul (binaryBasisLinears W hW 1)
+        ((v 1 : binaryCubics W) : Form 3) =
+      formMul (x : Form 1) (y : Form 3)
+    rw [← hx']
+    simp [binaryBasisLinears, v, b]
 
 private def binaryQuarticPowerFamily
     (W : Submodule ℝ (Form 1))
@@ -522,15 +633,15 @@ private theorem binaryQuarticPowerFamily_linearIndependent
   let Q₁ := homogenizeForm (q 1)
   have hrel : IsRelPrime Q₀ Q₁ :=
     homogenizedLinearPair_isRelPrime hqLI
-  have hhom := congrArg (@homogenizeForm 4) hsum
-  simp only [Fin.sum_univ_five, homogenizeForm_add,
-    homogenizeForm_smul, homogenizeForm_zero,
-    homogenizeForm_formMul] at hhom
-  change c 0 • (Q₀ * (Q₀ * (Q₀ * Q₀))) +
-      c 1 • (Q₀ * (Q₀ * (Q₀ * Q₁))) +
-      c 2 • (Q₀ * (Q₀ * (Q₁ * Q₁))) +
-      c 3 • (Q₀ * (Q₁ * (Q₁ * Q₁))) +
-      c 4 • (Q₁ * (Q₁ * (Q₁ * Q₁))) = 0 at hhom
+  have hhom :
+      MvPolynomial.C (c 0) * (Q₀ * (Q₀ * (Q₀ * Q₀))) +
+        MvPolynomial.C (c 1) * (Q₀ * (Q₀ * (Q₀ * Q₁))) +
+        MvPolynomial.C (c 2) * (Q₀ * (Q₀ * (Q₁ * Q₁))) +
+        MvPolynomial.C (c 3) * (Q₀ * (Q₁ * (Q₁ * Q₁))) +
+        MvPolynomial.C (c 4) * (Q₁ * (Q₁ * (Q₁ * Q₁))) = 0 := by
+    simpa [Fin.sum_univ_five, binaryQuarticPowerFamily,
+      binaryCubicPowerFamily, binaryQuadraticPowerFamily, q, Q₀, Q₁] using
+      congrArg (@homogenizeForm 4) hsum
   have hc₄ : c 4 = 0 := by
     by_contra hc₄
     have hdvd : Q₀ ∣ MvPolynomial.C (c 4) * Q₁ ^ 4 := by
@@ -538,29 +649,27 @@ private theorem binaryQuarticPowerFamily_linearIndependent
         MvPolynomial.C (c 1) * Q₀ ^ 2 * Q₁ +
         MvPolynomial.C (c 2) * Q₀ * Q₁ ^ 2 +
         MvPolynomial.C (c 3) * Q₁ ^ 3), ?_⟩
-      simp only [smul_eq_mul, MvPolynomial.smul_eq_C_mul] at hhom
       linear_combination hhom
     have hconst : Q₀ ∣ (MvPolynomial.C (c 4) : HomPoly) :=
       hrel.pow_right.dvd_of_dvd_mul_right hdvd
     exact homogenizedLinear_not_dvd_nonzero_constant
       (LinearIndependent.ne_zero (0 : Fin 2) hqLI) hc₄ hconst
   have hcubic : ∑ j : Fin 4,
-      c j • binaryCubicPowerFamily W hW j = 0 := by
+      c j.castSucc • binaryCubicPowerFamily W hW j = 0 := by
     apply Subtype.ext
     have hval := congrArg Subtype.val hsum
     simp only [Fin.sum_univ_five] at hval
-    simp [binaryQuarticPowerFamily, binaryCubicPowerFamily,
-      binaryQuadraticPowerFamily, q, hc₄, formMul,
+    simp [Fin.sum_univ_four, binaryQuarticPowerFamily,
+      binaryCubicPowerFamily, binaryQuadraticPowerFamily, hc₄, formMul,
       MvPolynomial.smul_eq_C_mul] at hval ⊢
     have hq₀val : (q 0).1 ≠ 0 := by
       intro hzero
       exact LinearIndependent.ne_zero (0 : Fin 2) hqLI (Subtype.ext hzero)
     apply mul_left_cancel₀ hq₀val
-    simpa [Fin.sum_univ_four, binaryCubicPowerFamily,
-      binaryQuadraticPowerFamily, MvPolynomial.smul_eq_C_mul] using hval
+    linear_combination hval
   have hzero := Fintype.linearIndependent_iff.mp
     (binaryCubicPowerFamily_linearIndependent W hW)
-    (fun j : Fin 4 ↦ c j) hcubic
+    (fun j : Fin 4 ↦ c j.castSucc) hcubic
   fin_cases i
   · exact hzero 0
   · exact hzero 1
@@ -568,49 +677,237 @@ private theorem binaryQuarticPowerFamily_linearIndependent
   · exact hzero 3
   · exact hc₄
 
+private theorem binaryQuartics_eq_span_powerFamily
+    (W : Submodule ℝ (Form 1))
+    (hW : Module.finrank ℝ W = 2) :
+    binaryQuartics W =
+      Submodule.span ℝ (Set.range (binaryQuarticPowerFamily W hW)) := by
+  apply le_antisymm
+  · refine Submodule.span_le.mpr ?_
+    rintro _ ⟨xy, rfl⟩
+    let x : W := xy.1
+    let y : binaryCubics W := xy.2
+    let q := binaryBasisLinears W hW
+    let P := Submodule.span ℝ
+      (Set.range (binaryQuarticPowerFamily W hW))
+    change formMul (x : Form 1) (y : Form 3) ∈ P
+    have hx :
+        ((binaryLinearBasis W hW).repr x 0) • q 0 +
+          ((binaryLinearBasis W hW).repr x 1) • q 1 =
+            (x : Form 1) := by
+      simpa only [Fin.sum_univ_two, q] using
+        sum_repr_binaryBasisLinears W hW x
+    have hySpan : (y : Form 3) ∈ Submodule.span ℝ
+        (Set.range (binaryCubicPowerFamily W hW)) := by
+      rw [← binaryCubics_eq_span_powerFamily W hW]
+      exact y.2
+    obtain ⟨c, hc⟩ :=
+      (Submodule.mem_span_range_iff_exists_fun ℝ).mp hySpan
+    have hc' :
+        c 0 • binaryCubicPowerFamily W hW 0 +
+          c 1 • binaryCubicPowerFamily W hW 1 +
+          c 2 • binaryCubicPowerFamily W hW 2 +
+          c 3 • binaryCubicPowerFamily W hW 3 = (y : Form 3) := by
+      simpa only [Fin.sum_univ_four] using hc
+    have hprod : formMul (x : Form 1) (y : Form 3) =
+        (((binaryLinearBasis W hW).repr x 0) * c 0) •
+            binaryQuarticPowerFamily W hW 0 +
+          (((binaryLinearBasis W hW).repr x 0) * c 1 +
+            ((binaryLinearBasis W hW).repr x 1) * c 0) •
+              binaryQuarticPowerFamily W hW 1 +
+          (((binaryLinearBasis W hW).repr x 0) * c 2 +
+            ((binaryLinearBasis W hW).repr x 1) * c 1) •
+              binaryQuarticPowerFamily W hW 2 +
+          (((binaryLinearBasis W hW).repr x 0) * c 3 +
+            ((binaryLinearBasis W hW).repr x 1) * c 2) •
+              binaryQuarticPowerFamily W hW 3 +
+          (((binaryLinearBasis W hW).repr x 1) * c 3) •
+            binaryQuarticPowerFamily W hW 4 := by
+      rw [← hx, ← hc']
+      apply Subtype.ext
+      simp [binaryQuarticPowerFamily, binaryCubicPowerFamily,
+        binaryQuadraticPowerFamily, q, formMul,
+        MvPolynomial.smul_eq_C_mul]
+      ring
+    rw [hprod]
+    have hmem (i : Fin 5) : binaryQuarticPowerFamily W hW i ∈ P :=
+      Submodule.subset_span (Set.mem_range_self i)
+    exact P.add_mem
+      (P.add_mem
+        (P.add_mem
+          (P.add_mem (P.smul_mem _ (hmem 0)) (P.smul_mem _ (hmem 1)))
+          (P.smul_mem _ (hmem 2)))
+        (P.smul_mem _ (hmem 3)))
+      (P.smul_mem _ (hmem 4))
+  · refine Submodule.span_le.mpr ?_
+    rintro _ ⟨i, rfl⟩
+    have hq₀ : binaryBasisLinears W hW 0 ∈ W :=
+      (binaryLinearBasis W hW 0).2
+    have hq₁ : binaryBasisLinears W hW 1 ∈ W :=
+      (binaryLinearBasis W hW 1).2
+    fin_cases i
+    · simpa [binaryQuarticPowerFamily, binaryCubicPowerFamily,
+        binaryQuadraticPowerFamily] using
+        formMul_mem_binaryQuartics hq₀
+          (formMul_mem_binaryCubics hq₀
+            (formMul_mem_binaryQuadrics hq₀ hq₀))
+    · simpa [binaryQuarticPowerFamily, binaryCubicPowerFamily,
+        binaryQuadraticPowerFamily] using
+        formMul_mem_binaryQuartics hq₀
+          (formMul_mem_binaryCubics hq₀
+            (formMul_mem_binaryQuadrics hq₀ hq₁))
+    · simpa [binaryQuarticPowerFamily, binaryCubicPowerFamily,
+        binaryQuadraticPowerFamily] using
+        formMul_mem_binaryQuartics hq₀
+          (formMul_mem_binaryCubics hq₀
+            (formMul_mem_binaryQuadrics hq₁ hq₁))
+    · simpa [binaryQuarticPowerFamily, binaryCubicPowerFamily,
+        binaryQuadraticPowerFamily] using
+        formMul_mem_binaryQuartics hq₀
+          (formMul_mem_binaryCubics hq₁
+            (formMul_mem_binaryQuadrics hq₁ hq₁))
+    · simpa [binaryQuarticPowerFamily, binaryCubicPowerFamily,
+        binaryQuadraticPowerFamily] using
+        formMul_mem_binaryQuartics hq₁
+          (formMul_mem_binaryCubics hq₁
+            (formMul_mem_binaryQuadrics hq₁ hq₁))
+
 /-- Binary quartics in a two-dimensional linear system have dimension
 five. -/
 theorem finrank_binaryQuartics_eq_five_of_finrank_eq_two
     (W : Submodule ℝ (Form 1))
     (hW : Module.finrank ℝ W = 2) :
     Module.finrank ℝ (binaryQuartics W) = 5 := by
-  let T := binaryQuarticCoefficientMap W hW
-  have hkerLower : 3 ≤ Module.finrank ℝ (LinearMap.ker T) := by
-    have hrangeDim : Module.finrank ℝ
-        (LinearMap.range (binaryQuarticKoszulMap W hW)) = 3 := by
-      rw [LinearMap.finrank_range_of_inj
-        (binaryQuarticKoszulMap_injective W hW),
-        finrank_binaryQuadrics_eq_three_of_finrank_eq_two W hW]
-    rw [← hrangeDim]
-    exact Submodule.finrank_mono
-      (binaryQuarticKoszulMap_range_le_ker W hW)
-  have hrankNullity := T.finrank_range_add_finrank_ker
-  have hdomain : Module.finrank ℝ (Fin 2 → binaryCubics W) = 8 := by
-    rw [Module.finrank_pi_fintype]
-    simp [finrank_binaryCubics_eq_four_of_finrank_eq_two W hW]
-  have hrangeUpper : Module.finrank ℝ (LinearMap.range T) ≤ 5 := by
-    rw [hdomain] at hrankNullity
+  rw [binaryQuartics_eq_span_powerFamily W hW,
+    finrank_span_eq_card (binaryQuarticPowerFamily_linearIndependent W hW)]
+  simp
+
+/-- Multiplying a two-dimensional space of cubics by a two-dimensional
+space of linear forms produces at least three independent quartics.  This
+is the binary degree-`(3,1)` growth estimate used in the low-essential-rank
+branch. -/
+theorem finrank_submoduleProduct_cubics_linears_ge_three
+    (W : Submodule ℝ (Form 1))
+    (Q : Submodule ℝ (Form 3))
+    (hW : Module.finrank ℝ W = 2)
+    (hQ : Module.finrank ℝ Q = 2) :
+    3 ≤ Module.finrank ℝ (submoduleProduct Q W) := by
+  let q : Fin 2 → Form 1 := binaryBasisLinears W hW
+  letI : Module.Free ℝ Q := Module.Free.of_divisionRing ℝ Q
+  let bQ : Module.Basis (Fin 2) ℝ Q :=
+    Module.finBasisOfFinrankEq ℝ Q hQ
+  let f : Fin 2 → Form 3 := fun i ↦ (bQ i).1
+  have hqLI : LinearIndependent ℝ q :=
+    binaryBasisLinears_linearIndependent W hW
+  have hfLI : LinearIndependent ℝ f := by
+    rw [LinearIndependent]
+    intro l r hlr
+    apply bQ.linearIndependent
+    apply Q.injective_subtype
+    simpa only [LinearMap.map_finsupp_linearCombination,
+      Function.comp_apply, f] using hlr
+  have hf₀ne : f 0 ≠ 0 := LinearIndependent.ne_zero 0 hfLI
+  let pair : Fin 2 → Form 4 := fun i ↦ formMul (f 0) (q i)
+  have hpairLI : LinearIndependent ℝ pair := by
+    rw [LinearIndependent]
+    intro l r hlr
+    apply hqLI
+    apply formMulLeft_injective hf₀ne
+    simpa only [LinearMap.map_finsupp_linearCombination,
+      Function.comp_apply, formMulLeft_apply, pair] using hlr
+  let L : Submodule ℝ (Form 4) := Submodule.span ℝ (Set.range pair)
+  let S : Submodule ℝ (Form 4) := submoduleProduct Q W
+  have hLdim : Module.finrank ℝ L = 2 := by
+    simpa [L] using finrank_span_eq_card hpairLI
+  have hLle : L ≤ S := by
+    refine Submodule.span_le.mpr ?_
+    rintro _ ⟨i, rfl⟩
+    exact formMul_mem_submoduleProduct (show f 0 ∈ Q from (bQ 0).2)
+      (show q i ∈ W from (binaryLinearBasis W hW i).2)
+  by_contra hsmall
+  have hSupper : Module.finrank ℝ S ≤ 2 := by
+    have : Module.finrank ℝ S < 3 := Nat.lt_of_not_ge hsmall
     omega
-  have hfamilyMem : ∀ i : Fin 5,
-      binaryQuarticPowerFamily W hW i ∈ binaryQuartics W := by
-    intro i
-    fin_cases i <;>
-      exact formMul_mem_binaryQuartics
-        (binaryLinearBasis W hW (by first | exact 0 | exact 1)).2
-        (formMul_mem_binaryCubics
-          (binaryLinearBasis W hW (by first | exact 0 | exact 1)).2
-          (formMul_mem_binaryQuadrics
-            (binaryLinearBasis W hW (by first | exact 0 | exact 1)).2
-            (binaryLinearBasis W hW (by first | exact 0 | exact 1)).2))
-  have hlower : 5 ≤ Module.finrank ℝ (binaryQuartics W) := by
-    rw [← finrank_span_eq_card
-      (binaryQuarticPowerFamily_linearIndependent W hW)]
-    exact Submodule.finrank_mono
-      (Submodule.span_le.mpr (by
-        rintro _ ⟨i, rfl⟩
-        exact hfamilyMem i))
-  rw [← range_binaryQuarticCoefficientMap W hW] at hlower
-  rw [← range_binaryQuarticCoefficientMap W hW]
-  omega
+  have hSlower : 2 ≤ Module.finrank ℝ S := by
+    calc
+      2 = Module.finrank ℝ L := hLdim.symm
+      _ ≤ Module.finrank ℝ S := Submodule.finrank_mono hLle
+  have hSdim : Module.finrank ℝ S = 2 := by omega
+  have hLS : L = S := Submodule.eq_of_le_of_finrank_eq hLle (by
+    rw [hLdim, hSdim])
+  have hf₁q₀S : formMul (f 1) (q 0) ∈ S :=
+    formMul_mem_submoduleProduct (show f 1 ∈ Q from (bQ 1).2)
+      (show q 0 ∈ W from (binaryLinearBasis W hW 0).2)
+  have hf₁q₁S : formMul (f 1) (q 1) ∈ S :=
+    formMul_mem_submoduleProduct (show f 1 ∈ Q from (bQ 1).2)
+      (show q 1 ∈ W from (binaryLinearBasis W hW 1).2)
+  have hf₁q₀L : formMul (f 1) (q 0) ∈ L := by
+    rw [hLS]
+    exact hf₁q₀S
+  have hf₁q₁L : formMul (f 1) (q 1) ∈ L := by
+    rw [hLS]
+    exact hf₁q₁S
+  obtain ⟨a, ha⟩ :=
+    (Submodule.mem_span_range_iff_exists_fun ℝ).mp hf₁q₀L
+  obtain ⟨b, hb⟩ :=
+    (Submodule.mem_span_range_iff_exists_fun ℝ).mp hf₁q₁L
+  have ha' : a 0 • formMul (f 0) (q 0) +
+      a 1 • formMul (f 0) (q 1) = formMul (f 1) (q 0) := by
+    simpa [pair, Fin.sum_univ_two] using ha
+  have hb' : b 0 • formMul (f 0) (q 0) +
+      b 1 • formMul (f 0) (q 1) = formMul (f 1) (q 1) := by
+    simpa [pair, Fin.sum_univ_two] using hb
+  have haVal := congrArg Subtype.val ha'
+  have hbVal := congrArg Subtype.val hb'
+  simp only [formMul_val, Submodule.coe_add, Submodule.coe_smul,
+    MvPolynomial.smul_eq_C_mul] at haVal hbVal
+  have hquad :
+      (-b 0) • formMul (q 0) (q 0) +
+        (a 0 - b 1) • formMul (q 0) (q 1) +
+        a 1 • formMul (q 1) (q 1) = 0 := by
+    apply Subtype.ext
+    simp only [formMul_val, Submodule.coe_add, Submodule.coe_smul,
+      Submodule.coe_zero, MvPolynomial.smul_eq_C_mul, map_neg,
+      MvPolynomial.C_sub]
+    have hf₀Val : (f 0).1 ≠ 0 := by
+      intro hz
+      exact hf₀ne (Subtype.ext hz)
+    apply mul_left_cancel₀ hf₀Val
+    linear_combination (q 1).1 * haVal - (q 0).1 * hbVal
+  let c : Fin 3 → ℝ := ![-b 0, a 0 - b 1, a 1]
+  have hcSum : ∑ i : Fin 3,
+      c i • binaryQuadraticPowerFamily W hW i = 0 := by
+    simpa [c, q, Fin.sum_univ_three, binaryQuadraticPowerFamily] using hquad
+  have hcZero := Fintype.linearIndependent_iff.mp
+    (binaryQuadraticPowerFamily_linearIndependent W hW) c hcSum
+  have ha₁ : a 1 = 0 := by
+    simpa [c] using hcZero 2
+  have hfEq : f 1 = a 0 • f 0 := by
+    apply Subtype.ext
+    have hq₀Val : (q 0).1 ≠ 0 := by
+      intro hz
+      exact LinearIndependent.ne_zero 0 hqLI (Subtype.ext hz)
+    have hmul : (f 1).1 * (q 0).1 =
+        ((a 0 • f 0 : Form 3).1) * (q 0).1 := by
+      simpa [ha₁, MvPolynomial.smul_eq_C_mul, mul_assoc] using haVal.symm
+    exact mul_right_cancel₀ hq₀Val hmul
+  let d : Fin 2 → ℝ := ![-a 0, 1]
+  have hdSum : ∑ i : Fin 2, d i • f i = 0 := by
+    simp [d, Fin.sum_univ_two, hfEq]
+    module
+  have hdZero := Fintype.linearIndependent_iff.mp hfLI d hdSum
+  have : (1 : ℝ) = 0 := by simpa [d] using hdZero 1
+  norm_num at this
+
+/-- Binary specialization of
+`finrank_submoduleProduct_cubics_linears_ge_three`. -/
+theorem finrank_submoduleProduct_binaryCubics_ge_three
+    (W : Submodule ℝ (Form 1))
+    (Q : Submodule ℝ (Form 3))
+    (hW : Module.finrank ℝ W = 2)
+    (hQ : Module.finrank ℝ Q = 2)
+    (_hQle : Q ≤ binaryCubics W) :
+    3 ≤ Module.finrank ℝ (submoduleProduct Q W) :=
+  finrank_submoduleProduct_cubics_linears_ge_three W Q hW hQ
 
 end TernarySextic
