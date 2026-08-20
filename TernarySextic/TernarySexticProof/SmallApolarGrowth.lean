@@ -1,5 +1,6 @@
 import TernarySextic.TernarySexticProof.GcdFreeApolar55
 import TernarySextic.TernarySexticProof.GcdFreeApolar
+import TernarySextic.TernarySexticProof.SmallApolarGrowth33
 import TernarySextic.TernarySexticProof.LinearPairProducts
 
 set_option autoImplicit false
@@ -35,6 +36,32 @@ theorem small_apolar_hilbert_cases_of_bounds_with_exception
       (h2 = 4 ∧ h3 = 4) ∨
       (h2 = 4 ∧ h3 = 5) ∨
       (h2 = 5 ∧ h3 = 5) := by
+  omega
+
+/-- Essential dimension three supplies the flatness input at the bottom
+endpoint, so the numerical classification only needs monotonicity, the
+lower bound, the rank-five upper bound, and exclusion of `(4,5)`. -/
+theorem small_apolar_hilbert_cases_of_bounds_of_hilbert_one_eq_three
+    (lambda : ApolarFunctional)
+    (h1 : apolarHilbertValue lambda 1 5 = 3)
+    (hlow : 3 ≤ apolarHilbertValue lambda 2 4)
+    (hmono : apolarHilbertValue lambda 2 4 ≤
+      apolarHilbertValue lambda 3 3)
+    (hsmall : apolarHilbertValue lambda 3 3 ≤ 5)
+    (hnot45 : ¬ (apolarHilbertValue lambda 2 4 = 4 ∧
+      apolarHilbertValue lambda 3 3 = 5)) :
+    (apolarHilbertValue lambda 2 4 = 3 ∧
+        apolarHilbertValue lambda 3 3 = 3) ∨
+      (apolarHilbertValue lambda 2 4 = 4 ∧
+        apolarHilbertValue lambda 3 3 = 4) ∨
+      (apolarHilbertValue lambda 2 4 = 5 ∧
+        apolarHilbertValue lambda 3 3 = 5) := by
+  apply small_apolar_hilbert_cases_of_bounds
+    hlow hmono hsmall ?_ hnot45
+  intro h2
+  have h3le :=
+    apolarHilbertValue_three_three_le_three_of_one_five_eq_three_of_two_four_eq_three
+      lambda h1 h2
   omega
 
 private theorem linearPairCofactors_independent
@@ -74,7 +101,7 @@ private theorem quadricPairKernel_le_cofactorKoszul
       simp [formMul]
       ring
     _ = 0 := hv
-    _ = formMul ell 0 := by simp
+    _ = formMul ell (0 : Form 2) := by simp
 
 /-- The exceptional Hilbert step `(h₂,h₃)=(4,5)` forces the entire
 cubic apolar kernel to have a common projective linear factor.  The proof
@@ -168,5 +195,65 @@ theorem not_hilbert_four_five_of_gcdFree
     hu hfocp hgcdFree)
     (cubicApolarKernel_commonFactor_of_hilbert_four_five
       (residualFunctional B p u) h2 h3)
+
+/-- Excluding a common factor directly excludes the exceptional growth
+step and leaves only the three flat Hilbert pairs. -/
+theorem small_apolar_hilbert_cases_of_no_commonFactor
+    (lambda : ApolarFunctional)
+    (h1 : apolarHilbertValue lambda 1 5 = 3)
+    (hlow : 3 ≤ apolarHilbertValue lambda 2 4)
+    (hmono : apolarHilbertValue lambda 2 4 ≤
+      apolarHilbertValue lambda 3 3)
+    (hsmall : apolarHilbertValue lambda 3 3 ≤ 5)
+    (hnoCommon : ¬ CubicApolarKernelHasCommonLinearFactor lambda) :
+    (apolarHilbertValue lambda 2 4 = 3 ∧
+        apolarHilbertValue lambda 3 3 = 3) ∨
+      (apolarHilbertValue lambda 2 4 = 4 ∧
+        apolarHilbertValue lambda 3 3 = 4) ∨
+      (apolarHilbertValue lambda 2 4 = 5 ∧
+        apolarHilbertValue lambda 3 3 = 5) := by
+  apply small_apolar_hilbert_cases_of_bounds_of_hilbert_one_eq_three
+    lambda h1 hlow hmono hsmall
+  rintro ⟨h2, h3⟩
+  exact hnoCommon
+    (cubicApolarKernel_commonFactor_of_hilbert_four_five lambda h2 h3)
+
+/-- Five independent cubic factors in the middle apolar kernel bound the
+middle residual Hilbert value by five. -/
+theorem residual_apolarHilbertValue_three_three_le_five
+    {B : DotForm} {p : Poly} {u : RankFiveVec}
+    (hu : IsAdmissiblePoint u) (hfocp : IsFOCP B p u)
+    (hli : LinearIndependent ℝ u) :
+    apolarHilbertValue (residualFunctional B p u) 3 3 ≤ 5 := by
+  change Module.finrank ℝ
+      (LinearMap.range
+        (apolarPairingAt (residualFunctional B p u) 3 3)) ≤ 5
+  rw [← catalecticantMap_eq_apolarPairingAt]
+  exact catalecticantMap_rank_le_five hu hfocp hli
+
+/-- Residual specialization of the small Hilbert classification.  The
+rank-five upper bound and exceptional-case exclusion are now discharged
+by the first-order critical and gcd-free hypotheses. -/
+theorem small_residual_apolar_hilbert_cases_of_gcdFree
+    {B : DotForm} {p : Poly} {u : RankFiveVec}
+    (hu : IsAdmissiblePoint u) (hfocp : IsFOCP B p u)
+    (hli : LinearIndependent ℝ u)
+    (hgcdFree : ¬ FactorCubicsHaveCommonLinearFactor u)
+    (h1 : apolarHilbertValue (residualFunctional B p u) 1 5 = 3)
+    (hlow : 3 ≤
+      apolarHilbertValue (residualFunctional B p u) 2 4)
+    (hmono : apolarHilbertValue (residualFunctional B p u) 2 4 ≤
+      apolarHilbertValue (residualFunctional B p u) 3 3) :
+    (apolarHilbertValue (residualFunctional B p u) 2 4 = 3 ∧
+        apolarHilbertValue (residualFunctional B p u) 3 3 = 3) ∨
+      (apolarHilbertValue (residualFunctional B p u) 2 4 = 4 ∧
+        apolarHilbertValue (residualFunctional B p u) 3 3 = 4) ∨
+      (apolarHilbertValue (residualFunctional B p u) 2 4 = 5 ∧
+        apolarHilbertValue (residualFunctional B p u) 3 3 = 5) := by
+  exact small_apolar_hilbert_cases_of_no_commonFactor
+    (residualFunctional B p u) h1 hlow hmono
+    (residual_apolarHilbertValue_three_three_le_five hu hfocp hli)
+    (no_cubicApolarKernelCommonFactor_of_gcdFree
+      hu hfocp hgcdFree)
 
 end TernarySextic
