@@ -191,6 +191,42 @@ homogeneous polynomial change exactly. -/
       (homogenizeForm_isHomogeneous f)
   · simp [projectiveLinearBasisChangeForm]
 
+/-- Tagged projective coordinate change respects multiplication with added
+degree tags. -/
+theorem projectiveLinearBasisChangeForm_formMul
+    (source target : Module.Basis (Fin 3) ℝ (Form 1))
+    {a b : ℕ} (f : Form a) (g : Form b) :
+    projectiveLinearBasisChangeForm source target (a + b)
+        (formMul f g) =
+      formMul
+        (projectiveLinearBasisChangeForm source target a f)
+        (projectiveLinearBasisChangeForm source target b g) := by
+  apply homogenizeForm_injective (a + b)
+  simp [homogenizeForm_formMul, map_mul]
+
+/-- Expressing a source basis vector in a target basis and then returning to
+tagged degree one gives its target-coordinate tagged linear form. -/
+theorem projectiveLinearBasisChangeForm_basis
+    (source target : Module.Basis (Fin 3) ℝ (Form 1)) (i : Fin 3) :
+    projectiveLinearBasisChangeForm source target 1 (source i) =
+      target.equivFun.symm (Pi.single i 1) := by
+  apply homogenizeForm_injective 1
+  rw [homogenizeForm_projectiveLinearBasisChangeForm]
+  rw [projectiveLinearBasisChange_X]
+  have hsource :
+      homogenizeForm (source i) =
+        projectiveLinearBasisChange source taggedStandardLinearBasis
+          (MvPolynomial.X i) := by
+    rw [projectiveLinearBasisChange_toStandard_X]
+  rw [hsource, projectiveLinearBasisChange_reverse]
+  have htarget : target.equivFun.symm (Pi.single i 1) = target i := by
+    apply target.equivFun.injective
+    ext j
+    simp
+  rw [htarget]
+  exact (standardSymmetricCoordinates_ι (target i)).symm.trans (by
+    rw [SymmetricAlgebra.equivMvPolynomial_ι_apply])
+
 /-- Reversing the source and target bases reverses the polynomial change. -/
 @[simp] theorem projectiveLinearBasisChange_reverse
     (source target : Module.Basis (Fin 3) ℝ (Form 1)) (p : HomPoly) :
