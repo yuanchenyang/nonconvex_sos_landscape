@@ -131,7 +131,27 @@ theorem exists_cubicExponentSet_card_and_shadow_le_product
   refine ⟨E, hEcard, ?_⟩
   simpa [P] using hcardLe
 
-/-- The three numerical Macaulay shadow bounds needed below middle degree. -/
+/-! Numerical Macaulay shadow bounds needed below middle degree. -/
+theorem finrank_submoduleProduct_cubic_linears_ge_fourteen_of_finrank_nine
+    (Q : Submodule ℝ (Form 3))
+    (hQ : Module.finrank ℝ Q = 9) :
+    14 ≤ Module.finrank ℝ
+      (submoduleProduct Q (⊤ : Submodule ℝ (Form 1))) := by
+  obtain ⟨E, hEcard, hshadow⟩ :=
+    exists_cubicExponentSet_card_and_shadow_le_product Q
+  exact (cubicExponentShadow_card_ge_fourteen_of_card_nine E
+    (hEcard.trans hQ)).trans hshadow
+
+theorem finrank_submoduleProduct_cubic_linears_ge_thirteen_of_finrank_eight
+    (Q : Submodule ℝ (Form 3))
+    (hQ : Module.finrank ℝ Q = 8) :
+    13 ≤ Module.finrank ℝ
+      (submoduleProduct Q (⊤ : Submodule ℝ (Form 1))) := by
+  obtain ⟨E, hEcard, hshadow⟩ :=
+    exists_cubicExponentSet_card_and_shadow_le_product Q
+  exact (cubicExponentShadow_card_ge_thirteen_of_card_eight E
+    (hEcard.trans hQ)).trans hshadow
+
 theorem finrank_submoduleProduct_cubic_linears_ge_twelve_of_finrank_seven
     (Q : Submodule ℝ (Form 3))
     (hQ : Module.finrank ℝ Q = 7) :

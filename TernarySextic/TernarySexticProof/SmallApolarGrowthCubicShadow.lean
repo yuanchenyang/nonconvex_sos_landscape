@@ -56,6 +56,20 @@ theorem cubicExponentShadow_card_ge_twelve_of_card_seven :
       S.card = 7 → 12 ≤ (cubicExponentShadow S).card := by
   native_decide
 
+/-- Eight cubic leading monomials have at least thirteen distinct linear
+successors. -/
+theorem cubicExponentShadow_card_ge_thirteen_of_card_eight :
+    ∀ S : Finset CubicExponent,
+      S.card = 8 → 13 ≤ (cubicExponentShadow S).card := by
+  native_decide
+
+/-- Nine cubic leading monomials have at least fourteen distinct linear
+successors. -/
+theorem cubicExponentShadow_card_ge_fourteen_of_card_nine :
+    ∀ S : Finset CubicExponent,
+      S.card = 9 → 14 ≤ (cubicExponentShadow S).card := by
+  native_decide
+
 /-- Six cubic leading monomials have at least ten distinct linear
 successors. -/
 theorem cubicExponentShadow_card_ge_ten_of_card_six :
