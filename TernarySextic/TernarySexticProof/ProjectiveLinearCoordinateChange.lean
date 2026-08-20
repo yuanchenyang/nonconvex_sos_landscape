@@ -126,4 +126,95 @@ to the honest homogenizations of the source basis vectors. -/
   rw [projectiveLinearBasisChange_X]
   exact standardSymmetricCoordinates_ι (source i)
 
+/-- Restrict a projective basis change to one tagged homogeneous degree. -/
+def projectiveLinearBasisChangeForm
+    (source target : Module.Basis (Fin 3) ℝ (Form 1)) (d : ℕ) :
+    Form d →ₗ[ℝ] Form d where
+  toFun f := ⟨dehomogenizeHomPoly
+      (projectiveLinearBasisChange source target (homogenizeForm f)),
+    (totalDegree_dehomogenizeHomPoly_le _).trans
+      (projectiveLinearBasisChange_isHomogeneous source target
+        (homogenizeForm_isHomogeneous f)).totalDegree_le⟩
+  map_add' := by
+    intro f g
+    apply Subtype.ext
+    simp
+  map_smul' := by
+    intro r f
+    apply Subtype.ext
+    change dehomogenizeHomPoly
+        (projectiveLinearBasisChange source target
+          (homogenizeForm (r • f))) =
+      r • dehomogenizeHomPoly
+        (projectiveLinearBasisChange source target (homogenizeForm f))
+    rw [homogenizeForm_smul]
+    have hCchange : projectiveLinearBasisChange source target
+        (MvPolynomial.C r) = MvPolynomial.C r := by
+      exact (projectiveLinearBasisChange source target).commutes r
+    have hCdehom : dehomogenizeHomPoly (MvPolynomial.C r) =
+        MvPolynomial.C r := by
+      simp [dehomogenizeHomPoly]
+    calc
+      dehomogenizeHomPoly
+          (projectiveLinearBasisChange source target
+            (MvPolynomial.C r * homogenizeForm f)) =
+          dehomogenizeHomPoly
+            (projectiveLinearBasisChange source target (MvPolynomial.C r) *
+              projectiveLinearBasisChange source target
+                (homogenizeForm f)) := by rw [map_mul]
+      _ = dehomogenizeHomPoly
+            (MvPolynomial.C r *
+              projectiveLinearBasisChange source target
+                (homogenizeForm f)) := by rw [hCchange]
+      _ = dehomogenizeHomPoly (MvPolynomial.C r) *
+            dehomogenizeHomPoly
+              (projectiveLinearBasisChange source target
+                (homogenizeForm f)) := by rw [map_mul]
+      _ = MvPolynomial.C r * dehomogenizeHomPoly
+            (projectiveLinearBasisChange source target
+              (homogenizeForm f)) := by rw [hCdehom]
+      _ = r • dehomogenizeHomPoly
+            (projectiveLinearBasisChange source target
+              (homogenizeForm f)) := by
+        rw [MvPolynomial.smul_eq_C_mul]
+
+/-- Re-homogenizing the tagged change recovers the underlying honest
+homogeneous polynomial change exactly. -/
+@[simp] theorem homogenizeForm_projectiveLinearBasisChangeForm
+    (source target : Module.Basis (Fin 3) ℝ (Form 1))
+    (d : ℕ) (f : Form d) :
+    homogenizeForm (projectiveLinearBasisChangeForm source target d f) =
+      projectiveLinearBasisChange source target (homogenizeForm f) := by
+  apply dehomogenizeHomPoly_injective_on_isHomogeneous
+  · exact homogenizeForm_isHomogeneous _
+  · exact projectiveLinearBasisChange_isHomogeneous source target
+      (homogenizeForm_isHomogeneous f)
+  · simp [projectiveLinearBasisChangeForm]
+
+/-- Reversing the source and target bases reverses the polynomial change. -/
+@[simp] theorem projectiveLinearBasisChange_reverse
+    (source target : Module.Basis (Fin 3) ℝ (Form 1)) (p : HomPoly) :
+    projectiveLinearBasisChange target source
+        (projectiveLinearBasisChange source target p) = p := by
+  simp [projectiveLinearBasisChange]
+
+/-- Each projective basis change is a linear equivalence on tagged forms of
+fixed degree. -/
+def projectiveLinearBasisChangeFormEquiv
+    (source target : Module.Basis (Fin 3) ℝ (Form 1)) (d : ℕ) :
+    Form d ≃ₗ[ℝ] Form d :=
+  LinearEquiv.ofLinear
+    (projectiveLinearBasisChangeForm source target d)
+    (projectiveLinearBasisChangeForm target source d)
+    (by
+      apply LinearMap.ext
+      intro f
+      apply homogenizeForm_injective d
+      simp)
+    (by
+      apply LinearMap.ext
+      intro f
+      apply homogenizeForm_injective d
+      simp)
+
 end TernarySextic
