@@ -54,19 +54,25 @@ private theorem quadratic_divided_classes_span_eq_top_of_bezout
   let I : Ideal (FlatOperatorAlgebra hflat) :=
     Ideal.span (Set.range fun sigma : Equiv.Perm (Fin 5) ↦
       flatRhoTwo hflat (D (sigma 0) (sigma 1)))
-  apply Ideal.eq_top_iff_one.mpr
+  apply (Ideal.eq_top_iff_one I).mpr
   have hmapped := congrArg (flatRhoThree hflat) hbezout
   rw [map_sum] at hmapped
   simp only [flatRhoThree_formMul] at hmapped
-  have hellCube : flatRhoThree hflat
-      (formMul (formMul ell ell) ell) = 1 := by
-    rw [flatRhoThree_formMul, flatRhoTwo_formMul, flatRhoOne_ell]
-    simp
-  rw [hellCube] at hmapped
+  have hellMapped :
+      flatRhoTwo hflat (formMul ell ell) * flatRhoOne hflat ell = 1 := by
+    rw [flatRhoTwo_formMul, flatRhoOne_ell]
+    calc
+      (1 * 1 : FlatOperatorAlgebra hflat) * 1 = 1 * 1 :=
+        (instCommRingFlatOperatorAlgebra hflat).mul_one _
+      _ = 1 := (instCommRingFlatOperatorAlgebra hflat).mul_one _
+  rw [hellMapped] at hmapped
   rw [← hmapped]
   apply Ideal.sum_mem
   intro sigma _hsigma
-  exact I.mul_mem_right (flatRhoOne hflat (w sigma))
+  rw [(instCommRingFlatOperatorAlgebra hflat).mul_comm
+    (flatRhoTwo hflat (D (sigma 0) (sigma 1)))
+    (flatRhoOne hflat (w sigma))]
+  exact I.mul_mem_left (flatRhoOne hflat (w sigma))
     (Ideal.subset_span (Set.mem_range_self sigma))
 
 private theorem linear_divided_classes_span_eq_top_of_bezout
@@ -81,7 +87,7 @@ private theorem linear_divided_classes_span_eq_top_of_bezout
   let I : Ideal (FlatOperatorAlgebra hflat) :=
     Ideal.span (Set.range fun sigma : Equiv.Perm (Fin 5) ↦
       flatRhoOne hflat (D (sigma 0) (sigma 1)))
-  apply Ideal.eq_top_iff_one.mpr
+  apply (Ideal.eq_top_iff_one I).mpr
   have hmapped := congrArg (flatRhoOne hflat) hbezout
   rw [map_sum, flatRhoOne_ell] at hmapped
   rw [← hmapped]
