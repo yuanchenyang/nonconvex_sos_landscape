@@ -23,12 +23,22 @@ def boundedExponentFinsupp {d : ℕ}
     boundedExponentFinsupp e i = (e.1 i).val := by
   simp [boundedExponentFinsupp]
 
+theorem boundedExponentFinsupp_sum
+    {d : ℕ} (e : BoundedExponentPair d) :
+    (boundedExponentFinsupp e).sum (fun _ n ↦ n) =
+      (e.1 0).val + (e.1 1).val := by
+  rw [Finsupp.sum_fintype]
+  · simp [Fin.sum_univ_two]
+  · intro i
+    simp
+
 theorem boundedExponentFinsupp_ofFinsupp
     (d : ℕ) (s : Fin 2 →₀ ℕ)
     (hs : s.sum (fun _ e ↦ e) ≤ d) :
     boundedExponentFinsupp (boundedExponentPairOfFinsupp d s hs) = s := by
   ext i
-  simp [boundedExponentFinsupp, boundedExponentPairOfFinsupp]
+  fin_cases i <;>
+    simp [boundedExponentFinsupp, boundedExponentPairOfFinsupp]
 
 theorem boundedExponentFinsupp_homogenizingSuccessor
     (e : CubicExponent) :
@@ -42,10 +52,33 @@ theorem boundedExponentFinsupp_variableSuccessor
     boundedExponentFinsupp (cubicExponentVariableSuccessor e j) =
       boundedExponentFinsupp e + Finsupp.single j 1 := by
   ext i
-  by_cases hij : i = j
-  · subst i
+  fin_cases i <;> fin_cases j <;>
     simp [boundedExponentFinsupp, cubicExponentVariableSuccessor]
-  · simp [boundedExponentFinsupp, cubicExponentVariableSuccessor, hij]
+
+theorem boundedExponentFinsupp_lex_lt_of_first
+    {d e : ℕ} (a : BoundedExponentPair d) (b : BoundedExponentPair e)
+    (hfirst : (a.1 0).val < (b.1 0).val) :
+    boundedExponentFinsupp a ≺[MonomialOrder.lex]
+      boundedExponentFinsupp b := by
+  rw [MonomialOrder.lex_lt_iff]
+  refine ⟨0, ?_, ?_⟩
+  · intro j hj
+    exact (Fin.not_lt_zero j hj).elim
+  · simpa using hfirst
+
+theorem boundedExponentFinsupp_lex_lt_of_second
+    {d e : ℕ} (a : BoundedExponentPair d) (b : BoundedExponentPair e)
+    (hfirst : (a.1 0).val = (b.1 0).val)
+    (hsecond : (a.1 1).val < (b.1 1).val) :
+    boundedExponentFinsupp a ≺[MonomialOrder.lex]
+      boundedExponentFinsupp b := by
+  rw [MonomialOrder.lex_lt_iff]
+  refine ⟨1, ?_, ?_⟩
+  · intro j hj
+    have hjzero : j = 0 := by omega
+    subst j
+    simpa using hfirst
+  · simpa using hsecond
 
 /-- Coefficients at the bounded visible exponent pairs determine a tagged
 form. -/
@@ -113,6 +146,24 @@ theorem coeff_formMul_variable
       f.1.coeff (boundedExponentFinsupp e) := by
   rw [boundedExponentFinsupp_variableSuccessor]
   exact MvPolynomial.coeff_mul_X _ _ _
+
+theorem coeff_formMul_variable_at_bounded
+    {d : ℕ} (f : Form 3) (target : BoundedExponentPair d)
+    (source : CubicExponent) (j : Fin 2)
+    (hshift : ∀ i : Fin 2,
+      (target.1 i).val = (source.1 i).val + if i = j then 1 else 0) :
+    (formMul f (variableLinearForm j)).1.coeff
+        (boundedExponentFinsupp target) =
+      f.1.coeff (boundedExponentFinsupp source) := by
+  have heq : boundedExponentFinsupp target =
+      boundedExponentFinsupp
+        (cubicExponentVariableSuccessor source j) := by
+    ext i
+    rw [boundedExponentFinsupp_apply, boundedExponentFinsupp_apply,
+      hshift i]
+    rfl
+  rw [heq]
+  exact coeff_formMul_variable_at_successor f source j
 
 theorem coeff_formMul_variable_eq_zero_of_coordinate_zero
     {d : ℕ} (f : Form d) (j : Fin 2) (s : Fin 2 →₀ ℕ)
