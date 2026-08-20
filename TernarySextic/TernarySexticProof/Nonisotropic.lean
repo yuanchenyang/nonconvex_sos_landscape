@@ -42,10 +42,11 @@ theorem fiveCoordinateDot_nondegenerate
     simpa [fiveCoordinateDot, single_one_dotProduct] using hi
 
 /-- A subspace of `K⁵` of dimension at least three contains a vector on
-which the coordinate sum of squares is nonzero.  This is the elementary
-Witt-index bound needed at nonreal residue fields. -/
-theorem exists_mem_sum_sq_ne_zero_of_finrank_ge_three
-    {K : Type*} [Field K] [CharZero K]
+which the coordinate sum of squares is nonzero whenever two is nonzero.
+This is the elementary Witt-index bound needed at nonreal residue fields. -/
+theorem exists_mem_sum_sq_ne_zero_of_finrank_ge_three_of_two_ne_zero
+    {K : Type*} [Field K]
+    (htwo_ne : (2 : K) ≠ 0)
     (W : Submodule K (Fin 5 → K))
     (hW : 3 ≤ Module.finrank K W) :
     ∃ c : Fin 5 → K, c ∈ W ∧ coefficientSumSq c ≠ 0 := by
@@ -73,7 +74,7 @@ theorem exists_mem_sum_sq_ne_zero_of_finrank_ge_three
               (∑ i, (x i) ^ 2) - (∑ i, (y i) ^ 2) := by
           rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib]
         _ = 0 := by rw [hxy0, hx0, hy0]; ring
-    exact (mul_eq_zero.mp htwo).resolve_left (by norm_num)
+    exact (mul_eq_zero.mp htwo).resolve_left htwo_ne
   have hle : W ≤ (fiveCoordinateDot K).orthogonal W := by
     intro x hx
     rw [LinearMap.BilinForm.mem_orthogonal_iff]
@@ -85,5 +86,15 @@ theorem exists_mem_sum_sq_ne_zero_of_finrank_ge_three
   rw [LinearMap.BilinForm.finrank_orthogonal
       fiveCoordinateDot_nondegenerate, hfinrankAmbient] at hdim
   omega
+
+/-- Characteristic-zero specialization of the dimension-three
+nonisotropy bound. -/
+theorem exists_mem_sum_sq_ne_zero_of_finrank_ge_three
+    {K : Type*} [Field K] [CharZero K]
+    (W : Submodule K (Fin 5 → K))
+    (hW : 3 ≤ Module.finrank K W) :
+    ∃ c : Fin 5 → K, c ∈ W ∧ coefficientSumSq c ≠ 0 := by
+  exact exists_mem_sum_sq_ne_zero_of_finrank_ge_three_of_two_ne_zero
+    (by norm_num) W hW
 
 end TernarySextic
