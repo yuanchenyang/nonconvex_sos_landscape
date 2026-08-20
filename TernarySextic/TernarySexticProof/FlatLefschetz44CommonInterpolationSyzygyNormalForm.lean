@@ -49,13 +49,13 @@ theorem mixedGeneratorRelationMap44Common_factorCombinations
       factorLinearSyzygyMap u hu s := by
   apply Subtype.ext
   have hcoordinates : ∀ i : Fin 5,
-      u i =
-        (quadraticPairProductMap
+      admissiblePointCubics u hu i =
+        quadraticPairProductMap
             (degreeTwoApolarQuadrics44 (residualFunctional B p u) h2)
             (C.pairCoefficient i) +
-          C.cubicCoefficient i • D.cubic).1 := by
+          C.cubicCoefficient i • D.cubic := by
     intro i
-    exact congrArg Subtype.val (C.factorCoordinates i)
+    exact C.factorCoordinates i
   simp [mixedGeneratorRelationMap44Common,
     flat44CommonFactorPairCombination,
     flat44CommonFactorCubicCombination,
