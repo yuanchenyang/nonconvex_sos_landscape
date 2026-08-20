@@ -258,7 +258,8 @@ theorem formOne_basis_coordinate_survives
     · simpa using hzero.2.2
   obtain ⟨v, hv⟩ := hrho 1
   have hfalse : (0 : K) = 1 := by
-    simpa [hrhoZero] using hv
+    rw [hrhoZero] at hv
+    exact hv
   exact zero_ne_one hfalse
 
 /-- Independent cofactor-normal rows have a nontrivial honest residue
@@ -327,8 +328,15 @@ theorem rowSyzygySpan_ne_bot_of_dependentNormal_left
   obtain ⟨D, hD⟩ := exists_dependentNormalChartCofactorChangeMatrix
     a L hcofactorKernel c (k 0) (k 1) (k 0) (k 1) y
       (hkMem 0) (hkMem 1) hRight
+  have hk' : LinearIndependent ℝ
+      (![k 0, k 1] : Fin 2 → Form 1) := by
+    have hfamily' : (![k 0, k 1] : Fin 2 → Form 1) = k := by
+      funext i
+      fin_cases i <;> rfl
+    rw [hfamily']
+    exact hk
   exact rowSyzygySpan_ne_bot_of_dependentNormalChart
-    rho q a D c (k 0) (k 1) (k 0) (k 1) y hk hlin
+    rho q a D c (k 0) (k 1) (k 0) (k 1) y hk' hlin
       (formOne_basis_coordinate_survives
         rho hrho (k 0) (k 1) y hlin) hD
 
@@ -370,8 +378,15 @@ theorem rowSyzygySpan_ne_bot_of_dependentNormal_right
   obtain ⟨D, hD⟩ := exists_dependentNormalRightChartCofactorChangeMatrix
     a L hcofactorKernel 0 (k 0) (k 1) (k 0) (k 1) y
       (hkMem 0) (hkMem 1) hLeft
+  have hk' : LinearIndependent ℝ
+      (![k 0, k 1] : Fin 2 → Form 1) := by
+    have hfamily' : (![k 0, k 1] : Fin 2 → Form 1) = k := by
+      funext i
+      fin_cases i <;> rfl
+    rw [hfamily']
+    exact hk
   exact rowSyzygySpan_ne_bot_of_dependentNormalRightChart
-    rho q a D 0 (k 0) (k 1) (k 0) (k 1) y hk hlin
+    rho q a D 0 (k 0) (k 1) (k 0) (k 1) y hk' hlin
       (formOne_basis_coordinate_survives
         rho hrho (k 0) (k 1) y hlin) hD
 
@@ -400,9 +415,14 @@ theorem coprimeRowSyzygySpan_ne_bot_of_nonzeroCofactorFunctional
     · have hRight : cofactorRightFunctional L ≠ 0 := by
         intro hRightZero
         apply hL
-        ext v
-        rw [cofactorFunctional_eq_left_add_right]
-        simp [hLeftZero, hRightZero]
+        apply LinearMap.ext
+        intro v
+        calc
+          L v = cofactorLeftFunctional L (v 0) +
+              cofactorRightFunctional L (v 1) :=
+            cofactorFunctional_eq_left_add_right L v
+          _ = 0 := by rw [hLeftZero, hRightZero]; simp
+          _ = (0 : (Fin 2 → Form 1) →ₗ[ℝ] ℝ) v := rfl
       exact rowSyzygySpan_ne_bot_of_dependentNormal_right
         rho hrho q a L hcofactorKernel hLeftZero hRight
     · exact rowSyzygySpan_ne_bot_of_dependentNormal_left
