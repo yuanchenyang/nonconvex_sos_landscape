@@ -81,6 +81,11 @@ theorem hasSharpResidueBounds_of_coprimeQuadraticPair
             (quadraticPairCofactors q u huRange)) ↦
         fun i ↦ rhoOne ((s : Fin 5 → Form 1) i)) m = W := by
     rfl
+  change residueSpanOfGenerators
+      (fun s : (ℝ ∙ quadraticPairQuadraticKoszul q).comap
+          (quadraticCofactorRowMap
+            (quadraticPairCofactors q u huRange)) ↦
+        fun i ↦ rhoOne ((s : Fin 5 → Form 1) i)) m ≠ ⊥ ∧ _
   rw [hresidueSpan]
   constructor
   · exact coprimeRowSyzygySpan_ne_bot
