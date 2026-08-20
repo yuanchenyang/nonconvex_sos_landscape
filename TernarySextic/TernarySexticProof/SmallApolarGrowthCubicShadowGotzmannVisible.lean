@@ -583,9 +583,9 @@ theorem ReducedCubicShadowData.firstVariable_q10_totalDegree_le_one
         (boundedExponentFinsupp quarticExponent03) =
       (formMul q10 (variableLinearForm 1)).1.coeff
         (boundedExponentFinsupp quarticExponent03) at hcoeff
-    rw [coeff_formMul_homogenizing, boundedExponentFinsupp_quartic03,
-      coeff_formMul_variable_at_bounded q10 quarticExponent03
-        cubicExponent02 1 (by intro i; fin_cases i <;> decide), hq11_03]
+    rw [coeff_formMul_variable_at_bounded q10 quarticExponent03
+        cubicExponent02 1 (by intro i; fin_cases i <;> decide),
+      coeff_formMul_homogenizing, boundedExponentFinsupp_quartic03, hq11_03]
       at hcoeff
     exact hcoeff.symm
   have hq10Other : ∀ e : CubicExponent, e ∈ D.exponentSet →
@@ -1323,12 +1323,19 @@ theorem ReducedCubicShadowData.hasCommonLinearFactor_of_firstVariable
     ring
   have hell : ell ≠ 0 := by
     intro hz
-    apply D.basis_ne (D.basisIndexOfExponent cubicExponent10 he10)
-    apply Subtype.ext
-    change q10 = 0
-    apply Subtype.ext
     have hzval := congrArg Subtype.val hz
-    simpa [ell] using hzval
+    have hq10zero : q10.1 = 0 := by
+      simpa [ell] using hzval
+    have hq10coeff :
+        q10.1.coeff (boundedExponentFinsupp cubicExponent10) = 1 := by
+      simpa [q10] using
+        D.coeff_basisIndexOfExponent_self cubicExponent10 he10
+    have hzcoeff := congrArg
+      (fun p ↦ p.coeff (boundedExponentFinsupp cubicExponent10)) hq10zero
+    change q10.1.coeff (boundedExponentFinsupp cubicExponent10) = 0
+      at hzcoeff
+    rw [hq10coeff] at hzcoeff
+    norm_num at hzcoeff
   apply D.hasCommonLinearFactor_of_basis ell hell
   intro i
   generalize heDef :
@@ -1597,7 +1604,7 @@ theorem ReducedCubicShadowData.secondVariable_q02_relation
           cubicExponent01 (by decide),
         D.coeff_secondVariable_basis hshape cubicExponent01 he01
           cubicExponent01 (by decide)]
-      simp [a]
+      simp [a, show cubicExponent02 ≠ cubicExponent01 by native_decide]
     · rw [coeff_formMul_variable_at_bounded q01 quarticExponent02
           cubicExponent01 1 (by intro i; fin_cases i <;> decide),
         boundedExponentFinsupp_quartic02,
