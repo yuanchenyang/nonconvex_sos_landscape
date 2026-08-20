@@ -96,12 +96,12 @@ theorem dependentNormalChartRightKernelSyzygy_rows
   · apply Subtype.ext
     simp [quadraticCofactorRowMap, dependentNormalChartCofactors,
       dependentNormalChartRightKernelSyzygy,
-      Fin.sum_univ_five, formMul, MvPolynomial.smul_eq_C_mul]
+      Fin.sum_univ_five, formMul]
     ring
   · apply Subtype.ext
     simp [quadraticCofactorRowMap, dependentNormalChartCofactors,
       dependentNormalChartRightKernelSyzygy,
-      Fin.sum_univ_five, formMul, MvPolynomial.smul_eq_C_mul]
+      Fin.sum_univ_five, formMul]
     ring
 
 theorem dependentNormalChartRightTransverseSyzygy_rows
@@ -114,12 +114,12 @@ theorem dependentNormalChartRightTransverseSyzygy_rows
   · apply Subtype.ext
     simp [quadraticCofactorRowMap, dependentNormalChartCofactors,
       dependentNormalChartRightTransverseSyzygy,
-      Fin.sum_univ_five, formMul, MvPolynomial.smul_eq_C_mul]
+      Fin.sum_univ_five, formMul]
     ring
   · apply Subtype.ext
     simp [quadraticCofactorRowMap, dependentNormalChartCofactors,
       dependentNormalChartRightTransverseSyzygy,
-      Fin.sum_univ_five, formMul, MvPolynomial.smul_eq_C_mul]
+      Fin.sum_univ_five, formMul]
     ring
 
 def dependentNormalChartEvaluationFamily
@@ -198,11 +198,8 @@ theorem dependentNormalChartCofactors_mem_cofactorKernel
   · simp [dependentNormalChartCofactors, hk₀]
   · simp [dependentNormalChartCofactors, hk₁]
   · simp [dependentNormalChartCofactors, hRight]
-    ring
   · simp [dependentNormalChartCofactors, hRight]
-    ring
   · simp [dependentNormalChartCofactors, hRight]
-    ring
 
 /-- Express the normalized dependent-normal chart in any five-column
 basis of the same cofactor hyperplane. -/
@@ -242,6 +239,42 @@ def transportedDependentNormalChartSyzygies
     cofactorGeneratorChange D
       (dependentNormalChartRightTransverseSyzygy x y)]
 
+theorem coordinatewiseEvaluation_transportedDependentNormalChartSyzygy
+    {K : Type*} [Field K] [Algebra ℝ K]
+    (rho : Form 1 →ₗ[ℝ] K)
+    (D : Matrix (Fin 5) (Fin 5) ℝ)
+    (k₀ k₁ n x y : Form 1) (j : Fin 3) :
+    coordinatewiseFormOneEvaluation rho
+        (transportedDependentNormalChartSyzygies
+          D k₀ k₁ n x y j) =
+      residueGeneratorChange D
+        (dependentNormalChartEvaluationFamily rho k₀ k₁ n x y j) := by
+  fin_cases j
+  · change coordinatewiseFormOneEvaluation rho
+        (cofactorGeneratorChange D
+          (dependentNormalChartLeftSyzygy k₀ k₁)) =
+      residueGeneratorChange D
+        (coordinatewiseFormOneEvaluation rho
+          (dependentNormalChartLeftSyzygy k₀ k₁))
+    exact coordinatewiseEvaluation_cofactorGeneratorChange rho D
+      (dependentNormalChartLeftSyzygy k₀ k₁)
+  · change coordinatewiseFormOneEvaluation rho
+        (cofactorGeneratorChange D
+          (dependentNormalChartRightKernelSyzygy n x)) =
+      residueGeneratorChange D
+        (coordinatewiseFormOneEvaluation rho
+          (dependentNormalChartRightKernelSyzygy n x))
+    exact coordinatewiseEvaluation_cofactorGeneratorChange rho D
+      (dependentNormalChartRightKernelSyzygy n x)
+  · change coordinatewiseFormOneEvaluation rho
+        (cofactorGeneratorChange D
+          (dependentNormalChartRightTransverseSyzygy x y)) =
+      residueGeneratorChange D
+        (coordinatewiseFormOneEvaluation rho
+          (dependentNormalChartRightTransverseSyzygy x y))
+    exact coordinatewiseEvaluation_cofactorGeneratorChange rho D
+      (dependentNormalChartRightTransverseSyzygy x y)
+
 theorem transportedDependentNormalChartEvaluations_linearIndependent
     {K : Type*} [Field K] [Algebra ℝ K]
     (rho : Form 1 →ₗ[ℝ] K)
@@ -274,10 +307,17 @@ theorem transportedDependentNormalChartEvaluations_linearIndependent
   have hmap := hchart.map'
     (residueGeneratorChange (K := K) D)
     ((LinearMap.ker_eq_bot).2 hDinj)
-  simpa only [Function.comp_apply,
-    dependentNormalChartEvaluationFamily,
-    transportedDependentNormalChartSyzygies,
-    coordinatewiseEvaluation_cofactorGeneratorChange] using hmap
+  have hfamily : (fun j ↦
+      coordinatewiseFormOneEvaluation rho
+        (transportedDependentNormalChartSyzygies
+          D k₀ k₁ n x y j)) =
+      (residueGeneratorChange D ∘
+        dependentNormalChartEvaluationFamily rho k₀ k₁ n x y) := by
+    funext j
+    exact coordinatewiseEvaluation_transportedDependentNormalChartSyzygy
+      rho D k₀ k₁ n x y j
+  rw [hfamily]
+  exact hmap
 
 /-- The dependent-normal chart gives residue rank at least three using
 only honest row-zero syzygies. -/
@@ -385,7 +425,7 @@ theorem rightFunctional_eq_smul_of_pair_dependent
   have hkerLe : LinearMap.ker alpha ≤ LinearMap.ker beta := by
     intro v hv
     rw [LinearMap.mem_ker]
-    have hvRel := congrFun hd v
+    have hvRel := LinearMap.congr_fun hd v
     rw [LinearMap.mem_ker] at hv
     simp [Fin.sum_univ_two, hv, hd₁] at hvRel
     exact hvRel
@@ -435,7 +475,8 @@ theorem kernelBasis_has_nonzero_evaluation
   have hspanLe : Submodule.span ℝ (Set.range k) ≤ ℝ ∙ kernelGenerator := by
     refine Submodule.span_le.mpr ?_
     rintro _ ⟨i, rfl⟩
-    rw [← hker, LinearMap.mem_ker]
+    rw [← hker]
+    apply LinearMap.mem_ker.mpr
     fin_cases i
     · exact hzero.1
     · exact hzero.2
@@ -524,8 +565,15 @@ theorem three_le_finrank_coprimeRowSyzygySpan_of_dependentNormal_left
   obtain ⟨D, hD⟩ := exists_dependentNormalChartCofactorChangeMatrix
     a L hcofactorKernel c (k 0) (k 1) kernelGenerator x y
       (hkMem 0) (hkMem 1) hRight
+  have hk' : LinearIndependent ℝ
+      (![k 0, k 1] : Fin 2 → Form 1) := by
+    have hfamily : (![k 0, k 1] : Fin 2 → Form 1) = k := by
+      funext i
+      fin_cases i <;> rfl
+    rw [hfamily]
+    exact hk
   exact three_le_finrank_rowSyzygySpan_of_dependentNormalChart
-    rho q a D c (k 0) (k 1) kernelGenerator x y hk hlin
+    rho q a D c (k 0) (k 1) kernelGenerator x y hk' hlin
       hkEval hxEval hD
 
 end DependentNormalStructure
@@ -595,7 +643,7 @@ theorem dependentNormalRightChartKernelSyzygy_rows
   · apply Subtype.ext
     simp [quadraticCofactorRowMap, dependentNormalRightChartCofactors,
       dependentNormalChartRightKernelSyzygy,
-      Fin.sum_univ_five, formMul, MvPolynomial.smul_eq_C_mul]
+      Fin.sum_univ_five, formMul]
     ring
   · apply Subtype.ext
     simp [quadraticCofactorRowMap, dependentNormalRightChartCofactors,
@@ -613,7 +661,7 @@ theorem dependentNormalRightChartTransverseSyzygy_rows
   · apply Subtype.ext
     simp [quadraticCofactorRowMap, dependentNormalRightChartCofactors,
       dependentNormalChartRightTransverseSyzygy,
-      Fin.sum_univ_five, formMul, MvPolynomial.smul_eq_C_mul]
+      Fin.sum_univ_five, formMul]
     ring
   · apply Subtype.ext
     simp [quadraticCofactorRowMap, dependentNormalRightChartCofactors,
@@ -637,11 +685,8 @@ theorem dependentNormalRightChartCofactors_mem_cofactorKernel
   · simp [dependentNormalRightChartCofactors, hk₀]
   · simp [dependentNormalRightChartCofactors, hk₁]
   · simp [dependentNormalRightChartCofactors, hLeft]
-    ring
   · simp [dependentNormalRightChartCofactors, hLeft]
-    ring
   · simp [dependentNormalRightChartCofactors, hLeft]
-    ring
 
 theorem exists_dependentNormalRightChartCofactorChangeMatrix
     (a : Fin 5 → Fin 2 → Form 1)
@@ -706,10 +751,15 @@ theorem three_le_finrank_rowSyzygySpan_of_dependentNormalRightChart
     ((LinearMap.ker_eq_bot).2 hDinj)
   have hsLI : LinearIndependent K (fun j ↦
       coordinatewiseFormOneEvaluation rho (s j)) := by
-    simpa only [Function.comp_apply,
-      dependentNormalChartEvaluationFamily,
-      transportedDependentNormalChartSyzygies,
-      coordinatewiseEvaluation_cofactorGeneratorChange] using hmap
+    have hfamily : (fun j ↦
+        coordinatewiseFormOneEvaluation rho (s j)) =
+        (residueGeneratorChange D ∘
+          dependentNormalChartEvaluationFamily rho k₀ k₁ n x y) := by
+      funext j
+      exact coordinatewiseEvaluation_transportedDependentNormalChartSyzygy
+        rho D k₀ k₁ n x y j
+    rw [hfamily]
+    exact hmap
   have hsRows : ∀ j : Fin 3,
       quadraticCofactorRowMap a (s j) = 0 := by
     intro j
@@ -786,8 +836,15 @@ theorem three_le_finrank_coprimeRowSyzygySpan_of_dependentNormal_right
   obtain ⟨D, hD⟩ := exists_dependentNormalRightChartCofactorChangeMatrix
     a L hcofactorKernel 0 (k 0) (k 1) kernelGenerator x y
       (hkMem 0) (hkMem 1) hLeft
+  have hk' : LinearIndependent ℝ
+      (![k 0, k 1] : Fin 2 → Form 1) := by
+    have hfamily : (![k 0, k 1] : Fin 2 → Form 1) = k := by
+      funext i
+      fin_cases i <;> rfl
+    rw [hfamily]
+    exact hk
   exact three_le_finrank_rowSyzygySpan_of_dependentNormalRightChart
-    rho q a D 0 (k 0) (k 1) kernelGenerator x y hk hlin
+    rho q a D 0 (k 0) (k 1) kernelGenerator x y hk' hlin
       hkEval hxEval hD
 
 end RightDependentNormalChart
@@ -821,9 +878,14 @@ theorem three_le_finrank_coprimeRowSyzygySpan_of_dependentNormal
   · have hRight : cofactorRightFunctional L ≠ 0 := by
       intro hRightZero
       apply hL
-      ext v
-      rw [cofactorFunctional_eq_left_add_right]
-      simp [hLeftZero, hRightZero]
+      apply LinearMap.ext
+      intro v
+      calc
+        L v = cofactorLeftFunctional L (v 0) +
+            cofactorRightFunctional L (v 1) :=
+          cofactorFunctional_eq_left_add_right L v
+        _ = 0 := by rw [hLeftZero, hRightZero]; simp
+        _ = (0 : (Fin 2 → Form 1) →ₗ[ℝ] ℝ) v := rfl
     exact three_le_finrank_coprimeRowSyzygySpan_of_dependentNormal_right
       rho hrho hK q a L hcofactorKernel kernelGenerator
         hkernelGenerator hker hLeftZero hRight
