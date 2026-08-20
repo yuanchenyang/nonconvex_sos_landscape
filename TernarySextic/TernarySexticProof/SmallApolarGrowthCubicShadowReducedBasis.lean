@@ -456,6 +456,35 @@ private theorem reducedCubicFamily_degree
     simp [hik] at hleadNe
   simpa only [hik] using hkdegree
 
+/-- Reduce a specified echelon finset without changing any of its leading
+exponents.  This supplied-family version lets the finite shadow
+classification and the coefficient-level equality argument use exactly the
+same indexing set. -/
+theorem exists_reduced_cubic_family_of_echelon_finset
+    (Q : Submodule ℝ (Form 3))
+    (S : Finset Q)
+    (hScard : S.card = Module.finrank ℝ Q)
+    (hSne : ∀ q ∈ S, (q.1 : Form 3) ≠ 0)
+    (hSdegree : Set.InjOn
+      (fun q : Q ↦ MonomialOrder.lex.degree (q.1 : Form 3).1) S) :
+    ∃ r : S → Q,
+      (∀ i, r i ≠ 0) ∧
+      (∀ i,
+        MonomialOrder.lex.degree ((r i).1 : Form 3).1 =
+          MonomialOrder.lex.degree ((i.1 : Form 3).1)) ∧
+      (∀ i j,
+        ((r i).1 : Form 3).1.coeff
+            (MonomialOrder.lex.degree ((j.1 : Form 3).1)) =
+          (Pi.single i (1 : ℝ) : S → ℝ) j) ∧
+      LinearIndependent ℝ r := by
+  let r := reducedCubicFamily Q S hScard hSne hSdegree
+  refine ⟨r, ?_, ?_, ?_, ?_⟩
+  · exact fun i ↦ reducedCubicFamily_ne Q S hScard hSne hSdegree i
+  · exact fun i ↦ reducedCubicFamily_degree Q S hScard hSne hSdegree i
+  · exact fun i j ↦
+      reducedCubicFamily_coeff Q S hScard hSne hSdegree i j
+  · exact linearIndependent_reducedCubicFamily Q S hScard hSne hSdegree
+
 /-- A reduced echelon family for `Q`: its coefficient matrix at its own
 leading monomials is the identity.  The indexing finset is retained because
 its original leading exponents canonically label the reduced family. -/
