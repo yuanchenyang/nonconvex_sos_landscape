@@ -161,7 +161,7 @@ theorem variableLinearForm_ne_zero (j : Fin 2) :
   change MvPolynomial.X j = 0 at hval
   exact MvPolynomial.X_ne_zero j hval
 
-private theorem formMul_homogenizing_ne_zero
+theorem formMul_homogenizing_ne_zero
     {f : Form 3} (hf : f ≠ 0) :
     formMul f homogenizingLinearForm ≠ 0 := by
   intro hzero
@@ -169,7 +169,7 @@ private theorem formMul_homogenizing_ne_zero
   apply formMulRight_injective homogenizingLinearForm_ne_zero
   simpa using hzero
 
-private theorem formMul_variable_ne_zero
+theorem formMul_variable_ne_zero
     {f : Form 3} (hf : f ≠ 0) (j : Fin 2) :
     formMul f (variableLinearForm j) ≠ 0 := by
   intro hzero
@@ -307,6 +307,140 @@ theorem linearIndependent_forms_of_injective_lexDegree
         lt_of_le_of_ne hle hsynNe
       rw [m.coeff_eq_zero_of_lt hlt, mul_zero]
   · simp
+
+/-- Row-echelon reduction for an injectively represented finite-dimensional
+space of cubics.  Recursively remove the hyperplane on which the leading
+coefficient of a chosen nonzero vector vanishes. -/
+private theorem exists_finset_with_injective_lexDegree_of_finrank :
+    ∀ (n : ℕ) (U : Type*) [AddCommGroup U] [Module ℝ U]
+      [FiniteDimensional ℝ U],
+      ∀ (e : U →ₗ[ℝ] Form 3), Function.Injective e →
+        Module.finrank ℝ U = n →
+        ∃ S : Finset U,
+          S.card = Module.finrank ℝ U ∧
+          (∀ u ∈ S, e u ≠ 0) ∧
+          Set.InjOn
+            (fun u ↦ MonomialOrder.lex.degree (e u).1) S := by
+  intro n
+  induction n with
+  | zero =>
+      intro U _ _ _ e _hinj hdim
+      refine ⟨∅, by simp [hdim], ?_, ?_⟩
+      · simp
+      · simp
+  | succ n ih =>
+      intro U _ _ _ e hinj hdim
+      classical
+      have hpos : 0 < Module.finrank ℝ U := by omega
+      obtain ⟨u, hu⟩ :=
+        Module.finrank_pos_iff_exists_ne_zero.mp hpos
+      have heu : e u ≠ 0 := by
+        intro hzero
+        apply hu
+        apply hinj
+        simpa using hzero
+      let m : MonomialOrder (Fin 2) := MonomialOrder.lex
+      let p : Fin 2 →₀ ℕ := m.degree (e u).1
+      let phi : U →ₗ[ℝ] ℝ :=
+        (MvPolynomial.lcoeff ℝ p).comp
+          ((formSpace 3).subtype.comp e)
+      have heval : (e u).1 ≠ 0 := by
+        intro hzero
+        exact heu (Subtype.ext hzero)
+      have hphiu : phi u ≠ 0 := by
+        change (e u).1.coeff p ≠ 0
+        exact m.coeff_degree_ne_zero_iff.mpr heval
+      have hrange : LinearMap.range phi = ⊤ := by
+        apply top_unique
+        intro r _hr
+        refine ⟨(r / phi u) • u, ?_⟩
+        rw [map_smul]
+        change (r / phi u) * phi u = r
+        exact div_mul_cancel₀ r hphiu
+      have hrankNullity := phi.finrank_range_add_finrank_ker
+      have hrangeRank :
+          Module.finrank ℝ (LinearMap.range phi) = 1 := by
+        rw [hrange]
+        simp
+      have hkerRank :
+          Module.finrank ℝ (LinearMap.ker phi) = n := by
+        rw [hrangeRank, hdim] at hrankNullity
+        omega
+      let eKer : LinearMap.ker phi →ₗ[ℝ] Form 3 :=
+        e.comp (LinearMap.ker phi).subtype
+      have heKer : Function.Injective eKer := by
+        intro a b hab
+        apply Subtype.ext
+        apply hinj
+        exact hab
+      obtain ⟨S, hScard, hSne, hSdegree⟩ :=
+        ih (LinearMap.ker phi) eKer heKer hkerRank
+      let inclusion : LinearMap.ker phi ↪ U :=
+        ⟨Subtype.val, Subtype.val_injective⟩
+      let T : Finset U := S.map inclusion
+      have huT : u ∉ T := by
+        intro huMem
+        obtain ⟨w, _hwS, hwu⟩ := Finset.mem_map.mp huMem
+        apply hphiu
+        rw [← hwu]
+        exact w.2
+      have hTne : ∀ v ∈ T, e v ≠ 0 := by
+        intro v hv
+        obtain ⟨w, hwS, rfl⟩ := Finset.mem_map.mp hv
+        exact hSne w hwS
+      have hTdegreeNe :
+          ∀ v ∈ T,
+            m.degree (e v).1 ≠ m.degree (e u).1 := by
+        intro v hv hdegree
+        obtain ⟨w, hwS, rfl⟩ := Finset.mem_map.mp hv
+        have hew : eKer w ≠ 0 := hSne w hwS
+        have hewVal : (eKer w).1 ≠ 0 := by
+          intro hzero
+          exact hew (Subtype.ext hzero)
+        have hlead : (eKer w).1.coeff (m.degree (eKer w).1) ≠ 0 :=
+          m.coeff_degree_ne_zero_iff.mpr hewVal
+        have hcoeff : (eKer w).1.coeff p ≠ 0 := by
+          change (e (w : U)).1.coeff p ≠ 0
+          change (e (w : U)).1.coeff
+            (m.degree (e (w : U)).1) ≠ 0 at hlead
+          dsimp only [p]
+          rw [← hdegree]
+          exact hlead
+        have hwzero : phi w = 0 := w.2
+        have hcoeffZero : (eKer w).1.coeff p = 0 := by
+          change (e (w : U)).1.coeff p = 0
+          change (e (w : U)).1.coeff p = 0 at hwzero
+          exact hwzero
+        exact hcoeff hcoeffZero
+      refine ⟨insert u T, ?_, ?_, ?_⟩
+      · rw [Finset.card_insert_of_notMem huT, Finset.card_map,
+          hScard, hkerRank, hdim]
+      · intro v hv
+        rcases Finset.mem_insert.mp hv with rfl | hvT
+        · exact heu
+        · exact hTne v hvT
+      · intro a ha b hb hab
+        rcases Finset.mem_insert.mp ha with rfl | haT
+        · rcases Finset.mem_insert.mp hb with rfl | hbT
+          · rfl
+          · exact (hTdegreeNe b hbT hab.symm).elim
+        · rcases Finset.mem_insert.mp hb with rfl | hbT
+          · exact (hTdegreeNe a haT hab).elim
+          · obtain ⟨w, hwS, rfl⟩ := Finset.mem_map.mp haT
+            obtain ⟨z, hzS, rfl⟩ := Finset.mem_map.mp hbT
+            exact congrArg Subtype.val (hSdegree hwS hzS hab)
+
+/-- Every cubic subspace admits a basis whose leading exponents are
+pairwise distinct. -/
+theorem exists_finset_basis_with_injective_lexDegree
+    (Q : Submodule ℝ (Form 3)) :
+    ∃ S : Finset Q,
+      S.card = Module.finrank ℝ Q ∧
+      (∀ q ∈ S, (q.1 : Form 3) ≠ 0) ∧
+      Set.InjOn
+        (fun q : Q ↦ MonomialOrder.lex.degree (q.1 : Form 3).1) S := by
+  exact exists_finset_with_injective_lexDegree_of_finrank
+    (Module.finrank ℝ Q) Q Q.subtype Subtype.val_injective rfl
 
 /- The next layer connects this closed computation to arbitrary cubic
 subspaces.  For the lexicographic monomial order, recursively kill the
