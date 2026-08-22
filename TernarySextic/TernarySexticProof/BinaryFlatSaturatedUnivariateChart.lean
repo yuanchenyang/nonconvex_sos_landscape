@@ -30,11 +30,11 @@ def HasPrimitiveUnivariatePresentation
     {ι : Type*} (x : ι → A) : Prop :=
   ∃ t : A, ∃ mu : Polynomial ℝ, ∃ P : ι → Polynomial ℝ,
     Function.Surjective
-        (Polynomial.eval₂Hom (algebraMap ℝ A) t) ∧
+        (Polynomial.eval₂RingHom (algebraMap ℝ A) t) ∧
       mu ≠ 0 ∧
-      Polynomial.eval₂Hom (algebraMap ℝ A) t mu = 0 ∧
+      Polynomial.eval₂RingHom (algebraMap ℝ A) t mu = 0 ∧
       (∀ i : ι,
-        Polynomial.eval₂Hom (algebraMap ℝ A) t (P i) = x i) ∧
+        Polynomial.eval₂RingHom (algebraMap ℝ A) t (P i) = x i) ∧
       Ideal.span (Set.insert mu (Set.range P)) = ⊤
 
 /-- Univariate Bézout descends through evaluation: a primitive family modulo
@@ -48,19 +48,31 @@ theorem ideal_span_eq_top_of_primitiveUnivariatePresentation
   obtain ⟨t, mu, P, _hsurj, _hmuNe, hmu, hrepresent, hbezout⟩ :=
     hprimitive
   let phi : Polynomial ℝ →+* A :=
-    Polynomial.eval₂Hom (algebraMap ℝ A) t
+    Polynomial.eval₂RingHom (algebraMap ℝ A) t
   have himage : phi '' Set.range P = Set.range x := by
     ext y
     constructor
     · rintro ⟨p, ⟨i, rfl⟩, rfl⟩
-      exact ⟨i, hrepresent i⟩
+      exact ⟨i, (hrepresent i).symm⟩
     · rintro ⟨i, rfl⟩
       exact ⟨P i, ⟨i, rfl⟩, hrepresent i⟩
   have hmap := congrArg (Ideal.map phi) hbezout
   change phi mu = 0 at hmu
-  rw [Ideal.map_span, Ideal.map_top, Set.image_insert_eq, hmu,
-    himage, Ideal.span_insert_zero] at hmap
-  exact hmap
+  rw [Ideal.map_span, Ideal.map_top] at hmap
+  have himageInsert :
+      (⇑phi '' insert mu (Set.range P) : Set A) =
+        insert (phi mu) (Set.range x) := by
+    simpa [himage] using
+      (Set.image_insert_eq (f := ⇑phi) (a := mu) (s := Set.range P))
+  calc
+    Ideal.span (Set.range x) =
+        Ideal.span (insert (0 : A) (Set.range x)) :=
+      (Ideal.span_insert_zero (s := Set.range x)).symm
+    _ = Ideal.span (insert (phi mu) (Set.range x)) := by
+      rw [hmu]
+    _ = Ideal.span (⇑phi '' insert mu (Set.range P)) :=
+      congrArg Ideal.span himageInsert.symm
+    _ = ⊤ := hmap
 
 /-- The saturated flat `(2,2)` minors admit one common-factor cancellation
 whose divided quadratic classes form a primitive univariate family in the
@@ -73,7 +85,9 @@ def HasPrimitiveUnivariateSaturatedFlat22Minors
     h ≠ 0 ∧
       (∀ i j : Fin 5,
         (quadraticLinearCofactorMinor a b i j).1 = h * (D i j).1) ∧
-      HasPrimitiveUnivariatePresentation
+      @HasPrimitiveUnivariatePresentation (FlatOperatorAlgebra hflat)
+        (instCommRingFlatOperatorAlgebra hflat)
+        (instAlgebraFlatOperatorAlgebra hflat) _
         (fun sigma : Equiv.Perm (Fin 5) ↦
           flatRhoTwo hflat (D (sigma 0) (sigma 1)))
 
@@ -88,7 +102,9 @@ def HasPrimitiveUnivariateSaturatedFlat33Minors
     h ≠ 0 ∧
       (∀ i j : Fin 5,
         (quadraticScalarCofactorMinor a c i j).1 = h * (D i j).1) ∧
-      HasPrimitiveUnivariatePresentation
+      @HasPrimitiveUnivariatePresentation (FlatOperatorAlgebra hflat)
+        (instCommRingFlatOperatorAlgebra hflat)
+        (instAlgebraFlatOperatorAlgebra hflat) _
         (fun sigma : Equiv.Perm (Fin 5) ↦
           flatRhoOne hflat (D (sigma 0) (sigma 1)))
 
@@ -102,9 +118,17 @@ theorem hasGloballyUnimodularSaturatedFlat22Minors_of_primitiveUnivariate
       (hflat := hflat) a b) :
     HasGloballyUnimodularSaturatedFlat22Minors
       (hflat := hflat) a b := by
+  letI : CommRing (FlatOperatorAlgebra hflat) :=
+    instCommRingFlatOperatorAlgebra hflat
+  letI : Module ℝ (FlatOperatorAlgebra hflat) :=
+    instModuleFlatOperatorAlgebra hflat
+  letI : Algebra ℝ (FlatOperatorAlgebra hflat) :=
+    instAlgebraFlatOperatorAlgebra hflat
   obtain ⟨h, D, hh, hfactor, hchart⟩ := hprimitive
   exact ⟨h, D, hh, hfactor,
-    ideal_span_eq_top_of_primitiveUnivariatePresentation _ hchart⟩
+    @ideal_span_eq_top_of_primitiveUnivariatePresentation
+      (FlatOperatorAlgebra hflat) (instCommRingFlatOperatorAlgebra hflat)
+      (instAlgebraFlatOperatorAlgebra hflat) _ _ hchart⟩
 
 /-- A primitive univariate chart supplies the global unit-ideal certificate
 for the saturated flat `(3,3)` minors. -/
@@ -116,9 +140,17 @@ theorem hasGloballyUnimodularSaturatedFlat33Minors_of_primitiveUnivariate
       (hflat := hflat) a c) :
     HasGloballyUnimodularSaturatedFlat33Minors
       (hflat := hflat) a c := by
+  letI : CommRing (FlatOperatorAlgebra hflat) :=
+    instCommRingFlatOperatorAlgebra hflat
+  letI : Module ℝ (FlatOperatorAlgebra hflat) :=
+    instModuleFlatOperatorAlgebra hflat
+  letI : Algebra ℝ (FlatOperatorAlgebra hflat) :=
+    instAlgebraFlatOperatorAlgebra hflat
   obtain ⟨h, D, hh, hfactor, hchart⟩ := hprimitive
   exact ⟨h, D, hh, hfactor,
-    ideal_span_eq_top_of_primitiveUnivariatePresentation _ hchart⟩
+    @ideal_span_eq_top_of_primitiveUnivariatePresentation
+      (FlatOperatorAlgebra hflat) (instCommRingFlatOperatorAlgebra hflat)
+      (instAlgebraFlatOperatorAlgebra hflat) _ _ hchart⟩
 
 /-- The primitive univariate saturated chart directly gives honest flat
 interpolation data in the binary `(2,2)` branch. -/
@@ -135,8 +167,14 @@ def flatSyzygyInterpolationData_of_primitiveUnivariateSaturatedFlat22
         formMul e (a t) + formMul q (b t))
     (hprimitive : HasPrimitiveUnivariateSaturatedFlat22Minors
       (hflat := hflat) a b) :
-    FlatSyzygyInterpolationData B p u ell hflat :=
-  flatSyzygyInterpolationData_of_globalSaturatedFlat22
+    FlatSyzygyInterpolationData B p u ell hflat := by
+  letI : CommRing (FlatOperatorAlgebra hflat) :=
+    instCommRingFlatOperatorAlgebra hflat
+  letI : Module ℝ (FlatOperatorAlgebra hflat) :=
+    instModuleFlatOperatorAlgebra hflat
+  letI : Algebra ℝ (FlatOperatorAlgebra hflat) :=
+    instAlgebraFlatOperatorAlgebra hflat
+  exact flatSyzygyInterpolationData_of_globalSaturatedFlat22
     huAdm hflat h1 h2 e q a b hu
       (hasGloballyUnimodularSaturatedFlat22Minors_of_primitiveUnivariate
         a b hprimitive)
@@ -154,8 +192,14 @@ def flatSyzygyInterpolationData_of_primitiveUnivariateSaturatedFlat33
         formMul e (a t) + c t • g)
     (hprimitive : HasPrimitiveUnivariateSaturatedFlat33Minors
       (hflat := hflat) a c) :
-    FlatSyzygyInterpolationData B p u ell hflat :=
-  flatSyzygyInterpolationData_of_globalSaturatedFlat33
+    FlatSyzygyInterpolationData B p u ell hflat := by
+  letI : CommRing (FlatOperatorAlgebra hflat) :=
+    instCommRingFlatOperatorAlgebra hflat
+  letI : Module ℝ (FlatOperatorAlgebra hflat) :=
+    instModuleFlatOperatorAlgebra hflat
+  letI : Algebra ℝ (FlatOperatorAlgebra hflat) :=
+    instAlgebraFlatOperatorAlgebra hflat
+  exact flatSyzygyInterpolationData_of_globalSaturatedFlat33
     huAdm hflat e g a c hu
       (hasGloballyUnimodularSaturatedFlat33Minors_of_primitiveUnivariate
         a c hprimitive)

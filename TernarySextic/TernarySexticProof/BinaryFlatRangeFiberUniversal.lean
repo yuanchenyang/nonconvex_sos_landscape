@@ -20,6 +20,44 @@ It deliberately assumes an inclusion of the exact global kernel in the
 universal module and a range-fiber lifting statement.  Thus it does not use
 the false assertion that kernels commute with residue-field base change. -/
 
+/-- A module over the flat operator algebra, re-expressed with the semiring
+structure coming from the commutative-ring instance (the one used by
+`MaximalSpectrum` and by the generic lemmas of this file). -/
+abbrev moduleFlatOperatorAlgebraCommRingPath
+    {lambda : ApolarFunctional} {ell : Form 1}
+    (hflat : IsFlatLefschetzForm lambda ell)
+    {M : Type*} [AddCommMonoid M] [inst : Module (FlatOperatorAlgebra hflat) M] :
+    @Module (FlatOperatorAlgebra hflat) M
+      (instCommRingFlatOperatorAlgebra hflat).toCommSemiring.toSemiring _ :=
+  inst
+
+/-- Ideal multiplication on submodules over the flat operator algebra.
+The ideal `m.asIdeal` of a maximal spectrum point is formed with the semiring
+structure coming from the commutative-ring instance, while submodules are
+formed with `Subalgebra.toSemiring`; instance search cannot identify the two
+at reducible transparency, so the identification is performed here once. -/
+instance (priority := 1100) instSMulIdealSubmoduleFlatOperatorAlgebra
+    {lambda : ApolarFunctional} {ell : Form 1}
+    (hflat : IsFlatLefschetzForm lambda ell)
+    {M : Type*} [AddCommMonoid M] [inst : Module (FlatOperatorAlgebra hflat) M] :
+    SMul (@Ideal (FlatOperatorAlgebra hflat)
+        (instCommRingFlatOperatorAlgebra hflat).toCommSemiring.toSemiring)
+      (Submodule (FlatOperatorAlgebra hflat) M) :=
+  let CR : Semiring (FlatOperatorAlgebra hflat) :=
+    (instCommRingFlatOperatorAlgebra hflat).toCommSemiring.toSemiring
+  let SA : Semiring (FlatOperatorAlgebra hflat) := inferInstance
+  letI i1 : @Module (FlatOperatorAlgebra hflat) (FlatOperatorAlgebra hflat) CR
+      (@NonUnitalNonAssocSemiring.toAddCommMonoid _
+        (@NonAssocSemiring.toNonUnitalNonAssocSemiring _
+          (@Semiring.toNonAssocSemiring _ SA))) :=
+    Semiring.toModule
+  letI i2 : @Module (FlatOperatorAlgebra hflat) M CR _ := inst
+  letI i3 : @IsScalarTower (FlatOperatorAlgebra hflat) (FlatOperatorAlgebra hflat) M
+      i1.toSMul inst.toSMul i2.toSMul :=
+    ⟨fun x y z ↦ @mul_smul _ _ _ inst.toSemigroupAction x y z⟩
+  @Submodule.instSMul (FlatOperatorAlgebra hflat) CR (FlatOperatorAlgebra hflat) SA i1
+    M _ i2 inst i3
+
 /-- Reduction modulo a maximal ideal preserves inclusions of exact global
 submodules after taking the residue span. -/
 theorem residueSpanOfSubmodule_mono_of_le
@@ -37,7 +75,7 @@ theorem mem_residueSpan_iff_exists_mkQ_rangeFiberLift
     {R : Type*} [CommRing R]
     (S : Submodule R (Fin 5 → R))
     (m : MaximalSpectrum R)
-    (d : Fin 5 → R ⨸ m.asIdeal) :
+    (d : Fin 5 → R ⧸ m.asIdeal) :
     d ∈ residueSpanOfSubmodule S m ↔
       ∃ e : Fin 5 → R,
         maximalResidueVector m e = d ∧
@@ -52,12 +90,12 @@ theorem candidate_le_residueSpan_iff_mkQ_rangeFiberLifts
     {R : Type*} [CommRing R]
     (S : Submodule R (Fin 5 → R))
     (m : MaximalSpectrum R)
-    (D : Submodule (R ⨸ m.asIdeal) (Fin 5 → R ⨸ m.asIdeal)) :
+    (D : Submodule (R ⧸ m.asIdeal) (Fin 5 → R ⧸ m.asIdeal)) :
     D ≤ residueSpanOfSubmodule S m ↔
       ∀ d : D,
         ∃ e : Fin 5 → R,
           maximalResidueVector m e =
-              (d : Fin 5 → R ⨸ m.asIdeal) ∧
+              (d : Fin 5 → R ⧸ m.asIdeal) ∧
             (⟨S.mkQ e, ⟨e, rfl⟩⟩ : LinearMap.range S.mkQ) ∈
               m.asIdeal •
                 (⊤ : Submodule R (LinearMap.range S.mkQ)) := by
@@ -79,20 +117,20 @@ theorem three_le_finrank_residueSpan_of_kernel_le_of_twoRow_rangeFiberLifts
     (S : Submodule R (Fin 5 → R))
     (hker : LinearMap.ker T ≤ S)
     (m : MaximalSpectrum R) :
-    letI : Field (R ⨸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
-    ∀ (A : Fin 5 → Fin 2 → R ⨸ m.asIdeal),
+    letI : Field (R ⧸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
+    ∀ (A : Fin 5 → Fin 2 → R ⧸ m.asIdeal),
       (∀ d : LinearMap.ker (twoRowRelationMap A),
         ∃ e : Fin 5 → R,
           maximalResidueVector m e =
-              (d : Fin 5 → R ⨸ m.asIdeal) ∧
+              (d : Fin 5 → R ⧸ m.asIdeal) ∧
             (⟨T e, ⟨e, rfl⟩⟩ : LinearMap.range T) ∈
               m.asIdeal • (⊤ : Submodule R (LinearMap.range T))) →
-        3 ≤ Module.finrank (R ⨸ m.asIdeal)
+        3 ≤ Module.finrank (R ⧸ m.asIdeal)
           (residueSpanOfSubmodule S m) := by
-  letI : Field (R ⨸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
+  letI : Field (R ⧸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
   intro A hA
   have hkerDim :
-      3 ≤ Module.finrank (R ⨸ m.asIdeal)
+      3 ≤ Module.finrank (R ⧸ m.asIdeal)
         (residueSpanOfSubmodule (LinearMap.ker T) m) :=
     three_le_finrank_residueSpan_ker_of_twoRow_rangeFiberLifts T m A hA
   have hspan : residueSpanOfSubmodule (LinearMap.ker T) m ≤
@@ -110,19 +148,19 @@ theorem exists_nonisotropic_mem_residueSpan_of_kernel_le_of_twoRow_rangeFiberLif
     (S : Submodule R (Fin 5 → R))
     (hker : LinearMap.ker T ≤ S)
     (m : MaximalSpectrum R) :
-    letI : Field (R ⨸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
-    (2 : R ⨸ m.asIdeal) ≠ 0 →
-      ∀ (A : Fin 5 → Fin 2 → R ⨸ m.asIdeal),
+    letI : Field (R ⧸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
+    (2 : R ⧸ m.asIdeal) ≠ 0 →
+      ∀ (A : Fin 5 → Fin 2 → R ⧸ m.asIdeal),
         (∀ d : LinearMap.ker (twoRowRelationMap A),
           ∃ e : Fin 5 → R,
             maximalResidueVector m e =
-                (d : Fin 5 → R ⨸ m.asIdeal) ∧
+                (d : Fin 5 → R ⧸ m.asIdeal) ∧
               (⟨T e, ⟨e, rfl⟩⟩ : LinearMap.range T) ∈
                 m.asIdeal • (⊤ : Submodule R (LinearMap.range T))) →
-          ∃ d : Fin 5 → R ⨸ m.asIdeal,
+          ∃ d : Fin 5 → R ⧸ m.asIdeal,
             d ∈ residueSpanOfSubmodule S m ∧
               coefficientSumSq d ≠ 0 := by
-  letI : Field (R ⨸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
+  letI : Field (R ⧸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
   intro htwo A hA
   apply exists_mem_sum_sq_ne_zero_of_finrank_ge_three_of_two_ne_zero
     htwo (residueSpanOfSubmodule S m)
@@ -141,18 +179,18 @@ theorem three_le_finrank_residueSpan_of_kernel_le_of_candidate_rangeFiberLifts
     (S : Submodule R (Fin 5 → R))
     (hker : LinearMap.ker T ≤ S)
     (m : MaximalSpectrum R) :
-    letI : Field (R ⨸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
-    ∀ (D : Submodule (R ⨸ m.asIdeal) (Fin 5 → R ⨸ m.asIdeal)),
-      3 ≤ Module.finrank (R ⨸ m.asIdeal) D →
+    letI : Field (R ⧸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
+    ∀ (D : Submodule (R ⧸ m.asIdeal) (Fin 5 → R ⧸ m.asIdeal)),
+      3 ≤ Module.finrank (R ⧸ m.asIdeal) D →
         (∀ d : D,
           ∃ e : Fin 5 → R,
             maximalResidueVector m e =
-                (d : Fin 5 → R ⨸ m.asIdeal) ∧
+                (d : Fin 5 → R ⧸ m.asIdeal) ∧
               (⟨T e, ⟨e, rfl⟩⟩ : LinearMap.range T) ∈
                 m.asIdeal • (⊤ : Submodule R (LinearMap.range T))) →
-          3 ≤ Module.finrank (R ⨸ m.asIdeal)
+          3 ≤ Module.finrank (R ⧸ m.asIdeal)
             (residueSpanOfSubmodule S m) := by
-  letI : Field (R ⨸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
+  letI : Field (R ⧸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
   intro D hDdim hD
   have hDker : D ≤ residueSpanOfSubmodule (LinearMap.ker T) m :=
     residueSubspace_le_residueSpan_ker_of_rangeFiberLifts T m D hD
@@ -170,20 +208,20 @@ theorem exists_nonisotropic_mem_residueSpan_of_candidate_rangeFiberLifts
     (S : Submodule R (Fin 5 → R))
     (hker : LinearMap.ker T ≤ S)
     (m : MaximalSpectrum R) :
-    letI : Field (R ⨸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
-    (2 : R ⨸ m.asIdeal) ≠ 0 →
-      ∀ (D : Submodule (R ⨸ m.asIdeal) (Fin 5 → R ⨸ m.asIdeal)),
-        3 ≤ Module.finrank (R ⨸ m.asIdeal) D →
+    letI : Field (R ⧸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
+    (2 : R ⧸ m.asIdeal) ≠ 0 →
+      ∀ (D : Submodule (R ⧸ m.asIdeal) (Fin 5 → R ⧸ m.asIdeal)),
+        3 ≤ Module.finrank (R ⧸ m.asIdeal) D →
           (∀ d : D,
             ∃ e : Fin 5 → R,
               maximalResidueVector m e =
-                  (d : Fin 5 → R ⨸ m.asIdeal) ∧
+                  (d : Fin 5 → R ⧸ m.asIdeal) ∧
                 (⟨T e, ⟨e, rfl⟩⟩ : LinearMap.range T) ∈
                   m.asIdeal • (⊤ : Submodule R (LinearMap.range T))) →
-            ∃ d : Fin 5 → R ⨸ m.asIdeal,
+            ∃ d : Fin 5 → R ⧸ m.asIdeal,
               d ∈ residueSpanOfSubmodule S m ∧
                 coefficientSumSq d ≠ 0 := by
-  letI : Field (R ⨸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
+  letI : Field (R ⧸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
   intro htwo D hDdim hD
   apply exists_mem_sum_sq_ne_zero_of_finrank_ge_three_of_two_ne_zero
     htwo (residueSpanOfSubmodule S m)
@@ -208,14 +246,14 @@ def HasUniversalFlatCubicTwoRowRangeFiberPresentation
       FlatOperatorAlgebra hflat] M) : Prop :=
   LinearMap.ker T ≤ universalFlatCubicSyzygySubmodule hflat u hu ∧
     ∀ m : MaximalSpectrum (FlatOperatorAlgebra hflat),
-      letI : Field (FlatOperatorAlgebra hflat ⨸ m.asIdeal) :=
+      letI : Field (FlatOperatorAlgebra hflat ⧸ m.asIdeal) :=
         Ideal.Quotient.field m.asIdeal
-      ∃ A : Fin 5 → Fin 2 → FlatOperatorAlgebra hflat ⨸ m.asIdeal,
+      ∃ A : Fin 5 → Fin 2 → FlatOperatorAlgebra hflat ⧸ m.asIdeal,
         ∀ d : LinearMap.ker (twoRowRelationMap A),
           ∃ e : Fin 5 → FlatOperatorAlgebra hflat,
             maximalResidueVector m e =
                 (d : Fin 5 →
-                  FlatOperatorAlgebra hflat ⨸ m.asIdeal) ∧
+                  FlatOperatorAlgebra hflat ⧸ m.asIdeal) ∧
               (⟨T e, ⟨e, rfl⟩⟩ : LinearMap.range T) ∈
                 m.asIdeal •
                   (⊤ : Submodule (FlatOperatorAlgebra hflat)
@@ -236,9 +274,10 @@ theorem hasNonisotropicUniversalFlatCubicSyzygyResidues_of_rangeFiberPresentatio
     HasNonisotropicUniversalFlatCubicSyzygyResidues hu ell hflat := by
   obtain ⟨hker, hfiber⟩ := hpresentation
   intro m
-  letI : Field (FlatOperatorAlgebra hflat ⨸ m.asIdeal) :=
+  letI : Field (FlatOperatorAlgebra hflat ⧸ m.asIdeal) :=
     Ideal.Quotient.field m.asIdeal
   obtain ⟨A, hA⟩ := hfiber m
+  letI := moduleFlatOperatorAlgebraCommRingPath hflat (M := M)
   exact
     exists_nonisotropic_mem_residueSpan_of_kernel_le_of_twoRow_rangeFiberLifts
       T (universalFlatCubicSyzygySubmodule hflat u hu) hker m
@@ -278,14 +317,14 @@ def HasUniversalFlatCubicTwoRowRangeFiberExactness
     (hu : IsAdmissiblePoint u)
     (hflat : IsFlatLefschetzForm (residualFunctional B p u) ell)
     (A : ∀ m : MaximalSpectrum (FlatOperatorAlgebra hflat),
-      Fin 5 → Fin 2 → FlatOperatorAlgebra hflat ⨸ m.asIdeal) : Prop :=
+      Fin 5 → Fin 2 → FlatOperatorAlgebra hflat ⧸ m.asIdeal) : Prop :=
   ∀ m : MaximalSpectrum (FlatOperatorAlgebra hflat),
-    letI : Field (FlatOperatorAlgebra hflat ⨸ m.asIdeal) :=
+    letI : Field (FlatOperatorAlgebra hflat ⧸ m.asIdeal) :=
       Ideal.Quotient.field m.asIdeal
     ∀ d : LinearMap.ker (twoRowRelationMap (A m)),
       ∃ e : Fin 5 → FlatOperatorAlgebra hflat,
         maximalResidueVector m e =
-            (d : Fin 5 → FlatOperatorAlgebra hflat ⨸ m.asIdeal) ∧
+            (d : Fin 5 → FlatOperatorAlgebra hflat ⧸ m.asIdeal) ∧
           let S := universalFlatCubicSyzygySubmodule hflat u hu
           (⟨S.mkQ e, ⟨e, rfl⟩⟩ : LinearMap.range S.mkQ) ∈
             m.asIdeal •
@@ -301,16 +340,16 @@ def HasUniversalFlatCubicThreeDimensionalRangeFiberExactness
     (hu : IsAdmissiblePoint u)
     (hflat : IsFlatLefschetzForm (residualFunctional B p u) ell) : Prop :=
   ∀ m : MaximalSpectrum (FlatOperatorAlgebra hflat),
-    letI : Field (FlatOperatorAlgebra hflat ⨸ m.asIdeal) :=
+    letI : Field (FlatOperatorAlgebra hflat ⧸ m.asIdeal) :=
       Ideal.Quotient.field m.asIdeal
-    ∃ D : Submodule (FlatOperatorAlgebra hflat ⨸ m.asIdeal)
-        (Fin 5 → FlatOperatorAlgebra hflat ⨸ m.asIdeal),
-      3 ≤ Module.finrank (FlatOperatorAlgebra hflat ⨸ m.asIdeal) D ∧
+    ∃ D : Submodule (FlatOperatorAlgebra hflat ⧸ m.asIdeal)
+        (Fin 5 → FlatOperatorAlgebra hflat ⧸ m.asIdeal),
+      3 ≤ Module.finrank (FlatOperatorAlgebra hflat ⧸ m.asIdeal) D ∧
         ∀ d : D,
           ∃ e : Fin 5 → FlatOperatorAlgebra hflat,
             maximalResidueVector m e =
                 (d : Fin 5 →
-                  FlatOperatorAlgebra hflat ⨸ m.asIdeal) ∧
+                  FlatOperatorAlgebra hflat ⧸ m.asIdeal) ∧
               let S := universalFlatCubicSyzygySubmodule hflat u hu
               (⟨S.mkQ e, ⟨e, rfl⟩⟩ : LinearMap.range S.mkQ) ∈
                 m.asIdeal •
@@ -324,12 +363,12 @@ theorem hasNonisotropicUniversalFlatCubicSyzygyResidues_of_rangeFiberExactness
     (hu : IsAdmissiblePoint u)
     (hflat : IsFlatLefschetzForm (residualFunctional B p u) ell)
     (A : ∀ m : MaximalSpectrum (FlatOperatorAlgebra hflat),
-      Fin 5 → Fin 2 → FlatOperatorAlgebra hflat ⨸ m.asIdeal)
+      Fin 5 → Fin 2 → FlatOperatorAlgebra hflat ⧸ m.asIdeal)
     (hfiber : HasUniversalFlatCubicTwoRowRangeFiberExactness
       hu hflat A) :
     HasNonisotropicUniversalFlatCubicSyzygyResidues hu ell hflat := by
   intro m
-  letI : Field (FlatOperatorAlgebra hflat ⨸ m.asIdeal) :=
+  letI : Field (FlatOperatorAlgebra hflat ⧸ m.asIdeal) :=
     Ideal.Quotient.field m.asIdeal
   let S := universalFlatCubicSyzygySubmodule hflat u hu
   let T := S.mkQ
@@ -339,12 +378,14 @@ theorem hasNonisotropicUniversalFlatCubicSyzygyResidues_of_rangeFiberExactness
   have hA : ∀ d : LinearMap.ker (twoRowRelationMap (A m)),
       ∃ e : Fin 5 → FlatOperatorAlgebra hflat,
         maximalResidueVector m e =
-            (d : Fin 5 → FlatOperatorAlgebra hflat ⨸ m.asIdeal) ∧
+            (d : Fin 5 → FlatOperatorAlgebra hflat ⧸ m.asIdeal) ∧
           (⟨T e, ⟨e, rfl⟩⟩ : LinearMap.range T) ∈
             m.asIdeal •
               (⊤ : Submodule (FlatOperatorAlgebra hflat)
                 (LinearMap.range T)) := by
     simpa only [S, T] using hfiber m
+  letI := moduleFlatOperatorAlgebraCommRingPath hflat
+    (inst := Submodule.Quotient.module S)
   exact
     exists_nonisotropic_mem_residueSpan_of_kernel_le_of_twoRow_rangeFiberLifts
       T S hker m (two_ne_zero_flatOperatorMaximalResidue m) (A m) hA
@@ -359,7 +400,7 @@ theorem hasNonisotropicUniversalFlatCubicSyzygyResidues_of_threeDimensionalRange
       hu hflat) :
     HasNonisotropicUniversalFlatCubicSyzygyResidues hu ell hflat := by
   intro m
-  letI : Field (FlatOperatorAlgebra hflat ⨸ m.asIdeal) :=
+  letI : Field (FlatOperatorAlgebra hflat ⧸ m.asIdeal) :=
     Ideal.Quotient.field m.asIdeal
   let S := universalFlatCubicSyzygySubmodule hflat u hu
   let T := S.mkQ
@@ -370,12 +411,14 @@ theorem hasNonisotropicUniversalFlatCubicSyzygyResidues_of_threeDimensionalRange
   have hD' : ∀ d : D,
       ∃ e : Fin 5 → FlatOperatorAlgebra hflat,
         maximalResidueVector m e =
-            (d : Fin 5 → FlatOperatorAlgebra hflat ⨸ m.asIdeal) ∧
+            (d : Fin 5 → FlatOperatorAlgebra hflat ⧸ m.asIdeal) ∧
           (⟨T e, ⟨e, rfl⟩⟩ : LinearMap.range T) ∈
             m.asIdeal •
               (⊤ : Submodule (FlatOperatorAlgebra hflat)
                 (LinearMap.range T)) := by
     simpa only [S, T] using hD
+  letI := moduleFlatOperatorAlgebraCommRingPath hflat
+    (inst := Submodule.Quotient.module S)
   exact exists_nonisotropic_mem_residueSpan_of_candidate_rangeFiberLifts
     T S hker m (two_ne_zero_flatOperatorMaximalResidue m)
       D hDdim hD'
@@ -387,7 +430,7 @@ def flatSyzygyInterpolationData_of_rangeFiberExactness
     (hu : IsAdmissiblePoint u)
     (hflat : IsFlatLefschetzForm (residualFunctional B p u) ell)
     (A : ∀ m : MaximalSpectrum (FlatOperatorAlgebra hflat),
-      Fin 5 → Fin 2 → FlatOperatorAlgebra hflat ⨸ m.asIdeal)
+      Fin 5 → Fin 2 → FlatOperatorAlgebra hflat ⧸ m.asIdeal)
     (hfiber : HasUniversalFlatCubicTwoRowRangeFiberExactness
       hu hflat A) :
     FlatSyzygyInterpolationData B p u ell hflat :=

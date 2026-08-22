@@ -30,8 +30,8 @@ theorem ideal_span_finset_image_eq_span_gcd
       rw [Finset.gcd_insert]
       calc
         Ideal.span (P '' ((insert i s : Finset ι) : Set ι)) =
-            Ideal.span (Set.insert (P i) (P '' (s : Set ι))) := by
-          rw [Finset.coe_insert, Set.image_insert]
+            Ideal.span (insert (P i) (P '' (s : Set ι))) := by
+          rw [Finset.coe_insert, Set.image_insert_eq]
         _ = Ideal.span ({P i} : Set (Polynomial ℝ)) ⊔
               Ideal.span (P '' (s : Set ι)) :=
           Ideal.span_insert (P i) (P '' (s : Set ι))
@@ -80,11 +80,11 @@ theorem hasPrimitiveUnivariatePresentation_of_finset_gcd_eq_one
     (x : ι → A) (t : A) (mu : Polynomial ℝ)
     (P : ι → Polynomial ℝ)
     (hsurj : Function.Surjective
-      (Polynomial.eval₂Hom (algebraMap ℝ A) t))
+      (Polynomial.eval₂RingHom (algebraMap ℝ A) t))
     (hmuNe : mu ≠ 0)
-    (hmu : Polynomial.eval₂Hom (algebraMap ℝ A) t mu = 0)
+    (hmu : Polynomial.eval₂RingHom (algebraMap ℝ A) t mu = 0)
     (hrepresent : ∀ i : ι,
-      Polynomial.eval₂Hom (algebraMap ℝ A) t (P i) = x i)
+      Polynomial.eval₂RingHom (algebraMap ℝ A) t (P i) = x i)
     (hgcd : Finset.univ.gcd
       (fun i : Option ι ↦ i.elim mu P) = 1) :
     HasPrimitiveUnivariatePresentation x := by
@@ -108,13 +108,13 @@ def HasGcdOneUnivariateSaturatedFlat22Minors
         (∀ i j : Fin 5,
           (quadraticLinearCofactorMinor a b i j).1 = h * (D i j).1) ∧
         Function.Surjective
-          (Polynomial.eval₂Hom
+          (Polynomial.eval₂RingHom
             (algebraMap ℝ (FlatOperatorAlgebra hflat)) t) ∧
         mu ≠ 0 ∧
-        Polynomial.eval₂Hom
+        Polynomial.eval₂RingHom
           (algebraMap ℝ (FlatOperatorAlgebra hflat)) t mu = 0 ∧
         (∀ sigma : Equiv.Perm (Fin 5),
-          Polynomial.eval₂Hom
+          Polynomial.eval₂RingHom
               (algebraMap ℝ (FlatOperatorAlgebra hflat)) t (P sigma) =
             flatRhoTwo hflat (D (sigma 0) (sigma 1))) ∧
         Finset.univ.gcd
@@ -132,13 +132,13 @@ def HasGcdOneUnivariateSaturatedFlat33Minors
         (∀ i j : Fin 5,
           (quadraticScalarCofactorMinor a c i j).1 = h * (D i j).1) ∧
         Function.Surjective
-          (Polynomial.eval₂Hom
+          (Polynomial.eval₂RingHom
             (algebraMap ℝ (FlatOperatorAlgebra hflat)) t) ∧
         mu ≠ 0 ∧
-        Polynomial.eval₂Hom
+        Polynomial.eval₂RingHom
           (algebraMap ℝ (FlatOperatorAlgebra hflat)) t mu = 0 ∧
         (∀ sigma : Equiv.Perm (Fin 5),
-          Polynomial.eval₂Hom
+          Polynomial.eval₂RingHom
               (algebraMap ℝ (FlatOperatorAlgebra hflat)) t (P sigma) =
             flatRhoOne hflat (D (sigma 0) (sigma 1))) ∧
         Finset.univ.gcd
@@ -157,7 +157,9 @@ theorem hasPrimitiveUnivariateSaturatedFlat22Minors_of_gcdOne
   obtain ⟨h, D, t, mu, P, hh, hfactor, hsurj, hmuNe, hmu,
     hrepresent, hgcdOne⟩ := hgcd
   exact ⟨h, D, hh, hfactor,
-    hasPrimitiveUnivariatePresentation_of_finset_gcd_eq_one
+    @hasPrimitiveUnivariatePresentation_of_finset_gcd_eq_one
+      (FlatOperatorAlgebra hflat) (instCommRingFlatOperatorAlgebra hflat)
+      (instAlgebraFlatOperatorAlgebra hflat) _ _
       _ t mu P hsurj hmuNe hmu hrepresent hgcdOne⟩
 
 /-- Finite gcd-one data constructs the primitive univariate chart in the
@@ -173,7 +175,9 @@ theorem hasPrimitiveUnivariateSaturatedFlat33Minors_of_gcdOne
   obtain ⟨h, D, t, mu, P, hh, hfactor, hsurj, hmuNe, hmu,
     hrepresent, hgcdOne⟩ := hgcd
   exact ⟨h, D, hh, hfactor,
-    hasPrimitiveUnivariatePresentation_of_finset_gcd_eq_one
+    @hasPrimitiveUnivariatePresentation_of_finset_gcd_eq_one
+      (FlatOperatorAlgebra hflat) (instCommRingFlatOperatorAlgebra hflat)
+      (instAlgebraFlatOperatorAlgebra hflat) _ _
       _ t mu P hsurj hmuNe hmu hrepresent hgcdOne⟩
 
 /-- The finite gcd certificate feeds the global saturated flat `(2,2)`

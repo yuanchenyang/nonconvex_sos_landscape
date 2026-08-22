@@ -59,7 +59,7 @@ theorem exists_nonzero_span_singleton_of_finrank_eq_one
     (Submodule.span_singleton_le_iff_mem (x : V) W).2 x.2
   have hdim : Module.finrank ℝ (ℝ ∙ (x : V)) =
       Module.finrank ℝ W := by
-    rw [Submodule.finrank_span_singleton hxCoe, hW]
+    rw [finrank_span_singleton hxCoe, hW]
   exact ⟨x, hxCoe,
     (Submodule.eq_of_le_of_finrank_eq hle hdim).symm⟩
 

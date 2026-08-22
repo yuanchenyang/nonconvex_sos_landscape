@@ -56,6 +56,30 @@ theorem exists_idempotentGenerator_maximalIdeal_of_finrank_one_two
   have hfg : m.asIdeal.FG := IsNoetherian.noetherian m.asIdeal
   exact (Ideal.isIdempotentElem_iff_of_fg m.asIdeal hfg).1 hidempotent
 
+/-- A three-dimensional real algebra has an idempotent generator for every
+maximal ideal with nonreal residue field. -/
+theorem exists_idempotentGenerator_maximalIdeal_of_finrank_three_of_nonreal_residue
+    {R : Type*} [CommRing R] [Algebra ℝ R] [Module.Finite ℝ R]
+    (m : MaximalSpectrum R)
+    (htotal : Module.finrank ℝ R = 3)
+    (hnonreal :
+      letI : Field (R ⧸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
+      Module.finrank ℝ (R ⧸ m.asIdeal) ≠ 1) :
+    ∃ e : R, IsIdempotentElem e ∧ m.asIdeal = R ∙ e := by
+  letI : Field (R ⧸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
+  letI : Module.Finite ℝ (R ⧸ m.asIdeal) :=
+    Module.Finite.of_surjective
+      (Ideal.Quotient.mkₐ ℝ m.asIdeal).toLinearMap
+      Ideal.Quotient.mk_surjective
+  have hResidue : Module.finrank ℝ (R ⧸ m.asIdeal) = 2 :=
+    finiteRealField_finrank_eq_two_of_ne_one hnonreal
+  have hIdeal : Module.finrank ℝ
+      (m.asIdeal.restrictScalars ℝ) = 1 :=
+    finrank_restrictScalars_ideal_eq_one_of_three_two
+      m.asIdeal htotal hResidue
+  exact exists_idempotentGenerator_maximalIdeal_of_finrank_one_two
+    m hIdeal hResidue
+
 /-- Every nonreal maximal ideal in the flat `(3,3)` branch has an
 idempotent generator. -/
 theorem exists_idempotentGenerator_flatOperatorMaximalIdeal_of_hilbert_three_of_nonreal
@@ -63,26 +87,17 @@ theorem exists_idempotentGenerator_flatOperatorMaximalIdeal_of_hilbert_three_of_
     {hflat : IsFlatLefschetzForm lambda ell}
     (h3 : apolarHilbertValue lambda 2 4 = 3)
     (m : MaximalSpectrum (FlatOperatorAlgebra hflat)) :
-    letI : Field (FlatOperatorAlgebra hflat ⧸ m.asIdeal) :=
-      Ideal.Quotient.field m.asIdeal
-    Module.finrank ℝ (FlatOperatorAlgebra hflat ⧸ m.asIdeal) ≠ 1 →
+    IsNonrealFlatOperatorMaximalResidue m →
       ∃ e : FlatOperatorAlgebra hflat,
         IsIdempotentElem e ∧
           m.asIdeal = FlatOperatorAlgebra hflat ∙ e := by
-  letI : Field (FlatOperatorAlgebra hflat ⧸ m.asIdeal) :=
-    Ideal.Quotient.field m.asIdeal
   intro hnonreal
-  have hResidue :
-      Module.finrank ℝ (FlatOperatorAlgebra hflat ⧸ m.asIdeal) = 2 :=
-    finiteRealField_finrank_eq_two_of_ne_one hnonreal
   have htotal : Module.finrank ℝ (FlatOperatorAlgebra hflat) = 3 := by
     rw [finrank_flatOperatorAlgebra hflat, h3]
-  have hIdeal : Module.finrank ℝ
-      (m.asIdeal.restrictScalars ℝ) = 1 :=
-    finrank_restrictScalars_ideal_eq_one_of_three_two
-      m.asIdeal htotal hResidue
-  exact exists_idempotentGenerator_maximalIdeal_of_finrank_one_two
-    m hIdeal hResidue
+  exact @exists_idempotentGenerator_maximalIdeal_of_finrank_three_of_nonreal_residue
+    (FlatOperatorAlgebra hflat) (instCommRingFlatOperatorAlgebra hflat)
+    (instAlgebraFlatOperatorAlgebra hflat)
+    (instModuleFiniteFlatOperatorAlgebra hflat) m htotal hnonreal
 
 /-- Hence every two-row relation which vanishes at a nonreal flat `(3,3)`
 residue has an exact lift with the same residue vector. -/
@@ -93,10 +108,7 @@ theorem exists_exact_twoRow_kernel_same_residue_of_flat33_nonreal
     (T : (Fin 5 → FlatOperatorAlgebra hflat) →ₗ[
       FlatOperatorAlgebra hflat] (Fin 2 → FlatOperatorAlgebra hflat))
     (m : MaximalSpectrum (FlatOperatorAlgebra hflat))
-    (hnonreal :
-      letI : Field (FlatOperatorAlgebra hflat ⧸ m.asIdeal) :=
-        Ideal.Quotient.field m.asIdeal
-      Module.finrank ℝ (FlatOperatorAlgebra hflat ⧸ m.asIdeal) ≠ 1)
+    (hnonreal : IsNonrealFlatOperatorMaximalResidue m)
     (c : Fin 5 → FlatOperatorAlgebra hflat)
     (hc : ∀ j : Fin 2, T c j ∈ m.asIdeal) :
     ∃ k : Fin 5 → FlatOperatorAlgebra hflat,

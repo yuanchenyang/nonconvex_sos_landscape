@@ -139,13 +139,17 @@ theorem ReducedCubicShadowData.firstVariableErase12_q11_relation
           (by native_decide)]
       norm_num
     · rw [coeff_formMul_variable_at_bounded q10 quarticExponent11
-          cubicExponent10 1 (by intro i; fin_cases i <;> decide), hq10_10,
-        boundedExponentFinsupp_quartic11, hq11_11]
+          cubicExponent10 1 (by intro i; fin_cases i <;> decide),
+        boundedExponentFinsupp_quartic11,
+        hq10_10,
+        hq11_11]
       norm_num
     · rw [coeff_formMul_variable_at_bounded q10 quarticExponent12
           cubicExponent11 1 (by intro i; fin_cases i <;> decide),
+        boundedExponentFinsupp_quartic12,
         hzero q10 cubicExponent10 cubicExponent11 he10 he11 rfl
-          (by native_decide), boundedExponentFinsupp_quartic12, hq11_12]
+          (by native_decide),
+        hq11_12]
       norm_num
     · rw [form_coeff_eq_zero_of_visibleDegree_gt q11 _
           (by rw [boundedExponentFinsupp_sum]; decide),
@@ -160,8 +164,9 @@ theorem ReducedCubicShadowData.firstVariableErase12_q11_relation
       norm_num
     · rw [coeff_formMul_variable_at_bounded q10 quarticExponent21
           cubicExponent20 1 (by intro i; fin_cases i <;> decide),
+        boundedExponentFinsupp_quartic21,
         hzero q10 cubicExponent10 cubicExponent20 he10 he20 rfl
-          (by native_decide), boundedExponentFinsupp_quartic21,
+          (by native_decide),
         hzero q11 cubicExponent11 cubicExponent21 he11 he21 rfl
           (by native_decide)]
       norm_num
@@ -382,31 +387,38 @@ theorem ReducedCubicShadowData.firstVariableErase12_q20_relation
       MvPolynomial.coeff_smul, coeff_formMul_homogenizing]
     · rw [coeff_formMul_variable_at_bounded q10 quarticExponent10
           cubicExponent00 0 (by intro i; fin_cases i <;> decide),
+        coeff_formMul_variable_eq_zero_of_coordinate_zero q11 1 _
+          (by rw [boundedExponentFinsupp_apply]; decide),
         boundedExponentFinsupp_quartic10,
         hzero q20 cubicExponent20 cubicExponent10 he20 he10 rfl
-          (by native_decide), hq10_10,
-        hzero q11 cubicExponent11 cubicExponent10 he11 he10 rfl
           (by native_decide),
-        coeff_formMul_variable_eq_zero_of_coordinate_zero q11 1 _
-          (by rw [boundedExponentFinsupp_apply]; decide)]
+        hq10_10,
+        hzero q11 cubicExponent11 cubicExponent10 he11 he10 rfl
+          (by native_decide)]
       simp [a]
     · rw [coeff_formMul_variable_at_bounded q10 quarticExponent11
           cubicExponent01 0 (by intro i; fin_cases i <;> decide),
+        coeff_formMul_variable_at_bounded q11 quarticExponent11
+          cubicExponent10 1 (by intro i; fin_cases i <;> decide),
         boundedExponentFinsupp_quartic11,
         hzero q20 cubicExponent20 cubicExponent11 he20 he11 rfl
           (by native_decide),
         hzero q10 cubicExponent10 cubicExponent11 he10 he11 rfl
-          (by native_decide), hq11_11,
-        coeff_formMul_variable_at_bounded q11 quarticExponent11
-          cubicExponent10 1 (by intro i; fin_cases i <;> decide),
+          (by native_decide),
+        hq11_11,
         hzero q11 cubicExponent11 cubicExponent10 he11 he10 rfl
           (by native_decide)]
       simp [b]
     · rw [coeff_formMul_variable_at_bounded q10 quarticExponent12
           cubicExponent02 0 (by intro i; fin_cases i <;> decide),
-        boundedExponentFinsupp_quartic12, hq20_12, hq10_12, hq11_12,
         coeff_formMul_variable_at_bounded q11 quarticExponent12
-          cubicExponent11 1 (by intro i; fin_cases i <;> decide), hq11_11]
+          cubicExponent11 1 (by intro i; fin_cases i <;> decide),
+        boundedExponentFinsupp_quartic12,
+        hq20_12,
+        hq10_12,
+        hq11_12,
+        hq11_11]
+      simp only [c, d, smul_eq_mul]
       ring
     · rw [form_coeff_eq_zero_of_visibleDegree_gt q20 _
           (by rw [boundedExponentFinsupp_sum]; decide),
@@ -418,19 +430,23 @@ theorem ReducedCubicShadowData.firstVariableErase12_q20_relation
           (by rw [boundedExponentFinsupp_sum]; decide),
         coeff_formMul_variable_at_bounded q11 quarticExponent13
           cubicExponent12 1 (by intro i; fin_cases i <;> decide), hq11_12]
-      ring
+      simp
     · rw [coeff_formMul_variable_at_bounded q10 quarticExponent20
-          cubicExponent10 0 (by intro i; fin_cases i <;> decide), hq10_10,
-        boundedExponentFinsupp_quartic20, hq20_20,
+          cubicExponent10 0 (by intro i; fin_cases i <;> decide),
+        coeff_formMul_variable_eq_zero_of_coordinate_zero q11 1 _
+          (by rw [boundedExponentFinsupp_apply]; decide),
+        boundedExponentFinsupp_quartic20,
+        hq10_10,
+        hq20_20,
         hzero q10 cubicExponent10 cubicExponent20 he10 he20 rfl
           (by native_decide),
         hzero q11 cubicExponent11 cubicExponent20 he11 he20 rfl
-          (by native_decide),
-        coeff_formMul_variable_eq_zero_of_coordinate_zero q11 1 _
-          (by rw [boundedExponentFinsupp_apply]; decide)]
-      ring
+          (by native_decide)]
+      simp
     · rw [coeff_formMul_variable_at_bounded q10 quarticExponent21
           cubicExponent11 0 (by intro i; fin_cases i <;> decide),
+        coeff_formMul_variable_at_bounded q11 quarticExponent21
+          cubicExponent20 1 (by intro i; fin_cases i <;> decide),
         boundedExponentFinsupp_quartic21,
         hzero q20 cubicExponent20 cubicExponent21 he20 he21 rfl
           (by native_decide),
@@ -440,11 +456,9 @@ theorem ReducedCubicShadowData.firstVariableErase12_q20_relation
           (by native_decide),
         hzero q11 cubicExponent11 cubicExponent21 he11 he21 rfl
           (by native_decide),
-        coeff_formMul_variable_at_bounded q11 quarticExponent21
-          cubicExponent20 1 (by intro i; fin_cases i <;> decide),
         hzero q11 cubicExponent11 cubicExponent20 he11 he20 rfl
           (by native_decide)]
-      ring
+      simp
     · rw [form_coeff_eq_zero_of_visibleDegree_gt q20 _
           (by rw [boundedExponentFinsupp_sum]; decide),
         coeff_formMul_variable_at_bounded q10 quarticExponent22
@@ -457,9 +471,11 @@ theorem ReducedCubicShadowData.firstVariableErase12_q20_relation
           cubicExponent21 1 (by intro i; fin_cases i <;> decide),
         hzero q11 cubicExponent11 cubicExponent21 he11 he21 rfl
           (by native_decide)]
-      ring
+      simp
     · rw [coeff_formMul_variable_at_bounded q10 quarticExponent30
           cubicExponent20 0 (by intro i; fin_cases i <;> decide),
+        coeff_formMul_variable_eq_zero_of_coordinate_zero q11 1 _
+          (by rw [boundedExponentFinsupp_apply]; decide),
         boundedExponentFinsupp_quartic30,
         hzero q20 cubicExponent20 cubicExponent30 he20 he30 rfl
           (by native_decide),
@@ -468,10 +484,8 @@ theorem ReducedCubicShadowData.firstVariableErase12_q20_relation
         hzero q10 cubicExponent10 cubicExponent30 he10 he30 rfl
           (by native_decide),
         hzero q11 cubicExponent11 cubicExponent30 he11 he30 rfl
-          (by native_decide),
-        coeff_formMul_variable_eq_zero_of_coordinate_zero q11 1 _
-          (by rw [boundedExponentFinsupp_apply]; decide)]
-      ring
+          (by native_decide)]
+      simp
     · rw [form_coeff_eq_zero_of_visibleDegree_gt q20 _
           (by rw [boundedExponentFinsupp_sum]; decide),
         coeff_formMul_variable_at_bounded q10 quarticExponent31
@@ -486,7 +500,7 @@ theorem ReducedCubicShadowData.firstVariableErase12_q20_relation
           cubicExponent30 1 (by intro i; fin_cases i <;> decide),
         hzero q11 cubicExponent11 cubicExponent30 he11 he30 rfl
           (by native_decide)]
-      ring
+      simp
     · rw [form_coeff_eq_zero_of_visibleDegree_gt q20 _
           (by rw [boundedExponentFinsupp_sum]; decide),
         coeff_formMul_variable_at_bounded q10 quarticExponent40
@@ -499,7 +513,7 @@ theorem ReducedCubicShadowData.firstVariableErase12_q20_relation
           (by rw [boundedExponentFinsupp_sum]; decide),
         coeff_formMul_variable_eq_zero_of_coordinate_zero q11 1 _
           (by rw [boundedExponentFinsupp_apply]; decide)]
-      ring
+      simp
   exact D.eq_zero_of_firstVariable_bounded_coeff_zero_of_subset
     hsubset hcard hFP hFcoeff
 
@@ -599,23 +613,26 @@ theorem ReducedCubicShadowData.firstVariableErase12_q21_relation
       norm_num
     · rw [coeff_formMul_variable_at_bounded q20 quarticExponent11
           cubicExponent10 1 (by intro i; fin_cases i <;> decide),
-        hzero q20 cubicExponent20 cubicExponent10 he20 he10 rfl
-          (by native_decide),
         coeff_formMul_variable_at_bounded q11 quarticExponent11
           cubicExponent10 1 (by intro i; fin_cases i <;> decide),
+        boundedExponentFinsupp_quartic11,
+        hzero q20 cubicExponent20 cubicExponent10 he20 he10 rfl
+          (by native_decide),
         hzero q11 cubicExponent11 cubicExponent10 he11 he10 rfl
-          (by native_decide), boundedExponentFinsupp_quartic11,
+          (by native_decide),
         hzero q21 cubicExponent21 cubicExponent11 he21 he11 rfl
           (by native_decide)]
       norm_num
     · rw [coeff_formMul_variable_at_bounded q20 quarticExponent12
           cubicExponent11 1 (by intro i; fin_cases i <;> decide),
+        coeff_formMul_variable_at_bounded q11 quarticExponent12
+          cubicExponent11 1 (by intro i; fin_cases i <;> decide),
+        boundedExponentFinsupp_quartic12,
         hzero q20 cubicExponent20 cubicExponent11 he20 he11 rfl
           (by native_decide),
-        coeff_formMul_variable_at_bounded q11 quarticExponent12
-          cubicExponent11 1 (by intro i; fin_cases i <;> decide), hq11_11,
-        boundedExponentFinsupp_quartic12, hq21_12]
-      ring
+        hq11_11,
+        hq21_12]
+      simp
     · rw [coeff_formMul_variable_eq_zero_of_coordinate_zero q20 1 _
           (by rw [boundedExponentFinsupp_apply]; decide),
         coeff_formMul_variable_eq_zero_of_coordinate_zero q11 1 _
@@ -625,12 +642,15 @@ theorem ReducedCubicShadowData.firstVariableErase12_q21_relation
           (by native_decide)]
       norm_num
     · rw [coeff_formMul_variable_at_bounded q20 quarticExponent21
-          cubicExponent20 1 (by intro i; fin_cases i <;> decide), hq20_20,
+          cubicExponent20 1 (by intro i; fin_cases i <;> decide),
         coeff_formMul_variable_at_bounded q11 quarticExponent21
           cubicExponent20 1 (by intro i; fin_cases i <;> decide),
+        boundedExponentFinsupp_quartic21,
+        hq20_20,
         hzero q11 cubicExponent11 cubicExponent20 he11 he20 rfl
-          (by native_decide), boundedExponentFinsupp_quartic21, hq21_21]
-      ring
+          (by native_decide),
+        hq21_21]
+      simp
     · rw [form_coeff_eq_zero_of_visibleDegree_gt q21 _
           (by rw [boundedExponentFinsupp_sum]; decide),
         coeff_formMul_variable_at_bounded q20 quarticExponent22
@@ -747,7 +767,7 @@ theorem ReducedCubicShadowData.firstVariableErase12_missing_coefficients_zero
       (boundedExponentFinsupp cubicExponent03) = c := by
     have hcoeff := congrArg (fun f : Form 4 ↦
       f.1.coeff (boundedExponentFinsupp cubicExponent03)) h11
-    rw [coeff_formMul_homogenizing,
+    simp only [coeff_formMul_homogenizing,
       coeff_formMul_variable_at_bounded q10 cubicExponent03
         cubicExponent02 1 (by intro i; fin_cases i <;> decide)] at hcoeff
     simpa [c] using hcoeff
@@ -970,57 +990,66 @@ theorem ReducedCubicShadowData.firstVariableErase12_q30_relation
       MvPolynomial.coeff_smul, coeff_formMul_homogenizing]
     · rw [coeff_formMul_variable_at_bounded q20 quarticExponent10
           cubicExponent00 0 (by intro i; fin_cases i <;> decide),
+        coeff_formMul_variable_eq_zero_of_coordinate_zero q11 1 _
+          (by rw [boundedExponentFinsupp_apply]; decide),
         boundedExponentFinsupp_quartic10,
         hzero q30 cubicExponent30 cubicExponent10 he30 he10 rfl
-          (by native_decide), hq10_10,
-        hzero q11 cubicExponent11 cubicExponent10 he11 he10 rfl
           (by native_decide),
-        coeff_formMul_variable_eq_zero_of_coordinate_zero q11 1 _
-          (by rw [boundedExponentFinsupp_apply]; decide)]
+        hq10_10,
+        hzero q11 cubicExponent11 cubicExponent10 he11 he10 rfl
+          (by native_decide)]
       simp [A]
     · rw [coeff_formMul_variable_at_bounded q20 quarticExponent11
           cubicExponent01 0 (by intro i; fin_cases i <;> decide),
+        coeff_formMul_variable_at_bounded q11 quarticExponent11
+          cubicExponent10 1 (by intro i; fin_cases i <;> decide),
         boundedExponentFinsupp_quartic11,
         hzero q30 cubicExponent30 cubicExponent11 he30 he11 rfl
           (by native_decide),
         hzero q10 cubicExponent10 cubicExponent11 he10 he11 rfl
-          (by native_decide), hq11_11,
-        coeff_formMul_variable_at_bounded q11 quarticExponent11
-          cubicExponent10 1 (by intro i; fin_cases i <;> decide),
+          (by native_decide),
+        hq11_11,
         hzero q11 cubicExponent11 cubicExponent10 he11 he10 rfl
           (by native_decide)]
       simp [B]
     · rw [coeff_formMul_variable_at_bounded q20 quarticExponent12
           cubicExponent02 0 (by intro i; fin_cases i <;> decide),
-        boundedExponentFinsupp_quartic12, hq30_12, hq10_12, hq11_12,
         coeff_formMul_variable_at_bounded q11 quarticExponent12
-          cubicExponent11 1 (by intro i; fin_cases i <;> decide), hq11_11]
+          cubicExponent11 1 (by intro i; fin_cases i <;> decide),
+        boundedExponentFinsupp_quartic12,
+        hq30_12,
+        hq10_12,
+        hq11_12,
+        hq11_11]
+      simp only [T, S, smul_eq_mul]
       ring
     · rw [coeff_formMul_variable_at_bounded q20 quarticExponent20
           cubicExponent10 0 (by intro i; fin_cases i <;> decide),
+        coeff_formMul_variable_eq_zero_of_coordinate_zero q11 1 _
+          (by rw [boundedExponentFinsupp_apply]; decide),
+        boundedExponentFinsupp_quartic20,
         hzero q20 cubicExponent20 cubicExponent10 he20 he10 rfl
-          (by native_decide), boundedExponentFinsupp_quartic20,
+          (by native_decide),
         hzero q30 cubicExponent30 cubicExponent20 he30 he20 rfl
           (by native_decide),
         hzero q10 cubicExponent10 cubicExponent20 he10 he20 rfl
           (by native_decide),
         hzero q11 cubicExponent11 cubicExponent20 he11 he20 rfl
-          (by native_decide),
-        coeff_formMul_variable_eq_zero_of_coordinate_zero q11 1 _
-          (by rw [boundedExponentFinsupp_apply]; decide)]
+          (by native_decide)]
       norm_num
     · rw [coeff_formMul_variable_at_bounded q20 quarticExponent21
           cubicExponent11 0 (by intro i; fin_cases i <;> decide),
+        coeff_formMul_variable_at_bounded q11 quarticExponent21
+          cubicExponent20 1 (by intro i; fin_cases i <;> decide),
+        boundedExponentFinsupp_quartic21,
         hzero q20 cubicExponent20 cubicExponent11 he20 he11 rfl
-          (by native_decide), boundedExponentFinsupp_quartic21,
+          (by native_decide),
         hzero q30 cubicExponent30 cubicExponent21 he30 he21 rfl
           (by native_decide),
         hzero q10 cubicExponent10 cubicExponent21 he10 he21 rfl
           (by native_decide),
         hzero q11 cubicExponent11 cubicExponent21 he11 he21 rfl
           (by native_decide),
-        coeff_formMul_variable_at_bounded q11 quarticExponent21
-          cubicExponent20 1 (by intro i; fin_cases i <;> decide),
         hzero q11 cubicExponent11 cubicExponent20 he11 he20 rfl
           (by native_decide)]
       norm_num
@@ -1038,14 +1067,16 @@ theorem ReducedCubicShadowData.firstVariableErase12_q30_relation
           (by native_decide)]
       norm_num
     · rw [coeff_formMul_variable_at_bounded q20 quarticExponent30
-          cubicExponent20 0 (by intro i; fin_cases i <;> decide), hq20_20,
-        boundedExponentFinsupp_quartic30, hq30_30,
+          cubicExponent20 0 (by intro i; fin_cases i <;> decide),
+        coeff_formMul_variable_eq_zero_of_coordinate_zero q11 1 _
+          (by rw [boundedExponentFinsupp_apply]; decide),
+        boundedExponentFinsupp_quartic30,
+        hq20_20,
+        hq30_30,
         hzero q10 cubicExponent10 cubicExponent30 he10 he30 rfl
           (by native_decide),
         hzero q11 cubicExponent11 cubicExponent30 he11 he30 rfl
-          (by native_decide),
-        coeff_formMul_variable_eq_zero_of_coordinate_zero q11 1 _
-          (by rw [boundedExponentFinsupp_apply]; decide)]
+          (by native_decide)]
       norm_num
     · rw [coeff_formMul_variable_at_bounded q20 quarticExponent31
           cubicExponent21 0 (by intro i; fin_cases i <;> decide),
@@ -1076,5 +1107,169 @@ theorem ReducedCubicShadowData.firstVariableErase12_q30_relation
           (by rw [boundedExponentFinsupp_apply]; decide)]
       norm_num
   exact D.eq_zero_of_shadow_bounded_coeff_zero hcard hFP hFcoeff
+
+/-- The five reduced rows in the `xy²`-missing equality shape share one
+nonzero tagged linear factor, namely the bottom row itself. -/
+theorem ReducedCubicShadowData.hasCommonLinearFactor_of_firstVariableErase12
+    {Q : Submodule ℝ (Form 3)} (D : ReducedCubicShadowData Q)
+    (hshape : D.exponentSet = cubicExponentFirstVariableTriangleErase12)
+    (hcard : Module.finrank ℝ
+        (submoduleProduct Q (⊤ : Submodule ℝ (Form 1))) =
+      (cubicExponentShadow D.exponentSet).card) :
+    CubicSubspaceHasCommonLinearFactor Q := by
+  classical
+  have he10 : cubicExponent10 ∈ D.exponentSet := by rw [hshape]; native_decide
+  have he11 : cubicExponent11 ∈ D.exponentSet := by rw [hshape]; native_decide
+  have he20 : cubicExponent20 ∈ D.exponentSet := by rw [hshape]; native_decide
+  have he21 : cubicExponent21 ∈ D.exponentSet := by rw [hshape]; native_decide
+  have he30 : cubicExponent30 ∈ D.exponentSet := by rw [hshape]; native_decide
+  let q10 : Form 3 :=
+    ((D.basis (D.basisIndexOfExponent cubicExponent10 he10)).1 : Form 3)
+  let q11 : Form 3 :=
+    ((D.basis (D.basisIndexOfExponent cubicExponent11 he11)).1 : Form 3)
+  let q20 : Form 3 :=
+    ((D.basis (D.basisIndexOfExponent cubicExponent20 he20)).1 : Form 3)
+  let q21 : Form 3 :=
+    ((D.basis (D.basisIndexOfExponent cubicExponent21 he21)).1 : Form 3)
+  let q30 : Form 3 :=
+    ((D.basis (D.basisIndexOfExponent cubicExponent30 he30)).1 : Form 3)
+  have hq10deg : q10.1.totalDegree ≤ 1 := by
+    simpa [q10] using
+      D.firstVariableErase12_q10_totalDegree_le_one hshape hcard
+  let ell : Form 1 := ⟨q10.1, hq10deg⟩
+  let z : Form 1 := homogenizingLinearForm
+  let x : Form 1 := variableLinearForm 0
+  let y : Form 1 := variableLinearForm 1
+  let z2 : Form 2 := formMul z z
+  let yz : Form 2 := formMul y z
+  let a : ℝ := q10.1.coeff (boundedExponentFinsupp cubicExponent00)
+  let b : ℝ := q10.1.coeff (boundedExponentFinsupp cubicExponent01)
+  let c : ℝ := q10.1.coeff (boundedExponentFinsupp cubicExponent02)
+  let d : ℝ := q20.1.coeff (boundedExponentFinsupp cubicExponent12)
+  let e : ℝ := q21.1.coeff (boundedExponentFinsupp cubicExponent12)
+  let A : ℝ := q20.1.coeff (boundedExponentFinsupp cubicExponent00)
+  let B : ℝ := q20.1.coeff (boundedExponentFinsupp cubicExponent01)
+  let T : ℝ := q20.1.coeff (boundedExponentFinsupp cubicExponent02)
+  let S : ℝ := q30.1.coeff (boundedExponentFinsupp cubicExponent12)
+  let p20 : Form 1 := x - a • z - b • y
+  let p20z : Form 2 := formMul p20 z
+  let p21 : Form 2 := formMul (p20 + e • y) y
+  let p30 : Form 2 := formMul p20 x - A • z2 - B • yz - (T - S) • formMul y y
+  have hmissing := D.firstVariableErase12_missing_coefficients_zero hshape hcard
+  have hc : c = 0 := by simpa [q10, c] using hmissing.1
+  have hd : d = 0 := by simpa [q20, d] using hmissing.2
+  have h11 : formMul q11 z = formMul q10 y := by
+    simpa [q10, q11, z, y] using
+      D.firstVariableErase12_q11_relation hshape hcard
+  have h20zero : formMul q20 z - formMul q10 x + a • formMul q10 z +
+      b • formMul q11 z + (c - d) • formMul q11 y = 0 := by
+    simpa [q10, q11, q20, z, x, y, a, b, c, d] using
+      D.firstVariableErase12_q20_relation hshape hcard
+  have h20 : formMul q20 z = formMul q10 x - a • formMul q10 z -
+      b • formMul q11 z := by
+    rw [hc, hd, sub_zero, zero_smul, add_zero] at h20zero
+    apply sub_eq_zero.mp
+    calc
+      formMul q20 z - (formMul q10 x - a • formMul q10 z -
+          b • formMul q11 z) =
+          formMul q20 z - formMul q10 x + a • formMul q10 z +
+            b • formMul q11 z := by abel
+      _ = 0 := h20zero
+  have h21zero : formMul q21 z - formMul q20 y - e • formMul q11 y = 0 := by
+    simpa [q11, q20, q21, z, y, e] using
+      D.firstVariableErase12_q21_relation hshape hcard
+  have h21 : formMul q21 z = formMul q20 y + e • formMul q11 y := by
+    apply sub_eq_zero.mp
+    calc
+      formMul q21 z - (formMul q20 y + e • formMul q11 y) =
+          formMul q21 z - formMul q20 y - e • formMul q11 y := by abel
+      _ = 0 := h21zero
+  have h30zero : formMul q30 z - formMul q20 x + A • formMul q10 z +
+      B • formMul q11 z + (T - S) • formMul q11 y = 0 := by
+    simpa [q10, q11, q20, q30, z, x, y, A, B, T, S] using
+      D.firstVariableErase12_q30_relation hshape hcard
+  have h30 : formMul q30 z = formMul q20 x - A • formMul q10 z -
+      B • formMul q11 z - (T - S) • formMul q11 y := by
+    apply sub_eq_zero.mp
+    calc
+      formMul q30 z - (formMul q20 x - A • formMul q10 z -
+          B • formMul q11 z - (T - S) • formMul q11 y) =
+          formMul q30 z - formMul q20 x + A • formMul q10 z +
+            B • formMul q11 z + (T - S) • formMul q11 y := by abel
+      _ = 0 := h30zero
+  have hf10 : q10 = formMul ell z2 := by
+    apply Subtype.ext
+    simp [ell, z2, z, formMul, homogenizingLinearForm]
+  have hf11 : q11 = formMul ell yz := by
+    have hv := congrArg Subtype.val h11
+    apply Subtype.ext
+    simpa [ell, yz, z, y, formMul, homogenizingLinearForm] using hv
+  have hf20 : q20 = formMul ell p20z := by
+    have hv20 := congrArg Subtype.val h20
+    have hv11 := congrArg Subtype.val hf11
+    apply Subtype.ext
+    simp [ell, p20z, p20, yz, z, x, y, formMul,
+      homogenizingLinearForm, variableLinearForm,
+      MvPolynomial.smul_eq_C_mul] at hv20 hv11 ⊢
+    rw [hv11] at hv20
+    rw [hv20]
+    ring
+  have hf21 : q21 = formMul ell p21 := by
+    have hv21 := congrArg Subtype.val h21
+    have hv20 := congrArg Subtype.val hf20
+    have hv11 := congrArg Subtype.val hf11
+    apply Subtype.ext
+    simp [ell, p21, p20z, p20, yz, z, x, y, formMul,
+      homogenizingLinearForm, variableLinearForm,
+      MvPolynomial.smul_eq_C_mul] at hv21 hv20 hv11 ⊢
+    rw [hv21, hv20, hv11]
+    ring
+  have hf30 : q30 = formMul ell p30 := by
+    have hv30 := congrArg Subtype.val h30
+    have hv20 := congrArg Subtype.val hf20
+    have hv11 := congrArg Subtype.val hf11
+    apply Subtype.ext
+    simp [ell, p30, p20z, p20, z2, yz, z, x, y, formMul,
+      homogenizingLinearForm, variableLinearForm,
+      MvPolynomial.smul_eq_C_mul] at hv30 hv20 hv11 ⊢
+    rw [hv30, hv20, hv11]
+    ring
+  have hell : ell ≠ 0 := by
+    intro hz
+    have hzval := congrArg Subtype.val hz
+    have hq10zero : q10.1 = 0 := by
+      simpa [ell] using hzval
+    have hq10coeff :
+        q10.1.coeff (boundedExponentFinsupp cubicExponent10) = 1 := by
+      simpa [q10] using
+        D.coeff_basisIndexOfExponent_self cubicExponent10 he10
+    have hzcoeff := congrArg
+      (fun p ↦ p.coeff (boundedExponentFinsupp cubicExponent10)) hq10zero
+    change q10.1.coeff (boundedExponentFinsupp cubicExponent10) = 0
+      at hzcoeff
+    rw [hq10coeff] at hzcoeff
+    norm_num at hzcoeff
+  apply D.hasCommonLinearFactor_of_basis ell hell
+  intro i
+  generalize heDef :
+    cubicLeadingExponentTotal ((D.basis i).1 : Form 3) = e'
+  have he : e' ∈ D.exponentSet := by
+    rw [D.exponentSet_eq]
+    exact Finset.mem_image.mpr ⟨i, Finset.mem_univ _, heDef⟩
+  have heShape : e' ∈ cubicExponentFirstVariableTriangleErase12 := by
+    rw [← hshape]
+    exact he
+  have hindex : D.basisIndexOfExponent e' he = i :=
+    D.basisIndexOfExponent_eq_of_total e' he i heDef
+  rcases cubicExponent_mem_firstVariableTriangleErase12_cases e' heShape with
+    rfl | rfl | rfl | rfl | rfl
+  all_goals
+    have hi' : D.basisIndexOfExponent _ _ = i := hindex
+    rw [← hi']
+  · exact ⟨z2, hf10⟩
+  · exact ⟨yz, hf11⟩
+  · exact ⟨p20z, hf20⟩
+  · exact ⟨p21, hf21⟩
+  · exact ⟨p30, hf30⟩
 
 end TernarySextic

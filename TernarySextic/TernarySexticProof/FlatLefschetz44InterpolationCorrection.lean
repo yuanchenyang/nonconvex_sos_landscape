@@ -52,7 +52,7 @@ theorem flatRhoThree_quadraticPairProductMap_eq_zero
   rw [map_add, flatRhoThree_formMul, flatRhoThree_formMul,
     (flatRhoTwo_eq_zero_iff hflat (q 0)).mpr (hq 0),
     (flatRhoTwo_eq_zero_iff hflat (q 1)).mpr (hq 1)]
-  simp
+  ring
 
 /-- The explicit ideal-correction assertion supplies the polynomial
 syzygy-realization obligation used by the generic gluing constructor. -/
@@ -95,7 +95,7 @@ theorem hasFlatCofactorSyzygyRealization_of_idealCorrection
         (quadraticPairProductMap q (w i)).1)) = 0
     simp_rw [huVal]
     simp_rw [mul_sub]
-    rw [← Finset.sum_sub_distrib]
+    rw [Finset.sum_sub_distrib]
     apply sub_eq_zero.mpr
     simpa [formMul] using hwVal.symm
   · intro i

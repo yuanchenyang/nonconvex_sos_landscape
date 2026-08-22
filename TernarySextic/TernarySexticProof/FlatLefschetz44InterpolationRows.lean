@@ -44,8 +44,22 @@ theorem exists_flat44RowLiftData
     Nonempty (Flat44RowLiftData hflat q a c r) := by
   choose f hf using fun i : Fin 5 ↦
     flatRhoThree_surjective hflat (c i * r)
-  have hcScaled : flatCofactorRelationMap a (r • c) = 0 := by
-    rw [map_smul, hc, smul_zero]
+  have hcScaled : flatCofactorRelationMap a (fun i ↦ c i * r) = 0 := by
+    funext j
+    rw [flatCofactorRelationMap_apply]
+    have hcj := congrFun hc j
+    rw [flatCofactorRelationMap_apply] at hcj
+    change (∑ i : Fin 5, c i * flatRhoOne hflat (a i j)) = 0 at hcj
+    calc
+      (∑ i : Fin 5, (c i * r) * flatRhoOne hflat (a i j)) =
+          (∑ i : Fin 5, c i * flatRhoOne hflat (a i j)) * r := by
+        rw [Finset.sum_mul]
+        apply Finset.sum_congr rfl
+        intro i _
+        ring
+      _ = 0 := by
+        rw [hcj]
+        exact zero_mul r
   have hrow : ∀ j : Fin 2,
       (∑ i : Fin 5, formMul (f i) (a i j)) ∈
         leftApolarKernel lambda 4 2 := by
@@ -53,8 +67,11 @@ theorem exists_flat44RowLiftData
     apply sum_formMul_mem_leftApolarKernel_four_of_flat_relation hflat
     have hj := congrFun hcScaled j
     change (∑ i : Fin 5,
-      (r * c i) * flatRhoOne hflat (a i j)) = 0 at hj
-    simpa only [hf, mul_assoc, mul_comm, mul_left_comm] using hj
+      (c i * r) * flatRhoOne hflat (a i j)) = 0 at hj
+    convert hj using 1
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [hf i]
   have hrowRange : ∀ j : Fin 2,
       (∑ i : Fin 5, formMul (f i) (a i j)) ∈
         LinearMap.range (quadraticPairQuadraticProductMap q) := by

@@ -274,7 +274,7 @@ def FlatOperatorAlgebra
     rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
     exact flatMultiplicationOperator_comm hflat x y)
 
-instance instModuleFlatOperatorAlgebra
+@[instance_reducible] instance instModuleFlatOperatorAlgebra
     {lambda : ApolarFunctional} {ell : Form 1}
     (hflat : IsFlatLefschetzForm lambda ell) :
     Module ℝ (FlatOperatorAlgebra hflat) :=
@@ -282,7 +282,7 @@ instance instModuleFlatOperatorAlgebra
     (Set.range (flatMultiplicationOperator hflat) :
       Set (Module.End ℝ (ApolarPieceTwo lambda))))
 
-instance instAlgebraFlatOperatorAlgebra
+@[instance_reducible] instance instAlgebraFlatOperatorAlgebra
     {lambda : ApolarFunctional} {ell : Form 1}
     (hflat : IsFlatLefschetzForm lambda ell) :
     Algebra ℝ (FlatOperatorAlgebra hflat) :=

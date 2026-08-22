@@ -36,22 +36,49 @@ theorem ideal_eq_bot_of_finrank_quotient_eq
     (RingHom.injective_iff_ker_eq_bot _).1 hinjective
   simpa only [Ideal.Quotient.mkₐ_ker] using hker
 
-/-- The residue field is nonreal, with all opaque flat-algebra structures
-installed explicitly before taking its real dimension. -/
+/-- A two-dimensional real algebra whose residue field at a maximal ideal is
+nonreal has that maximal ideal equal to zero. -/
+theorem maximalIdeal_eq_bot_of_finrank_two_of_nonreal_residue
+    {R : Type*} [CommRing R] [Algebra ℝ R] [Module.Finite ℝ R]
+    (m : MaximalSpectrum R)
+    (htotal : Module.finrank ℝ R = 2)
+    (hnonreal :
+      letI : Field (R ⧸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
+      Module.finrank ℝ (R ⧸ m.asIdeal) ≠ 1) :
+    m.asIdeal = ⊥ := by
+  letI fieldK : Field (R ⧸ m.asIdeal) := Ideal.Quotient.field m.asIdeal
+  letI finiteK : Module.Finite ℝ (R ⧸ m.asIdeal) :=
+    Module.Finite.of_surjective
+      (Ideal.Quotient.mkₐ ℝ m.asIdeal).toLinearMap
+      Ideal.Quotient.mk_surjective
+  have hresidue : Module.finrank ℝ (R ⧸ m.asIdeal) = 2 :=
+    finiteRealField_finrank_eq_two_of_ne_one hnonreal
+  exact ideal_eq_bot_of_finrank_quotient_eq m.asIdeal
+    (hresidue.trans htotal.symm)
+
+/-- The real algebra structure on a maximal residue field of the flat
+operator algebra, built from the explicit commutative ring and real algebra
+structures of the flat operator algebra so that instance search does not
+have to reconcile the subalgebra and adjoined-ring semiring structures. -/
+@[reducible] def flatOperatorMaximalResidueAlgebra
+    {lambda : ApolarFunctional} {ell : Form 1}
+    {hflat : IsFlatLefschetzForm lambda ell}
+    (m : MaximalSpectrum (FlatOperatorAlgebra hflat)) :
+    Algebra ℝ (FlatOperatorAlgebra hflat ⧸ m.asIdeal) :=
+  @Ideal.Quotient.algebra ℝ (FlatOperatorAlgebra hflat) _
+    (instCommRingFlatOperatorAlgebra hflat).toRing
+    (instAlgebraFlatOperatorAlgebra hflat) m.asIdeal _
+
+/-- The residue field is nonreal, with the residue field and real algebra
+structures installed explicitly before taking its real dimension. -/
 def IsNonrealFlatOperatorMaximalResidue
     {lambda : ApolarFunctional} {ell : Form 1}
     {hflat : IsFlatLefschetzForm lambda ell}
     (m : MaximalSpectrum (FlatOperatorAlgebra hflat)) : Prop :=
-  letI : CommRing (FlatOperatorAlgebra hflat) :=
-    instCommRingFlatOperatorAlgebra hflat
-  letI : Module ℝ (FlatOperatorAlgebra hflat) :=
-    instModuleFlatOperatorAlgebra hflat
-  letI : Algebra ℝ (FlatOperatorAlgebra hflat) :=
-    instAlgebraFlatOperatorAlgebra hflat
   letI : Field (FlatOperatorAlgebra hflat ⧸ m.asIdeal) :=
     Ideal.Quotient.field m.asIdeal
   letI : Algebra ℝ (FlatOperatorAlgebra hflat ⧸ m.asIdeal) :=
-    inferInstance
+    flatOperatorMaximalResidueAlgebra m
   Module.finrank ℝ (FlatOperatorAlgebra hflat ⧸ m.asIdeal) ≠ 1
 
 /-- At a nonreal maximal residue of a two-dimensional flat operator
@@ -63,32 +90,12 @@ theorem flatOperatorMaximalIdeal_eq_bot_of_hilbert_two_of_nonreal
     (m : MaximalSpectrum (FlatOperatorAlgebra hflat))
     (hnonreal : IsNonrealFlatOperatorMaximalResidue m) :
     m.asIdeal = ⊥ := by
-  letI commRingR : CommRing (FlatOperatorAlgebra hflat) :=
-    instCommRingFlatOperatorAlgebra hflat
-  letI moduleR : Module ℝ (FlatOperatorAlgebra hflat) :=
-    instModuleFlatOperatorAlgebra hflat
-  letI algebraR : Algebra ℝ (FlatOperatorAlgebra hflat) :=
-    instAlgebraFlatOperatorAlgebra hflat
-  letI finiteR : Module.Finite ℝ (FlatOperatorAlgebra hflat) :=
-    instModuleFiniteFlatOperatorAlgebra hflat
-  letI fieldK : Field (FlatOperatorAlgebra hflat ⧸ m.asIdeal) :=
-    Ideal.Quotient.field m.asIdeal
-  letI algebraK : Algebra ℝ
-      (FlatOperatorAlgebra hflat ⧸ m.asIdeal) := inferInstance
-  letI finiteK : Module.Finite ℝ
-      (FlatOperatorAlgebra hflat ⧸ m.asIdeal) :=
-    Module.Finite.of_surjective
-      (Ideal.Quotient.mkₐ ℝ m.asIdeal).toLinearMap
-      Ideal.Quotient.mk_surjective
-  change Module.finrank ℝ
-    (FlatOperatorAlgebra hflat ⧸ m.asIdeal) ≠ 1 at hnonreal
-  have hresidue :
-      Module.finrank ℝ (FlatOperatorAlgebra hflat ⧸ m.asIdeal) = 2 :=
-    finiteRealField_finrank_eq_two_of_ne_one hnonreal
   have htotal : Module.finrank ℝ (FlatOperatorAlgebra hflat) = 2 := by
     rw [finrank_flatOperatorAlgebra hflat, h2]
-  exact ideal_eq_bot_of_finrank_quotient_eq m.asIdeal
-    (hresidue.trans htotal.symm)
+  exact @maximalIdeal_eq_bot_of_finrank_two_of_nonreal_residue
+    (FlatOperatorAlgebra hflat) (instCommRingFlatOperatorAlgebra hflat)
+    (instAlgebraFlatOperatorAlgebra hflat)
+    (instModuleFiniteFlatOperatorAlgebra hflat) m htotal hnonreal
 
 /-- Equivalently, every nonreal maximal ideal in the flat `(2,2)` branch
 has the idempotent generator zero. -/

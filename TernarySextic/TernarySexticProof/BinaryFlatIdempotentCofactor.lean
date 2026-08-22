@@ -32,14 +32,16 @@ theorem hasFlatCofactorRangeFiberExactness_of_idempotentGeneratedMaximalIdeals
   have hcImage : ∀ j : Fin 2,
       flatCofactorRelationMap a c j ∈ m.asIdeal := by
     intro j
-    rw [← Submodule.Quotient.mk_eq_zero]
+    refine (Submodule.Quotient.mk_eq_zero (p := m.asIdeal)
+      (x := flatCofactorRelationMap a c j)).mp ?_
     change flatMaximalResidueQuotientMk hflat m
       (flatCofactorRelationMap a c j) = 0
     rw [← twoRowRelationMap_maximalResidueVector a m c j,
       hcResidue]
     exact congrFun hdZero j
   obtain ⟨k, hkZero, hkResidue⟩ :=
-    exists_exact_twoRow_kernel_same_residue_of_idempotentGenerator
+    @exists_exact_twoRow_kernel_same_residue_of_idempotentGenerator
+      (FlatOperatorAlgebra hflat) (instCommRingFlatOperatorAlgebra hflat)
       (flatCofactorRelationMap a) m e he hm c hcImage
   exact ⟨k, hkZero, hkResidue.trans hcResidue⟩
 

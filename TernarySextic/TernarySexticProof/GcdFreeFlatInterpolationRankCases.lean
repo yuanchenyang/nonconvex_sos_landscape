@@ -1,4 +1,5 @@
-import TernarySextic.TernarySexticProof.Assembly
+import TernarySextic.TernarySexticProof.CommonFactorNormalForm
+import TernarySextic.TernarySexticProof.GcdFreeRankCases
 import TernarySextic.TernarySexticProof.FlatApolarPresentation
 
 set_option autoImplicit false
@@ -60,7 +61,8 @@ theorem ternarySextic_rankFive_no_spurious_socp_of_flatInterpolation_rank_cases
     (h4 : HasGcdFreeRankFlatInterpolationTheorem 4)
     (h5 : HasGcdFreeRankFlatInterpolationTheorem 5) :
     TernarySexticRankFiveNoSpuriousSOCP :=
-  ternarySextic_rankFive_no_spurious_socp_of_gcdFree_rank_cases
+  ternarySextic_rankFive_no_spurious_socp_of_commonFactor_and_rank_cases
+    commonFactorResolution
     (gcdFreeRankResolution_of_flatInterpolation h1)
     (gcdFreeRankResolution_of_flatInterpolation h2)
     (gcdFreeRankResolution_of_flatInterpolation h3)

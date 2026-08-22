@@ -67,10 +67,10 @@ theorem maximalIdeal_sq_ne_bot_of_finrank_one_two
           m.asIdeal * m.asIdeal :=
         Ideal.mul_mem_mul hrsq hxm
       rw [hsqBot] at hmem
-      exact Submodule.mem_bot.mp hmem
+      exact (Submodule.mem_bot ℝ).mp hmem
     have hscalarZero : (a * a + 1) • x = 0 := by
       calc
-        (a * a + 1) • x = (a * a) • x + 1 • x := by
+        (a * a + 1) • x = (a * a) • x + (1 : ℝ) • x := by
           rw [add_smul]
         _ = (r * r) * x + x := by rw [one_smul, hr2x]
         _ = (r * r + 1) * x := by rw [add_mul, one_mul]

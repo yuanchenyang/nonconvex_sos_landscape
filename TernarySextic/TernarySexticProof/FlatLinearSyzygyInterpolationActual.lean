@@ -24,7 +24,7 @@ def actualFlatCofactorResidueRelationSpace
       (Fin 5 → FlatOperatorAlgebra hflat ⧸ m.asIdeal) :=
   Submodule.span (FlatOperatorAlgebra hflat ⧸ m.asIdeal)
     (Set.range fun c : LinearMap.ker (flatCofactorRelationMap a) ↦
-      maximalResidueVector m (c : Fin 5 → FlatOperatorAlgebra hflat))
+      maximalResidueVector m c.1)
 
 /-- Every honest residue relation is, in particular, a relation of the
 matrix obtained by reducing the two cofactor rows. -/
@@ -60,25 +60,32 @@ theorem exists_exact_flatCofactorRelation_of_mem_actualResidueSpace
   | zero =>
       exact ⟨0, map_zero _, rfl⟩
   | add d e _hd _he hdLift heLift =>
-      obtain ⟨dLift, hdExact, hdResidue⟩ := hdLift
-      obtain ⟨eLift, heExact, heResidue⟩ := heLift
+      obtain ⟨dLift, hdExact, rfl⟩ := hdLift
+      obtain ⟨eLift, heExact, rfl⟩ := heLift
       refine ⟨dLift + eLift, ?_, ?_⟩
-      · rw [map_add, hdExact, heExact, add_zero]
-      · funext i
-        change Ideal.Quotient.mk m.asIdeal
-          (dLift i + eLift i) = (d + e) i
-        rw [map_add, Pi.add_apply, ← congrFun hdResidue i,
-          ← congrFun heResidue i]
+      · rw [map_add, hdExact, heExact]
+        exact add_zero 0
+      · rfl
   | smul r d _hd hdLift =>
-      obtain ⟨rLift, hrLift⟩ := Ideal.Quotient.mk_surjective r
-      obtain ⟨dLift, hdExact, hdResidue⟩ := hdLift
-      refine ⟨rLift • dLift, ?_, ?_⟩
-      · rw [map_smul, hdExact, smul_zero]
-      · funext i
-        change Ideal.Quotient.mk m.asIdeal
-          (rLift * dLift i) = (r • d) i
-        rw [map_mul, hrLift, Pi.smul_apply, smul_eq_mul,
-          congrFun hdResidue i]
+      obtain ⟨rLift, rfl⟩ := Submodule.Quotient.mk_surjective m.asIdeal r
+      obtain ⟨dLift, hdExact, rfl⟩ := hdLift
+      refine ⟨fun i ↦ rLift * dLift i, ?_, ?_⟩
+      · funext j
+        rw [flatCofactorRelationMap_apply]
+        have hdj := congrFun hdExact j
+        rw [flatCofactorRelationMap_apply] at hdj
+        change (∑ i : Fin 5, dLift i * flatRhoOne hflat (a i j)) = 0 at hdj
+        calc
+          (∑ i : Fin 5, (rLift * dLift i) * flatRhoOne hflat (a i j)) =
+              rLift * (∑ i : Fin 5, dLift i * flatRhoOne hflat (a i j)) := by
+            rw [Finset.mul_sum]
+            apply Finset.sum_congr rfl
+            intro i _
+            ring
+          _ = 0 := by
+            rw [hdj]
+            exact mul_zero rLift
+      · rfl
 
 /-- Local nonisotropy only for reductions of actual exact relations.  This
 is strictly weaker than requiring every relation of every reduced matrix to
@@ -99,13 +106,37 @@ theorem exists_flatCofactorRelation_with_inverse_of_actualResidues
     {lambda : ApolarFunctional} {ell : Form 1}
     {hflat : IsFlatLefschetzForm lambda ell}
     (a : Fin 5 → Fin 2 → Form 1)
-    (hactual : HasNonisotropicActualFlatCofactorResidues a) :
+    (hactual : HasNonisotropicActualFlatCofactorResidues
+      (hflat := hflat) a) :
     ∃ c : Fin 5 → FlatOperatorAlgebra hflat,
       ∃ zInv : FlatOperatorAlgebra hflat,
         flatCofactorRelationMap a c = 0 ∧
           zInv * coefficientSumSq c = 1 := by
-  let S := LinearMap.ker (flatCofactorRelationMap a)
-  let W := actualFlatCofactorResidueRelationSpace a
+  letI commRingR : CommRing (FlatOperatorAlgebra hflat) :=
+    instCommRingFlatOperatorAlgebra hflat
+  letI : Module ℝ (FlatOperatorAlgebra hflat) :=
+    instModuleFlatOperatorAlgebra hflat
+  letI algebraR : Algebra ℝ (FlatOperatorAlgebra hflat) :=
+    instAlgebraFlatOperatorAlgebra hflat
+  letI finiteR : Module.Finite ℝ (FlatOperatorAlgebra hflat) :=
+    instModuleFiniteFlatOperatorAlgebra hflat
+  letI artinianR : IsArtinianRing (FlatOperatorAlgebra hflat) :=
+    IsArtinianRing.of_finite ℝ (FlatOperatorAlgebra hflat)
+  letI finiteMaximalIdeals : Finite
+      {I : Ideal (FlatOperatorAlgebra hflat) // I.IsMaximal} :=
+    (@IsArtinianRing.setOf_isMaximal_finite
+      (FlatOperatorAlgebra hflat) commRingR.toCommSemiring
+      artinianR).to_subtype
+  letI finiteMaximalSpectrum :
+      Finite (MaximalSpectrum (FlatOperatorAlgebra hflat)) :=
+    @Finite.of_equiv
+      (MaximalSpectrum (FlatOperatorAlgebra hflat))
+      {I : Ideal (FlatOperatorAlgebra hflat) // I.IsMaximal}
+      finiteMaximalIdeals
+      (@MaximalSpectrum.equivSubtype
+        (FlatOperatorAlgebra hflat) commRingR.toCommSemiring).symm
+  let S := LinearMap.ker (flatCofactorRelationMap (hflat := hflat) a)
+  let W := actualFlatCofactorResidueRelationSpace (hflat := hflat) a
   have hraw : ∀ (m : MaximalSpectrum (FlatOperatorAlgebra hflat))
       (d : Fin 5 → FlatOperatorAlgebra hflat ⧸ m.asIdeal),
       d ∈ W m →
@@ -116,10 +147,10 @@ theorem exists_flatCofactorRelation_with_inverse_of_actualResidues
       exists_exact_flatCofactorRelation_of_mem_actualResidueSpace a m d hd
     exact ⟨e, he, heResidue⟩
   have hlift := selector_supported_lifts_of_raw_lifts S W hraw
-  obtain ⟨c, zInv, hc, hz⟩ :=
-    exists_mem_submodule_with_inverse_of_local_nonisotropic_relation_spaces
+  exact
+    @exists_mem_submodule_with_inverse_of_local_nonisotropic_relation_spaces
+      (FlatOperatorAlgebra hflat) commRingR algebraR finiteR
       S W hactual hlift
-  exact ⟨c, zInv, hc, hz⟩
 
 /-- The actual-residue criterion and polynomial syzygy realization give the
 complete flat interpolation data. -/
@@ -128,15 +159,20 @@ def flatSyzygyInterpolationData_of_actualResidues
     {ell : Form 1}
     {hflat : IsFlatLefschetzForm (residualFunctional B p u) ell}
     (a : Fin 5 → Fin 2 → Form 1)
-    (hactual : HasNonisotropicActualFlatCofactorResidues a)
+    (hactual : HasNonisotropicActualFlatCofactorResidues
+      (hflat := hflat) a)
     (hrealize : HasFlatCofactorSyzygyRealization B p u ell hflat a) :
     FlatSyzygyInterpolationData B p u ell hflat := by
-  obtain ⟨c, zInv, hc, hz⟩ :=
+  have hex :=
     exists_flatCofactorRelation_with_inverse_of_actualResidues a hactual
+  let c := Classical.choose hex
+  have hexInv := Classical.choose_spec hex
+  let zInv := Classical.choose hexInv
+  have hcz := Classical.choose_spec hexInv
   exact
     { c := c
       zInv := zInv
-      zInv_mul_sum_sq := hz
-      interpolate := fun r ↦ hrealize c hc r }
+      zInv_mul_sum_sq := hcz.2
+      interpolate := fun r ↦ hrealize c hcz.1 r }
 
 end TernarySextic
