@@ -178,4 +178,91 @@ theorem flatRhoOne_surjective_of_hilbert_one_two
   apply flatRhoOne_surjective_of_flatLinearProductMap_surjective hflat
   exact flatLinearProductMap_surjective_of_hilbert_one_two hflat h1 h2
 
+/-- The kernel of the degree-one flat quotient map is exactly the
+degree-one apolar kernel.  This is the degree-one version of
+`flatRhoTwo_eq_zero_iff`, using flatness to identify the preceding colon. -/
+theorem ker_flatRhoOne_eq_leftApolarKernel
+    {lambda : ApolarFunctional} {ell : Form 1}
+    (hflat : IsFlatLefschetzForm lambda ell) :
+    LinearMap.ker (flatRhoOne hflat) =
+      leftApolarKernel lambda 1 5 := by
+  ext x
+  rw [LinearMap.mem_ker]
+  constructor
+  · intro hx
+    have heval := congrArg (flatOperatorEvaluation hflat) hx
+    rw [flatOperatorEvaluation_flatRhoOne, map_zero] at heval
+    have hxColon : x ∈ flatApolarColon12 lambda ell := by
+      rw [← ker_flatLinearProductMap]
+      exact (LinearMap.mem_ker).mpr heval
+    rwa [flatApolarColon12_eq_of_flat hflat] at hxColon
+  · intro hx
+    apply flatOperatorEvaluation_injective hflat
+    rw [flatOperatorEvaluation_flatRhoOne, map_zero]
+    apply (LinearMap.mem_ker).mp
+    rw [ker_flatLinearProductMap,
+      flatApolarColon12_eq_of_flat hflat]
+    exact hx
+
+/-- In the binary flat `(2,2)` branch, restricting the degree-one quotient
+map to the chosen essential-variable complement is a linear equivalence. -/
+def flatRhoOneEssentialEquivOfHilbertOneTwo
+    {lambda : ApolarFunctional} {ell : Form 1}
+    (hflat : IsFlatLefschetzForm lambda ell)
+    (h1 : apolarHilbertValue lambda 1 5 = 2)
+    (h2 : apolarHilbertValue lambda 2 4 = 2) :
+    essentialLinearSpace lambda ≃ₗ[ℝ] FlatOperatorAlgebra hflat := by
+  let f := (flatRhoOne hflat).domRestrict
+    (essentialLinearSpace lambda)
+  have hinj : Function.Injective f := by
+    intro x y hxy
+    have hdiff : f (x - y) = 0 := by
+      calc
+        f (x - y) = f x - f y := map_sub f x y
+        _ = 0 := sub_eq_zero.mpr hxy
+    have hdiffKernel : ((x - y : essentialLinearSpace lambda) : Form 1) ∈
+          leftApolarKernel lambda 1 5 := by
+      rw [← ker_flatRhoOne_eq_leftApolarKernel hflat]
+      exact hdiff
+    have hdiffZero : ((x - y : essentialLinearSpace lambda) : Form 1) = 0 :=
+      Submodule.disjoint_def.mp
+        (essentialLinearSpace_isCompl lambda).disjoint.symm
+        (((x - y : essentialLinearSpace lambda) : Form 1))
+        (x - y).2 hdiffKernel
+    exact Subtype.ext (sub_eq_zero.mp hdiffZero)
+  have hsurj : Function.Surjective f := by
+    intro r
+    obtain ⟨z, hz⟩ :=
+      flatRhoOne_surjective_of_hilbert_one_two hflat h1 h2 r
+    have hzMem : z ∈ leftApolarKernel lambda 1 5 ⊔
+        essentialLinearSpace lambda := by
+      rw [apolarKernel_sup_essentialLinearSpace]
+      exact Submodule.mem_top
+    rcases Submodule.mem_sup.mp hzMem with ⟨k, hk, w, hw, hkw⟩
+    have hkZero : flatRhoOne hflat k = 0 := by
+      apply (LinearMap.mem_ker).mp
+      rw [ker_flatRhoOne_eq_leftApolarKernel hflat]
+      exact hk
+    refine ⟨⟨w, hw⟩, ?_⟩
+    change flatRhoOne hflat w = r
+    calc
+      flatRhoOne hflat w = flatRhoOne hflat (k + w) := by
+        symm
+        rw [map_add, hkZero]
+        exact zero_add _
+      _ = flatRhoOne hflat z := congrArg (flatRhoOne hflat) hkw
+      _ = r := hz
+  exact LinearEquiv.ofBijective f ⟨hinj, hsurj⟩
+
+@[simp] theorem flatRhoOneEssentialEquivOfHilbertOneTwo_apply
+    {lambda : ApolarFunctional} {ell : Form 1}
+    (hflat : IsFlatLefschetzForm lambda ell)
+    (h1 : apolarHilbertValue lambda 1 5 = 2)
+    (h2 : apolarHilbertValue lambda 2 4 = 2)
+    (x : essentialLinearSpace lambda) :
+    flatRhoOneEssentialEquivOfHilbertOneTwo hflat h1 h2 x =
+      flatRhoOne hflat x := by
+  unfold flatRhoOneEssentialEquivOfHilbertOneTwo
+  rfl
+
 end TernarySextic
