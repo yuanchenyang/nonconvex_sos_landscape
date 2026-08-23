@@ -325,10 +325,11 @@ theorem linearIndependent_forms_of_injective_lexDegree
 /-- Row-echelon reduction for an injectively represented finite-dimensional
 space of cubics.  Recursively remove the hyperplane on which the leading
 coefficient of a chosen nonzero vector vanishes. -/
-private theorem exists_finset_with_injective_lexDegree_of_finrank :
+private theorem exists_finset_with_injective_lexDegree_of_finrank
+    (d : ℕ) :
     ∀ (n : ℕ) (U : Type*) [AddCommGroup U] [Module ℝ U]
       [FiniteDimensional ℝ U],
-      ∀ (e : U →ₗ[ℝ] Form 3), Function.Injective e →
+      ∀ (e : U →ₗ[ℝ] Form d), Function.Injective e →
         Module.finrank ℝ U = n →
         ∃ S : Finset U,
           S.card = Module.finrank ℝ U ∧
@@ -357,7 +358,7 @@ private theorem exists_finset_with_injective_lexDegree_of_finrank :
       let p : Fin 2 →₀ ℕ := m.degree (e u).1
       let phi : U →ₗ[ℝ] ℝ :=
         (MvPolynomial.lcoeff ℝ p).comp
-          ((formSpace 3).subtype.comp e)
+          ((formSpace d).subtype.comp e)
       have heval : (e u).1 ≠ 0 := by
         intro hzero
         exact heu (Subtype.ext hzero)
@@ -380,7 +381,7 @@ private theorem exists_finset_with_injective_lexDegree_of_finrank :
           Module.finrank ℝ (LinearMap.ker phi) = n := by
         rw [hrangeRank, hdim] at hrankNullity
         omega
-      let eKer : LinearMap.ker phi →ₗ[ℝ] Form 3 :=
+      let eKer : LinearMap.ker phi →ₗ[ℝ] Form d :=
         e.comp (LinearMap.ker phi).subtype
       have heKer : Function.Injective eKer := by
         intro a b hab
@@ -444,17 +445,28 @@ private theorem exists_finset_with_injective_lexDegree_of_finrank :
             obtain ⟨z, hzS, rfl⟩ := Finset.mem_map.mp hbT
             exact congrArg Subtype.val (hSdegree hwS hzS hab)
 
-/-- Every cubic subspace admits a basis whose leading exponents are
+/-- Every tagged-form subspace admits a basis whose leading exponents are
 pairwise distinct. -/
+theorem exists_finset_basis_with_injective_lexDegree_degree
+    {d : ℕ} (Q : Submodule ℝ (Form d)) :
+    ∃ S : Finset Q,
+      S.card = Module.finrank ℝ Q ∧
+      (∀ q ∈ S, (q.1 : Form d) ≠ 0) ∧
+      Set.InjOn
+        (fun q : Q ↦ MonomialOrder.lex.degree (q.1 : Form d).1) S := by
+  exact exists_finset_with_injective_lexDegree_of_finrank d
+    (Module.finrank ℝ Q) Q Q.subtype Subtype.val_injective rfl
+
+/-- Cubic specialization of
+`exists_finset_basis_with_injective_lexDegree_degree`. -/
 theorem exists_finset_basis_with_injective_lexDegree
     (Q : Submodule ℝ (Form 3)) :
     ∃ S : Finset Q,
       S.card = Module.finrank ℝ Q ∧
       (∀ q ∈ S, (q.1 : Form 3) ≠ 0) ∧
       Set.InjOn
-        (fun q : Q ↦ MonomialOrder.lex.degree (q.1 : Form 3).1) S := by
-  exact exists_finset_with_injective_lexDegree_of_finrank
-    (Module.finrank ℝ Q) Q Q.subtype Subtype.val_injective rfl
+        (fun q : Q ↦ MonomialOrder.lex.degree (q.1 : Form 3).1) S :=
+  exists_finset_basis_with_injective_lexDegree_degree Q
 
 /- The next layer connects this closed computation to arbitrary cubic
 subspaces.  For the lexicographic monomial order, recursively kill the

@@ -4,6 +4,7 @@ import Mathlib.LinearAlgebra.Basis.VectorSpace
 
 set_option autoImplicit false
 set_option warningAsError true
+set_option maxHeartbeats 800000
 
 noncomputable section
 
@@ -17,6 +18,77 @@ evaluation `E`, a quotient of dimension strictly smaller than `range E`
 forces an exact syzygy whose evaluation is nonzero.  In the rank-one flat
 algebra the evaluation range has dimension five, so it is enough to bound the
 displayed obstruction quotient by four. -/
+
+/-- The quotient obstruction attached directly to a chosen coefficient
+subspace.  Separating this construction from an evaluation map makes its
+dependence on `ker E` definitionally explicit. -/
+def quotientSubmoduleObstruction
+    {K X Y : Type*}
+    [Field K]
+    [AddCommGroup X] [Module K X]
+    [AddCommGroup Y] [Module K Y]
+    (T : X →ₗ[K] Y) (N : Submodule K X) :
+    (X ⧸ N) →ₗ[K] (Y ⧸ N.map T) :=
+  N.liftQ ((N.map T).mkQ.comp T) (by
+    intro x hx
+    rw [LinearMap.mem_ker]
+    exact (Submodule.Quotient.mk_eq_zero _).mpr ⟨x, hx, rfl⟩)
+
+theorem kernelEvaluationObstruction_eq_quotientSubmoduleObstruction
+    {K X Y D : Type*}
+    [Field K]
+    [AddCommGroup X] [Module K X]
+    [AddCommGroup Y] [Module K Y]
+    [AddCommGroup D] [Module K D]
+    (T : X →ₗ[K] Y) (E : X →ₗ[K] D) :
+    kernelEvaluationObstruction T E =
+      quotientSubmoduleObstruction T (LinearMap.ker E) := by
+  rfl
+
+/-- Passing from `X / ker E` to the actual range of `E` only changes the
+domain of the kernel-evaluation obstruction by a linear equivalence.  In
+particular, it does not change its image in the quotient target. -/
+theorem range_rangeKernelEvaluationObstruction_eq_range_kernelEvaluationObstruction
+    {K X Y D : Type*}
+    [Field K]
+    [AddCommGroup X] [Module K X]
+    [AddCommGroup Y] [Module K Y]
+    [AddCommGroup D] [Module K D]
+    (T : X →ₗ[K] Y) (E : X →ₗ[K] D) :
+    LinearMap.range (rangeKernelEvaluationObstruction T E) =
+      LinearMap.range (kernelEvaluationObstruction T E) := by
+  apply le_antisymm
+  · rintro y ⟨d, rfl⟩
+    exact ⟨E.quotKerEquivRange.symm d, rfl⟩
+  · rintro y ⟨q, rfl⟩
+    refine ⟨E.quotKerEquivRange q, ?_⟩
+    change kernelEvaluationObstruction T E
+        (E.quotKerEquivRange.symm (E.quotKerEquivRange q)) =
+      kernelEvaluationObstruction T E q
+    rw [E.quotKerEquivRange.symm_apply_apply]
+
+/-- Consequently the rank of the sharp obstruction depends on an evaluation
+map only through its kernel.  This is the transport principle used to replace
+rank-one flat evaluation by ordinary evaluation at an adapted projective
+point. -/
+theorem finrank_range_rangeKernelEvaluationObstruction_eq_of_ker_eq
+    {K X Y D D' : Type*}
+    [Field K]
+    [AddCommGroup X] [Module K X] [FiniteDimensional K X]
+    [AddCommGroup Y] [Module K Y]
+    [AddCommGroup D] [Module K D]
+    [AddCommGroup D'] [Module K D']
+    (T : X →ₗ[K] Y) (E : X →ₗ[K] D) (E' : X →ₗ[K] D')
+    (hker : LinearMap.ker E = LinearMap.ker E') :
+    Module.finrank K
+        (LinearMap.range (rangeKernelEvaluationObstruction T E)) =
+      Module.finrank K
+        (LinearMap.range (rangeKernelEvaluationObstruction T E')) := by
+  rw [range_rangeKernelEvaluationObstruction_eq_range_kernelEvaluationObstruction,
+    range_rangeKernelEvaluationObstruction_eq_range_kernelEvaluationObstruction]
+  rw [kernelEvaluationObstruction_eq_quotientSubmoduleObstruction,
+    kernelEvaluationObstruction_eq_quotientSubmoduleObstruction]
+  rw [hker]
 
 /-- If the target of the kernel-evaluation obstruction has smaller dimension
 than the evaluation range, some genuine kernel vector has nonzero
@@ -83,6 +155,46 @@ theorem exists_ker_with_nonzero_evaluation_of_obstruction_range_finrank_lt
   rw [← hxd]
   apply Subtype.ext
   exact hxzero
+
+/-- Conversely, one genuine kernel vector with nonzero evaluation forces the
+sharp obstruction range to have strictly smaller dimension than the
+evaluation range. -/
+theorem obstruction_range_finrank_lt_of_exists_ker_with_nonzero_evaluation
+    {K X Y D : Type*}
+    [Field K]
+    [AddCommGroup X] [Module K X] [FiniteDimensional K X]
+    [AddCommGroup Y] [Module K Y]
+    [AddCommGroup D] [Module K D]
+    (T : X →ₗ[K] Y) (E : X →ₗ[K] D)
+    (hex : ∃ x : X, T x = 0 ∧ E x ≠ 0) :
+    Module.finrank K
+        (LinearMap.range (rangeKernelEvaluationObstruction T E)) <
+      Module.finrank K (LinearMap.range E) := by
+  obtain ⟨x, hxT, hxE⟩ := hex
+  let d : LinearMap.range E := ⟨E x, ⟨x, rfl⟩⟩
+  have hdEval : d ∈ evaluatedKernelRange T E := by
+    exact ⟨x, LinearMap.mem_ker.mpr hxT, rfl⟩
+  have hdKer : d ∈ LinearMap.ker
+      (rangeKernelEvaluationObstruction T E) := by
+    rw [← evaluatedKernelRange_eq_ker_rangeKernelEvaluationObstruction]
+    exact hdEval
+  have hdne : d ≠ 0 := by
+    intro hd
+    apply hxE
+    exact congrArg Subtype.val hd
+  have hkerPos : 0 < Module.finrank K
+      (LinearMap.ker (rangeKernelEvaluationObstruction T E)) := by
+    rw [Module.finrank_pos_iff_exists_ne_zero]
+    exact ⟨⟨d, hdKer⟩, by
+      intro hzero
+      apply hdne
+      exact congrArg
+        (fun z : LinearMap.ker
+          (rangeKernelEvaluationObstruction T E) ↦
+            (z.1 : LinearMap.range E)) hzero⟩
+  have hrankNullity :=
+    (rangeKernelEvaluationObstruction T E).finrank_range_add_finrank_ker
+  omega
 
 /-- Coordinatewise degree-three flat evaluation is onto. -/
 theorem flatRhoThreeVector_surjective

@@ -9,13 +9,15 @@ namespace TernarySextic
 
 open scoped BigOperators
 
-/-! # Product-space form of the rank-one obstruction
+/-! # A coarse product-space bound for the rank-one obstruction
 
 The kernel of coordinatewise flat evaluation consists exactly of coefficient
 vectors whose entries lie in `ker flatRhoThree`.  Its image under the indexed
 factor-product map is therefore the product of the factor span with that
-kernel.  This identifies the remaining rank-one statement with a concrete
-degree-six product-dimension lower bound. -/
+kernel.  A sufficiently large degree-six product space gives a convenient
+upper bound on the *ambient* obstruction quotient.  This criterion is only
+sufficient: the sharp rank-one statement bounds the range of the
+obstruction map, and does not require the product dimension below. -/
 
 @[simp] theorem indexedFormMulMap_piSingle_apply
     {a b n : ℕ} (q : Fin n → Form a) (i : Fin n) (f : Form b) :
@@ -103,8 +105,8 @@ theorem map_rankOneCoefficientKernel_eq_product
   exact map_indexedFormMulMap_piSubmodule_eq_submoduleProduct
     (admissiblePointCubics u hu) (LinearMap.ker (flatRhoThree hflat))
 
-/-- A `24`-dimensional product lower bound is precisely strong enough to
-close the rank-one local obstruction. -/
+/-- A `24`-dimensional product lower bound is strong enough to close the
+rank-one local obstruction through its ambient quotient. -/
 theorem rankOne_obstruction_finrank_le_four_of_product_ge_twentyFour
     {lambda : ApolarFunctional} {ell : Form 1}
     (hflat : IsFlatLefschetzForm lambda ell)
