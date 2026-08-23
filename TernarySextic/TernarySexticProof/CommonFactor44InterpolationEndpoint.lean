@@ -4,6 +4,7 @@ import TernarySextic.TernarySexticProof.FlatLefschetz44Common
 import TernarySextic.TernarySexticProof.GcdFreeFlatInterpolationRankFour
 import TernarySextic.TernarySexticProof.GcdFreeApolar55
 import TernarySextic.TernarySexticProof.CommonFactor44SyzygyData
+import TernarySextic.TernarySexticProof.CommonFactor44NonrealHardLemma
 
 set_option autoImplicit false
 set_option warningAsError true
@@ -345,5 +346,25 @@ theorem gcdFreeRankResolution_four_of_nonrealBound
     commonFactor44RealResidueBound hnonreal
 
 end Endpoint
+
+/-- The nonreal residue bound, from the complexified syzygy count and the
+hard lemma. -/
+theorem commonFactor44NonrealResidueBound : CommonFactor44NonrealResidueBound :=
+  fun D _ _ _ _ hK rho₁ rho₂ hmul hrho₁ hgKer ↦
+    D.three_le_finrank_evaluatedLinearSyzygySpan_of_nonreal
+      hK rho₁ rho₂ hmul hrho₁ hgKer
+
+/-- The common-factor `(2,2,3)` branch is closed. -/
+theorem commonFactor44FlatInterpolation : HasCommonFactor44FlatInterpolation :=
+  commonFactor44FlatInterpolation_of_nonrealBound commonFactor44NonrealResidueBound
+
+/-- The rank-four gcd-free interpolation theorem. -/
+theorem gcdFreeRankFlatInterpolation_four :
+    HasGcdFreeRankFlatInterpolationTheorem 4 :=
+  gcdFreeRankFlatInterpolation_four_of_commonFactor44 commonFactor44FlatInterpolation
+
+/-- The rank-four gcd-free resolution theorem. -/
+theorem gcdFreeRankResolution_four : HasGcdFreeRankResolutionTheorem 4 :=
+  gcdFreeRankResolution_four_of_nonrealBound commonFactor44NonrealResidueBound
 
 end TernarySextic
