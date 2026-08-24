@@ -20,6 +20,7 @@ import TernarySextic.TernarySexticProof.FiveCubicQuadraticSyzygyDefect
 import TernarySextic.TernarySexticProof.FiveCubicQuadraticSocleBound
 import TernarySextic.TernarySexticProof.FiveCubicQuadraticSyzygySocleBridge
 import TernarySextic.TernarySexticProof.FiveCubicQuotientKoszulStrand
+import TernarySextic.TernarySexticProof.FiveCubicSocleNormalFormPersistence
 import TernarySextic.TernarySexticProof.TaggedProjectiveCoordinatePermutations
 import TernarySextic.TernarySexticProof.BinaryFlat22QuadraticRangeLoss
 import TernarySextic.TernarySexticProof.BinaryFlat22SplitVisibleProduct
@@ -456,6 +457,30 @@ theorem hasGcdFreeRankTwoLowShadowQuadraticProductCodimensionFive_of_weakPersist
   hasGcdFreeRankTwoLowShadowQuadraticProductCodimensionFive_of_shadowEleven
     (hasGcdFreeRankTwoShadowElevenQuadraticProductCodimensionFive_of_weakPersistence_of_maximalOverlapPersistence
       hweak hmaximal)
+
+/-- The socle normal form makes weak shadow-eleven persistence
+unconditional, leaving only the sharp maximal-overlap endpoint. -/
+theorem hasGcdFreeRankTwoShadowElevenQuadraticProductCodimensionFive_of_maximalOverlapPersistence
+    (hmaximal : HasFlat22ShadowElevenMaximalOverlapPersistence) :
+    HasGcdFreeRankTwoShadowElevenQuadraticProductCodimensionFive :=
+  hasGcdFreeRankTwoShadowElevenQuadraticProductCodimensionFive_of_weakPersistence_of_maximalOverlapPersistence
+    hasGcdFreeFiveCubicShadowElevenWeakPersistence hmaximal
+
+/-- Both the ten-shadow branch and the generic part of shadow eleven are
+unconditional; maximal fixed-block overlap is the sole remaining low-shadow
+rank-two input. -/
+theorem hasGcdFreeRankTwoLowShadowQuadraticProductCodimensionFive_of_maximalOverlapPersistence
+    (hmaximal : HasFlat22ShadowElevenMaximalOverlapPersistence) :
+    HasGcdFreeRankTwoLowShadowQuadraticProductCodimensionFive :=
+  hasGcdFreeRankTwoLowShadowQuadraticProductCodimensionFive_of_weakPersistence_of_maximalOverlapPersistence
+    hasGcdFreeFiveCubicShadowElevenWeakPersistence hmaximal
+
+/-- The two shadow-eleven persistence calculations are unconditional, so
+the complete low-shadow quadratic-product estimate is unconditional. -/
+theorem hasGcdFreeRankTwoLowShadowQuadraticProductCodimensionFive :
+    HasGcdFreeRankTwoLowShadowQuadraticProductCodimensionFive :=
+  hasGcdFreeRankTwoLowShadowQuadraticProductCodimensionFive_of_maximalOverlapPersistence
+    hasFlat22ShadowElevenMaximalOverlapPersistence
 
 /-- Factor-dependent regularity remainder after passing to the conormal
 module of the flat binary `(1,2)` complete intersection.  The full global
@@ -1102,6 +1127,21 @@ theorem gcdFreeRankResolution_two_of_lowShadowQuadraticProductCodimensionFive
     HasGcdFreeRankResolutionTheorem 2 :=
   gcdFreeRankResolution_two_of_quadraticProductCodimensionFive
     (hasGcdFreeRankTwoQuadraticProductCodimensionFive_of_lowShadow hlow)
+
+/-- With weak shadow-eleven persistence now unconditional, rank two is
+reduced exactly to the sharp maximal-overlap persistence statement. -/
+theorem gcdFreeRankResolution_two_of_maximalOverlapPersistence
+    (hmaximal : HasFlat22ShadowElevenMaximalOverlapPersistence) :
+    HasGcdFreeRankResolutionTheorem 2 :=
+  gcdFreeRankResolution_two_of_lowShadowQuadraticProductCodimensionFive
+    (hasGcdFreeRankTwoLowShadowQuadraticProductCodimensionFive_of_maximalOverlapPersistence
+      hmaximal)
+
+/-- The gcd-free residual rank-two branch is unconditional. -/
+theorem gcdFreeRankResolution_two :
+    HasGcdFreeRankResolutionTheorem 2 :=
+  gcdFreeRankResolution_two_of_maximalOverlapPersistence
+    hasFlat22ShadowElevenMaximalOverlapPersistence
 
 /-- Regularity/conormal form of the remaining rank-two endpoint. -/
 theorem gcdFreeRankResolution_two_of_kernelProductSaturationDefectOne

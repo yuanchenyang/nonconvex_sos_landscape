@@ -2,6 +2,7 @@ import TernarySextic.TernarySexticProof.BinaryFlat22ColonGrowthBudget
 import TernarySextic.TernarySexticProof.BinaryFlat22GraphPresentationShadow
 import TernarySextic.TernarySexticProof.BinaryFlat22PresentationShadowCombinatorics
 import TernarySextic.TernarySexticProof.NonrealHomogeneousChart
+import TernarySextic.TernarySexticProof.CommonFactor44SyzygyData
 import Mathlib.Algebra.DualNumber
 
 set_option autoImplicit false
@@ -3669,6 +3670,682 @@ theorem finrank_flat22MaximalOverlapQuadraticSection_eq_four
   · exact (flat22MaximalOverlapQuadraticSectionMap_injective e q he hq).comp
       Subtype.val_injective
 
+/-- Coprimality and gcd-freeness force at least one dimension of `qL` to
+survive modulo the full degree-five block divisible by `e`.  This is the
+missing strictness in the general inequality `r + t ≤ 5`. -/
+theorem one_le_fixedQuadraticBlockImageModLinearDimension_of_coprime_of_noCommon
+    (L : Submodule ℝ (Form 3)) (e : Form 1) (q : Form 2)
+    (he : e ≠ 0)
+    (heq : IsRelPrime (homogenizeForm e) (homogenizeForm q))
+    (hnoCommon : ¬ CubicSubspaceHasCommonLinearFactor L) :
+    1 ≤ fixedQuadraticBlockImageModLinearDimension L e q := by
+  let Q := fixedQuadraticFactorBlock L q
+  let Z := fixedLinearDegreeFiveBlock e
+  have hnot : ¬ Q ≤ Z := by
+    intro hle
+    apply hnoCommon
+    refine ⟨e, he, ?_⟩
+    intro f hf
+    have hqf : formMul (f : Form 3) q ∈ Q := by
+      exact ⟨⟨f, hf⟩, rfl⟩
+    obtain ⟨p, hp⟩ := hle hqf
+    change formMul e (p : Form 4) = formMul (f : Form 3) q at hp
+    have hhom := congrArg (@homogenizeForm 5) hp
+    have heDvdProduct : homogenizeForm e ∣
+        homogenizeForm (f : Form 3) * homogenizeForm q := by
+      refine ⟨homogenizeForm (p : Form 4), ?_⟩
+      simpa using hhom.symm
+    have heDvdF : homogenizeForm e ∣ homogenizeForm (f : Form 3) :=
+      heq.dvd_of_dvd_mul_right heDvdProduct
+    exact exists_quadraticFactor_of_homogenize_dvd e he (f : Form 3) heDvdF
+  change 1 ≤ Module.finrank ℝ ↑(Q ⊔ Z) - Module.finrank ℝ Z
+  have hZle : Module.finrank ℝ Z ≤ Module.finrank ℝ ↑(Q ⊔ Z) :=
+    Submodule.finrank_mono le_sup_right
+  have hZne : Module.finrank ℝ Z ≠ Module.finrank ℝ ↑(Q ⊔ Z) := by
+    intro hdim
+    have heqSup : Z = Q ⊔ Z :=
+      Submodule.eq_of_le_of_finrank_eq le_sup_right hdim
+    apply hnot
+    intro f hf
+    have hfsup : f ∈ Q ⊔ Z := (show Q ≤ Q ⊔ Z from le_sup_left) hf
+    rw [← heqSup] at hfsup
+    exact hfsup
+  omega
+
+/-- At overlap four the quotient dimension is exactly one, so equality holds
+in `r + t ≤ 5`. -/
+theorem fixedQuadraticBlockImageModLinearDimension_eq_one_of_overlap_four
+    (L : Submodule ℝ (Form 3)) (e : Form 1) (q : Form 2)
+    (he : e ≠ 0) (hq : q ≠ 0)
+    (hL : Module.finrank ℝ L = 5)
+    (heq : IsRelPrime (homogenizeForm e) (homogenizeForm q))
+    (hnoCommon : ¬ CubicSubspaceHasCommonLinearFactor L)
+    (hoverlap : Module.finrank ℝ ↑(fixedLinearShadowBlock L e ⊓
+      fixedQuadraticFactorBlock L q) = 4) :
+    fixedQuadraticBlockImageModLinearDimension L e q = 1 := by
+  have hle := fixedBlocks_overlap_add_imageModLinear_le_five L e q hq hL
+  have hpos :=
+    one_le_fixedQuadraticBlockImageModLinearDimension_of_coprime_of_noCommon
+      L e q he heq hnoCommon
+  omega
+
+/-- The ordinary quadratic colon by the fixed linear generator. -/
+def flat22LinearColonQuadraticSection
+    (L : Submodule ℝ (Form 3)) (e : Form 1) : Submodule ℝ (Form 2) :=
+  L.comap (formMulLeft (b := 2) e)
+
+/-- In the maximal-overlap case the extra `q*a ∈ L S₁` condition is
+automatic, so the stable section is the full linear colon. -/
+theorem flat22MaximalOverlapQuadraticSection_eq_linearColon_of_overlap_four
+    (L : Submodule ℝ (Form 3)) (e : Form 1) (q : Form 2)
+    (he : e ≠ 0) (hq : q ≠ 0)
+    (hL : Module.finrank ℝ L = 5)
+    (heq : IsRelPrime (homogenizeForm e) (homogenizeForm q))
+    (hnoCommon : ¬ CubicSubspaceHasCommonLinearFactor L)
+    (hoverlap : Module.finrank ℝ ↑(fixedLinearShadowBlock L e ⊓
+      fixedQuadraticFactorBlock L q) = 4) :
+    flat22MaximalOverlapQuadraticSection L e q =
+      flat22LinearColonQuadraticSection L e := by
+  apply le_antisymm inf_le_left
+  intro a ha
+  refine ⟨ha, ?_⟩
+  have ht := fixedQuadraticBlockImageModLinearDimension_eq_one_of_overlap_four
+    L e q he hq hL heq hnoCommon hoverlap
+  apply fixedQuadratic_mul_mem_linearShadow_of_maximalOverlap
+    L e q he hq hL
+  · omega
+  · exact ha
+
+/-- Consequently the full linear colon has dimension four. -/
+theorem finrank_flat22LinearColonQuadraticSection_eq_four_of_overlap_four
+    (L : Submodule ℝ (Form 3)) (e : Form 1) (q : Form 2)
+    (he : e ≠ 0) (hq : q ≠ 0)
+    (hL : Module.finrank ℝ L = 5)
+    (heq : IsRelPrime (homogenizeForm e) (homogenizeForm q))
+    (hnoCommon : ¬ CubicSubspaceHasCommonLinearFactor L)
+    (hoverlap : Module.finrank ℝ ↑(fixedLinearShadowBlock L e ⊓
+      fixedQuadraticFactorBlock L q) = 4) :
+    Module.finrank ℝ (flat22LinearColonQuadraticSection L e) = 4 := by
+  rw [← flat22MaximalOverlapQuadraticSection_eq_linearColon_of_overlap_four
+    L e q he hq hL heq hnoCommon hoverlap]
+  exact finrank_flat22MaximalOverlapQuadraticSection_eq_four
+    L e q he hq heq hoverlap
+
+/-- The linear cofactors which occur in the full flat presentation of `L`. -/
+def flat22PresentationLinearCofactorSpace
+    (L : Submodule ℝ (Form 3)) (e : Form 1) (q : Form 2) :
+    Submodule ℝ (Form 1) :=
+  (flat22PresentationPreimage L e q).map
+    (LinearMap.snd ℝ (Form 2) (Form 1))
+
+/-- Embed the linear colon into the presentation space by `a ↦ (a,0)`. -/
+def flat22LinearColonToPresentation
+    (L : Submodule ℝ (Form 3)) (e : Form 1) (q : Form 2) :
+    flat22LinearColonQuadraticSection L e →ₗ[ℝ]
+      flat22PresentationPreimage L e q where
+  toFun a := ⟨((a : Form 2), 0), by
+    change formMul e (a : Form 2) + formMul q (0 : Form 1) ∈ L
+    rw [formMul_zero_right, add_zero]
+    exact a.2⟩
+  map_add' a b := by
+    apply Subtype.ext
+    ext <;> simp
+  map_smul' c a := by
+    apply Subtype.ext
+    ext <;> simp
+
+theorem flat22LinearColonToPresentation_injective
+    (L : Submodule ℝ (Form 3)) (e : Form 1) (q : Form 2) :
+    Function.Injective (flat22LinearColonToPresentation L e q) := by
+  intro a b hab
+  apply Subtype.ext
+  exact congrArg (fun x ↦ x.1.1) hab
+
+/-- Four colon directions inside the kernel of second projection bound the
+linear-cofactor projection of the six-dimensional presentation by two. -/
+theorem finrank_flat22PresentationLinearCofactorSpace_le_two_of_colon_four
+    (L : Submodule ℝ (Form 3)) (e : Form 1) (q : Form 2)
+    (he : e ≠ 0)
+    (heq : IsRelPrime (homogenizeForm e) (homogenizeForm q))
+    (hL : Module.finrank ℝ L = 5)
+    (hrange : L ≤ LinearMap.range
+      (flat22PresentationDegreeThreeMap e q))
+    (hcolon : Module.finrank ℝ
+      (flat22LinearColonQuadraticSection L e) = 4) :
+    Module.finrank ℝ (flat22PresentationLinearCofactorSpace L e q) ≤ 2 := by
+  let P := flat22PresentationPreimage L e q
+  let π : P →ₗ[ℝ] Form 1 :=
+    (LinearMap.snd ℝ (Form 2) (Form 1)).domRestrict P
+  have hP : Module.finrank ℝ P = 6 :=
+    finrank_flat22PresentationPreimage_eq_six_of_coprime
+      L e q he heq hL hrange
+  have hcolonKer : 4 ≤ Module.finrank ℝ (LinearMap.ker π) := by
+    calc
+      4 = Module.finrank ℝ
+          (flat22LinearColonQuadraticSection L e) := hcolon.symm
+      _ = Module.finrank ℝ
+          (LinearMap.range (flat22LinearColonToPresentation L e q)) := by
+        symm
+        exact LinearMap.finrank_range_of_inj
+          (flat22LinearColonToPresentation_injective L e q)
+      _ ≤ Module.finrank ℝ (LinearMap.ker π) := by
+        apply Submodule.finrank_mono
+        rintro _ ⟨a, rfl⟩
+        rw [LinearMap.mem_ker]
+        rfl
+  have hrankNullity := LinearMap.finrank_range_add_finrank_ker
+    (K := ℝ) (V := P) π
+  have hrangeEq : LinearMap.range π =
+      flat22PresentationLinearCofactorSpace L e q := by
+    change LinearMap.range
+        ((LinearMap.snd ℝ (Form 2) (Form 1)).domRestrict P) =
+      P.map (LinearMap.snd ℝ (Form 2) (Form 1))
+    exact LinearMap.range_domRestrict P
+      (LinearMap.snd ℝ (Form 2) (Form 1))
+  rw [hP, hrangeEq] at hrankNullity
+  omega
+
+theorem fixedLinearGenerator_mem_flat22PresentationLinearCofactorSpace
+    (L : Submodule ℝ (Form 3)) (e : Form 1) (q : Form 2) :
+    e ∈ flat22PresentationLinearCofactorSpace L e q := by
+  refine ⟨flat22PresentationRelation e q,
+    flat22PresentationRelation_mem_preimage L e q, rfl⟩
+
+/-- If all presentation linear cofactors were proportional to `e`, every
+cubic in `L` would be divisible by `e`.  Gcd-freeness therefore upgrades the
+rank bound above to the exact value two. -/
+theorem finrank_flat22PresentationLinearCofactorSpace_eq_two_of_colon_four
+    (L : Submodule ℝ (Form 3)) (e : Form 1) (q : Form 2)
+    (he : e ≠ 0)
+    (heq : IsRelPrime (homogenizeForm e) (homogenizeForm q))
+    (hL : Module.finrank ℝ L = 5)
+    (hrange : L ≤ LinearMap.range
+      (flat22PresentationDegreeThreeMap e q))
+    (hnoCommon : ¬ CubicSubspaceHasCommonLinearFactor L)
+    (hcolon : Module.finrank ℝ
+      (flat22LinearColonQuadraticSection L e) = 4) :
+    Module.finrank ℝ
+      (flat22PresentationLinearCofactorSpace L e q) = 2 := by
+  let N := flat22PresentationLinearCofactorSpace L e q
+  have hle : Module.finrank ℝ N ≤ 2 :=
+    finrank_flat22PresentationLinearCofactorSpace_le_two_of_colon_four
+      L e q he heq hL hrange hcolon
+  have hone : 1 ≤ Module.finrank ℝ N := by
+    exact Submodule.one_le_finrank_iff.mpr ((N.ne_bot_iff).mpr
+      ⟨e, fixedLinearGenerator_mem_flat22PresentationLinearCofactorSpace
+        L e q, he⟩)
+  by_contra htwo
+  change Module.finrank ℝ N ≠ 2 at htwo
+  have hNdim : Module.finrank ℝ N = 1 := by omega
+  have hspanLe : ℝ ∙ e ≤ N := by
+    rw [Submodule.span_singleton_le_iff_mem]
+    exact fixedLinearGenerator_mem_flat22PresentationLinearCofactorSpace
+      L e q
+  have hspanDim : Module.finrank ℝ (ℝ ∙ e) = 1 :=
+    finrank_span_singleton he
+  have hspanEq : ℝ ∙ e = N :=
+    Submodule.eq_of_le_of_finrank_eq hspanLe (by rw [hspanDim, hNdim])
+  apply hnoCommon
+  refine ⟨e, he, ?_⟩
+  intro f hf
+  obtain ⟨x, hx⟩ := hrange hf
+  have hxP : x ∈ flat22PresentationPreimage L e q := by
+    change flat22PresentationDegreeThreeMap e q x ∈ L
+    rw [hx]
+    exact hf
+  have hxsndN : x.2 ∈ N := ⟨x, hxP, rfl⟩
+  have hxsndSpan : x.2 ∈ ℝ ∙ e := by
+    rw [hspanEq]
+    exact hxsndN
+  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hxsndSpan
+  refine ⟨x.1 + c • q, ?_⟩
+  rw [← hx]
+  apply Subtype.ext
+  have hcVal := congrArg Subtype.val hc
+  change (flat22PresentationDegreeThreeMap e q x).1 =
+    (formMul e (x.1 + c • q)).1
+  simp only [flat22PresentationDegreeThreeMap, LinearMap.coe_mk,
+    AddHom.coe_mk, formMul, Submodule.coe_add, Submodule.coe_smul,
+    MvPolynomial.smul_eq_C_mul]
+  rw [← hcVal]
+  simp only [Submodule.coe_smul, MvPolynomial.smul_eq_C_mul]
+  ring
+
+/-- The second component of the first presentation shadow is generated by
+the linear-cofactor space times all linear forms. -/
+theorem flat22PresentationLinearShadow_second_mem_cofactorProduct
+    (L : Submodule ℝ (Form 3)) (e : Form 1) (q : Form 2)
+    {x : Form 3 × Form 2}
+    (hx : x ∈ flat22PresentationLinearShadow
+      (flat22PresentationPreimage L e q)) :
+    x.2 ∈ submoduleProduct
+      (flat22PresentationLinearCofactorSpace L e q)
+      (⊤ : Submodule ℝ (Form 1)) := by
+  refine Submodule.span_induction
+    (p := fun y _hy ↦ y.2 ∈ submoduleProduct
+      (flat22PresentationLinearCofactorSpace L e q)
+      (⊤ : Submodule ℝ (Form 1))) ?_ ?_ ?_ ?_ hx
+  · rintro _ ⟨z, rfl⟩
+    exact formMul_mem_submoduleProduct
+      (⟨(z.1 : Form 2 × Form 1), z.1.2, rfl⟩ :
+        (z.1 : Form 2 × Form 1).2 ∈
+          flat22PresentationLinearCofactorSpace L e q) z.2.2
+  · exact Submodule.zero_mem _
+  · intro a b _ha _hb ha hb
+    exact Submodule.add_mem _ ha hb
+  · intro c a _ha ha
+    exact Submodule.smul_mem _ c ha
+
+/-- Maximal overlap makes every colon quadric a quadratic in the two
+presentation linear cofactors.  The proof cancels `q` modulo `e` in the
+degree-four presentation. -/
+theorem flat22LinearColon_le_cofactorProduct_of_overlap_four
+    (L : Submodule ℝ (Form 3)) (e : Form 1) (q : Form 2)
+    (he : e ≠ 0) (hq : q ≠ 0)
+    (hL : Module.finrank ℝ L = 5)
+    (heq : IsRelPrime (homogenizeForm e) (homogenizeForm q))
+    (hrange : L ≤ LinearMap.range
+      (flat22PresentationDegreeThreeMap e q))
+    (hnoCommon : ¬ CubicSubspaceHasCommonLinearFactor L)
+    (hoverlap : Module.finrank ℝ ↑(fixedLinearShadowBlock L e ⊓
+      fixedQuadraticFactorBlock L q) = 4) :
+    flat22LinearColonQuadraticSection L e ≤
+      submoduleProduct (flat22PresentationLinearCofactorSpace L e q)
+        (⊤ : Submodule ℝ (Form 1)) := by
+  intro a ha
+  have ht := fixedQuadraticBlockImageModLinearDimension_eq_one_of_overlap_four
+    L e q he hq hL heq hnoCommon hoverlap
+  have hqa : formMul q (a : Form 2) ∈
+      submoduleProduct L (⊤ : Submodule ℝ (Form 1)) := by
+    apply fixedQuadratic_mul_mem_linearShadow_of_maximalOverlap
+      L e q he hq hL
+    · omega
+    · exact ha
+  let P := flat22PresentationPreimage L e q
+  have hmap :
+      (flat22PresentationLinearShadow P).map
+          (flat22PresentationDegreeFourMap e q) =
+        submoduleProduct L (⊤ : Submodule ℝ (Form 1)) := by
+    rw [map_flat22PresentationLinearShadow,
+      map_flat22PresentationPreimage_eq L e q hrange]
+  rw [← hmap] at hqa
+  obtain ⟨x, hx, hxmap⟩ := hqa
+  have hxb : x.2 ∈ submoduleProduct
+      (flat22PresentationLinearCofactorSpace L e q)
+      (⊤ : Submodule ℝ (Form 1)) :=
+    flat22PresentationLinearShadow_second_mem_cofactorProduct
+      L e q hx
+  have heDvd : homogenizeForm e ∣
+      homogenizeForm ((a : Form 2) - x.2) := by
+    have hEq : formMul e x.1 + formMul q x.2 =
+        formMul q (a : Form 2) := by
+      exact hxmap
+    have hhom := congrArg (@homogenizeForm 4) hEq
+    rw [homogenizeForm_add, homogenizeForm_formMul,
+      homogenizeForm_formMul, homogenizeForm_formMul] at hhom
+    have hdivProduct : homogenizeForm e ∣
+        homogenizeForm q * homogenizeForm ((a : Form 2) - x.2) := by
+      refine ⟨homogenizeForm x.1, ?_⟩
+      rw [homogenizeForm_sub]
+      linear_combination hhom.symm
+    exact heq.dvd_of_dvd_mul_left hdivProduct
+  obtain ⟨ell, hell⟩ := exists_linearFactor_of_homogenize_dvd
+    e he ((a : Form 2) - x.2) heDvd
+  have heell : formMul e ell ∈ submoduleProduct
+      (flat22PresentationLinearCofactorSpace L e q)
+      (⊤ : Submodule ℝ (Form 1)) :=
+    formMul_mem_submoduleProduct
+      (fixedLinearGenerator_mem_flat22PresentationLinearCofactorSpace
+        L e q) Submodule.mem_top
+  have haeq : (a : Form 2) = x.2 + formMul e ell := by
+    rw [← hell]
+    abel
+  rw [haeq]
+  exact Submodule.add_mem _ hxb heell
+
+/-- A two-dimensional linear subspace admits an independent displayed pair
+whose span is the original subspace. -/
+theorem exists_independent_linearPair_span_eq_of_finrank_two
+    (N : Submodule ℝ (Form 1)) (hN : Module.finrank ℝ N = 2) :
+    ∃ a : Fin 2 → Form 1,
+      LinearIndependent ℝ a ∧ Submodule.span ℝ (Set.range a) = N := by
+  obtain ⟨a, haLI, hrep⟩ :=
+    exists_linearIndependent_pair_of_finrank_eq_two N hN
+  let H := Submodule.span ℝ (Set.range a)
+  have hNle : N ≤ H := by
+    intro x hx
+    obtain ⟨c, d, hcd⟩ := hrep x hx
+    rw [hcd]
+    apply Submodule.add_mem
+    · exact Submodule.smul_mem _ c (Submodule.subset_span ⟨0, rfl⟩)
+    · exact Submodule.smul_mem _ d (Submodule.subset_span ⟨1, rfl⟩)
+  have hH : Module.finrank ℝ H = 2 := by
+    rw [show H = Submodule.span ℝ (Set.range a) by rfl,
+      finrank_span_eq_card haLI, Fintype.card_fin]
+  have hEq : N = H :=
+    Submodule.eq_of_le_of_finrank_eq hNle (by rw [hN, hH])
+  exact ⟨a, haLI, hEq.symm⟩
+
+theorem finrank_linearCofactorQuadraticProduct_eq_five
+    (N : Submodule ℝ (Form 1)) (hN : Module.finrank ℝ N = 2) :
+    Module.finrank ℝ
+      (submoduleProduct N (⊤ : Submodule ℝ (Form 1))) = 5 := by
+  obtain ⟨a, haLI, hspan⟩ :=
+    exists_independent_linearPair_span_eq_of_finrank_two N hN
+  rw [← hspan]
+  exact finrank_submoduleProduct_span_pair_linear haLI
+
+theorem finrank_linearCofactorCubicProduct_eq_nine
+    (N : Submodule ℝ (Form 1)) (hN : Module.finrank ℝ N = 2) :
+    Module.finrank ℝ
+      (submoduleProduct N (⊤ : Submodule ℝ (Form 2))) = 9 := by
+  obtain ⟨a, haLI, hspan⟩ :=
+    exists_independent_linearPair_span_eq_of_finrank_two N hN
+  rw [← hspan]
+  exact finrank_submoduleProduct_span_pair_quadratic haLI
+
+theorem finrank_linearCofactorQuarticProduct_le_fourteen
+    (N : Submodule ℝ (Form 1)) (hN : Module.finrank ℝ N = 2) :
+    Module.finrank ℝ
+      (submoduleProduct N (⊤ : Submodule ℝ (Form 3))) ≤ 14 := by
+  obtain ⟨a, haLI, hspan⟩ :=
+    exists_independent_linearPair_span_eq_of_finrank_two N hN
+  rw [← hspan]
+  exact finrank_submoduleProduct_span_pair_cubic_le_fourteen haLI
+
+/-- Associativity inclusion needed for products inside a two-linear-form
+ideal: a quadratic already in `N S₁` remains in `N S₃` after multiplying
+by an arbitrary quadric. -/
+theorem formMul_mem_linearCofactorQuarticProduct
+    (N : Submodule ℝ (Form 1)) {a : Form 2}
+    (ha : a ∈ submoduleProduct N (⊤ : Submodule ℝ (Form 1)))
+    (s : Form 2) :
+    formMul a s ∈ submoduleProduct N (⊤ : Submodule ℝ (Form 3)) := by
+  refine Submodule.span_induction
+    (p := fun m _hm ↦ formMul m s ∈
+      submoduleProduct N (⊤ : Submodule ℝ (Form 3))) ?_ ?_ ?_ ?_ ha
+  · rintro _ ⟨x, rfl⟩
+    have hprod : formMul (x.2 : Form 1) s ∈
+        (⊤ : Submodule ℝ (Form 3)) := Submodule.mem_top
+    have hmem := formMul_mem_submoduleProduct x.1.2 hprod
+    convert hmem using 1
+    apply Subtype.ext
+    simp only [formMul]
+    ring
+  · simp
+  · intro x y _hx _hy hx hy
+    rw [formMul_add_left]
+    exact Submodule.add_mem _ hx hy
+  · intro c x _hx hx
+    rw [formMul_smul_left]
+    exact Submodule.smul_mem _ c hx
+
+/-- Every cubic in the flat presentation lies in the cubic part of the
+ideal generated by its linear-cofactor space. -/
+theorem flat22_cubicSpace_le_linearCofactorCubicProduct
+    (L : Submodule ℝ (Form 3)) (e : Form 1) (q : Form 2)
+    (hrange : L ≤ LinearMap.range
+      (flat22PresentationDegreeThreeMap e q)) :
+    L ≤ submoduleProduct
+      (flat22PresentationLinearCofactorSpace L e q)
+      (⊤ : Submodule ℝ (Form 2)) := by
+  intro f hf
+  obtain ⟨x, hx⟩ := hrange hf
+  have hxP : x ∈ flat22PresentationPreimage L e q := by
+    change flat22PresentationDegreeThreeMap e q x ∈ L
+    rw [hx]
+    exact hf
+  have heMem := fixedLinearGenerator_mem_flat22PresentationLinearCofactorSpace
+    L e q
+  have hbMem : x.2 ∈ flat22PresentationLinearCofactorSpace L e q :=
+    ⟨x, hxP, rfl⟩
+  have hea := formMul_mem_submoduleProduct heMem
+    (show x.1 ∈ (⊤ : Submodule ℝ (Form 2)) from Submodule.mem_top)
+  have hbq := formMul_mem_submoduleProduct hbMem
+    (show q ∈ (⊤ : Submodule ℝ (Form 2)) from Submodule.mem_top)
+  rw [← hx]
+  exact Submodule.add_mem _ hea (by
+    convert hbq using 1
+    apply Subtype.ext
+    simp only [formMul]
+    ring)
+
+/-- A cubic in `N S₂` remains in `N S₃` after multiplication by a
+linear form. -/
+theorem formMul_mem_linearCofactorQuarticProduct_of_cubic
+    (N : Submodule ℝ (Form 1)) {f : Form 3}
+    (hf : f ∈ submoduleProduct N (⊤ : Submodule ℝ (Form 2)))
+    (ell : Form 1) :
+    formMul f ell ∈ submoduleProduct N
+      (⊤ : Submodule ℝ (Form 3)) := by
+  refine Submodule.span_induction
+    (p := fun g _hg ↦ formMul g ell ∈
+      submoduleProduct N (⊤ : Submodule ℝ (Form 3))) ?_ ?_ ?_ ?_ hf
+  · rintro _ ⟨x, rfl⟩
+    have hprod : formMul (x.2 : Form 2) ell ∈
+        (⊤ : Submodule ℝ (Form 3)) := Submodule.mem_top
+    have hmem := formMul_mem_submoduleProduct x.1.2 hprod
+    convert hmem using 1
+    apply Subtype.ext
+    simp only [formMul]
+    ring
+  · simp
+  · intro x y _hx _hy hx hy
+    rw [formMul_add_left]
+    exact Submodule.add_mem _ hx hy
+  · intro c x _hx hx
+    rw [formMul_smul_left]
+    exact Submodule.smul_mem _ c hx
+
+/-- The four-dimensional cubic block obtained by multiplying the full
+linear colon by `e`. -/
+def flat22LinearColonCubicBlock
+    (L : Submodule ℝ (Form 3)) (e : Form 1) : Submodule ℝ (Form 3) :=
+  LinearMap.range ((formMulLeft (b := 2) e).domRestrict
+    (flat22LinearColonQuadraticSection L e))
+
+theorem flat22LinearColonCubicBlock_le
+    (L : Submodule ℝ (Form 3)) (e : Form 1) :
+    flat22LinearColonCubicBlock L e ≤ L := by
+  rintro _ ⟨a, rfl⟩
+  exact a.2
+
+theorem finrank_flat22LinearColonCubicBlock_eq_four
+    (L : Submodule ℝ (Form 3)) (e : Form 1)
+    (he : e ≠ 0)
+    (hcolon : Module.finrank ℝ
+      (flat22LinearColonQuadraticSection L e) = 4) :
+    Module.finrank ℝ (flat22LinearColonCubicBlock L e) = 4 := by
+  rw [flat22LinearColonCubicBlock, LinearMap.finrank_range_of_inj]
+  · exact hcolon
+  · exact (formMulLeft_injective he).comp Subtype.val_injective
+
+/-- A five-plane with four-dimensional `e`-colon block is generated by that
+block and one complementary cubic. -/
+theorem exists_flat22LinearColonCubicComplement
+    (L : Submodule ℝ (Form 3)) (e : Form 1)
+    (he : e ≠ 0)
+    (hL : Module.finrank ℝ L = 5)
+    (hcolon : Module.finrank ℝ
+      (flat22LinearColonQuadraticSection L e) = 4) :
+    ∃ f : Form 3, f ∈ L ∧ f ≠ 0 ∧
+      L = flat22LinearColonCubicBlock L e ⊔ ℝ ∙ f := by
+  let E := flat22LinearColonCubicBlock L e
+  have hEle : E ≤ L := flat22LinearColonCubicBlock_le L e
+  have hE : Module.finrank ℝ E = 4 :=
+    finrank_flat22LinearColonCubicBlock_eq_four L e he hcolon
+  have hne : E ≠ L := by
+    intro hEq
+    have := congrArg (fun W : Submodule ℝ (Form 3) ↦ Module.finrank ℝ W) hEq
+    change Module.finrank ℝ E = Module.finrank ℝ L at this
+    omega
+  have hlt : E < L := lt_of_le_of_ne hEle hne
+  obtain ⟨f, hfL, hfE⟩ := SetLike.exists_of_lt hlt
+  have hf : f ≠ 0 := by
+    intro hz
+    apply hfE
+    rw [hz]
+    exact E.zero_mem
+  have hsupLe : E ⊔ ℝ ∙ f ≤ L :=
+    sup_le hEle ((Submodule.span_singleton_le_iff_mem f L).mpr hfL)
+  have hspan : Module.finrank ℝ (ℝ ∙ f) = 1 :=
+    finrank_span_singleton hf
+  have hsupDim : Module.finrank ℝ
+      ↑((E : Submodule ℝ (Form 3)) ⊔
+        (ℝ ∙ f : Submodule ℝ (Form 3))) = 5 := by
+    have hdis : Disjoint E (ℝ ∙ f : Submodule ℝ (Form 3)) :=
+      Submodule.disjoint_span_singleton_of_notMem hfE
+    have hgrass := Submodule.finrank_sup_add_finrank_inf_eq E
+      (ℝ ∙ f : Submodule ℝ (Form 3))
+    rw [hdis.eq_bot, finrank_bot, hE, hspan] at hgrass
+    omega
+  refine ⟨f, hfL, hf, ?_⟩
+  symm
+  exact Submodule.eq_of_le_of_finrank_eq hsupLe (by rw [hsupDim, hL])
+
+/-- The maximal-overlap persistence bound.  The four-dimensional colon
+lies in the ideal of the two-dimensional presentation cofactor space `N`.
+After choosing `L = eV ⊔ ℝf`, both `V S₂` and `f S₁` lie in the
+at-most-fourteen-dimensional quartic piece `N S₃`.  Their Grassmann
+intersection, multiplied by `e`, supplies exactly the overlap needed to
+bound `e(V S₂) + f S₂` by seventeen.  This argument treats colon shadows
+eight and nine uniformly. -/
+theorem finrank_quadraticProduct_le_seventeen_of_flat22_maximalOverlap
+    (L : Submodule ℝ (Form 3)) (e : Form 1) (q : Form 2)
+    (he : e ≠ 0) (hq : q ≠ 0)
+    (hL : Module.finrank ℝ L = 5)
+    (heq : IsRelPrime (homogenizeForm e) (homogenizeForm q))
+    (hrange : L ≤ LinearMap.range
+      (flat22PresentationDegreeThreeMap e q))
+    (hnoCommon : ¬ CubicSubspaceHasCommonLinearFactor L)
+    (hoverlap : Module.finrank ℝ ↑(fixedLinearShadowBlock L e ⊓
+      fixedQuadraticFactorBlock L q) = 4) :
+    Module.finrank ℝ
+      (submoduleProduct L (⊤ : Submodule ℝ (Form 2))) ≤ 17 := by
+  let V := flat22LinearColonQuadraticSection L e
+  let N := flat22PresentationLinearCofactorSpace L e q
+  let A := submoduleProduct V (⊤ : Submodule ℝ (Form 2))
+  let I := submoduleProduct N (⊤ : Submodule ℝ (Form 3))
+  have hV : Module.finrank ℝ V = 4 :=
+    finrank_flat22LinearColonQuadraticSection_eq_four_of_overlap_four
+      L e q he hq hL heq hnoCommon hoverlap
+  have hN : Module.finrank ℝ N = 2 :=
+    finrank_flat22PresentationLinearCofactorSpace_eq_two_of_colon_four
+      L e q he heq hL hrange hnoCommon hV
+  have hVle : V ≤ submoduleProduct N
+      (⊤ : Submodule ℝ (Form 1)) :=
+    flat22LinearColon_le_cofactorProduct_of_overlap_four
+      L e q he hq hL heq hrange hnoCommon hoverlap
+  have hAle : A ≤ I := by
+    refine Submodule.span_le.mpr ?_
+    rintro _ ⟨x, rfl⟩
+    exact formMul_mem_linearCofactorQuarticProduct N (hVle x.1.2) x.2
+  have hIdim : Module.finrank ℝ I ≤ 14 :=
+    finrank_linearCofactorQuarticProduct_le_fourteen N hN
+  have hcolon : Module.finrank ℝ
+      (flat22LinearColonQuadraticSection L e) = 4 := hV
+  obtain ⟨f, hfL, hf, hdecomp⟩ :=
+    exists_flat22LinearColonCubicComplement L e he hL hcolon
+  let B : Submodule ℝ (Form 4) :=
+    LinearMap.range (formMulLeft (b := 1) f)
+  have hLpoint : L ≤ submoduleProduct N
+      (⊤ : Submodule ℝ (Form 2)) :=
+    flat22_cubicSpace_le_linearCofactorCubicProduct L e q hrange
+  have hBle : B ≤ I := by
+    rintro _ ⟨ell, rfl⟩
+    exact formMul_mem_linearCofactorQuarticProduct_of_cubic
+      N (hLpoint hfL) ell
+  have hB : Module.finrank ℝ B = 3 := by
+    rw [show B = LinearMap.range (formMulLeft (b := 1) f) by rfl,
+      LinearMap.finrank_range_of_inj, finrank_form_one]
+    exact formMulLeft_injective hf
+  let J := A ⊓ B
+  have hsupABI : A ⊔ B ≤ I := sup_le hAle hBle
+  have hsupABdim : Module.finrank ℝ ↑(A ⊔ B) ≤ 14 :=
+    (Submodule.finrank_mono hsupABI).trans hIdim
+  have hgrassAB := Submodule.finrank_sup_add_finrank_inf_eq A B
+  have hJlower : Module.finrank ℝ A + 3 ≤
+      14 + Module.finrank ℝ J := by
+    change Module.finrank ℝ A + 3 ≤
+      14 + Module.finrank ℝ ↑(A ⊓ B)
+    rw [hB] at hgrassAB
+    omega
+  let EA : Submodule ℝ (Form 5) :=
+    LinearMap.range ((formMulLeft (b := 4) e).domRestrict A)
+  let F : Submodule ℝ (Form 5) :=
+    LinearMap.range (formMulLeft (b := 2) f)
+  let EJ : Submodule ℝ (Form 5) :=
+    LinearMap.range ((formMulLeft (b := 4) e).domRestrict J)
+  have hEJle : EJ ≤ EA ⊓ F := by
+    rintro _ ⟨g, rfl⟩
+    constructor
+    · exact ⟨⟨(g : Form 4), g.2.1⟩, rfl⟩
+    · obtain ⟨ell, hell⟩ := g.2.2
+      refine ⟨formMul e ell, ?_⟩
+      change formMul f (formMul e ell) = formMul e (g : Form 4)
+      rw [← hell]
+      change formMul f (formMul e ell) = formMul e (formMul f ell)
+      apply Subtype.ext
+      simp only [formMul]
+      ring
+  have hEJ : Module.finrank ℝ EJ = Module.finrank ℝ J := by
+    rw [show EJ = LinearMap.range
+        ((formMulLeft (b := 4) e).domRestrict J) by rfl,
+      LinearMap.finrank_range_of_inj]
+    exact (formMulLeft_injective he).comp Subtype.val_injective
+  have hinterLower : Module.finrank ℝ J ≤
+      Module.finrank ℝ ↑(EA ⊓ F) := by
+    rw [← hEJ]
+    exact Submodule.finrank_mono hEJle
+  have hEA : Module.finrank ℝ EA = Module.finrank ℝ A := by
+    rw [show EA = LinearMap.range
+        ((formMulLeft (b := 4) e).domRestrict A) by rfl,
+      LinearMap.finrank_range_of_inj]
+    exact (formMulLeft_injective he).comp Subtype.val_injective
+  have hF : Module.finrank ℝ F = 6 := by
+    rw [show F = LinearMap.range (formMulLeft (b := 2) f) by rfl,
+      LinearMap.finrank_range_of_inj, finrank_form_two]
+    exact formMulLeft_injective hf
+  have hproductLe : submoduleProduct L
+      (⊤ : Submodule ℝ (Form 2)) ≤ EA ⊔ F := by
+    refine Submodule.span_le.mpr ?_
+    rintro _ ⟨x, rfl⟩
+    have hxdecomp : (x.1 : Form 3) ∈
+        flat22LinearColonCubicBlock L e ⊔ ℝ ∙ f := by
+      rw [← hdecomp]
+      exact x.1.2
+    obtain ⟨g, hg, h, hh, hgh⟩ := Submodule.mem_sup.mp hxdecomp
+    obtain ⟨a, ha⟩ := hg
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hh
+    have haA : formMul (a : Form 2) (x.2 : Form 2) ∈ A :=
+      formMul_mem_submoduleProduct a.2 x.2.2
+    have hea : formMul e (formMul (a : Form 2) (x.2 : Form 2)) ∈ EA :=
+      ⟨⟨formMul (a : Form 2) (x.2 : Form 2), haA⟩, rfl⟩
+    have hfs : formMul f (c • (x.2 : Form 2)) ∈ F := ⟨_, rfl⟩
+    have hsum := Submodule.add_mem (EA ⊔ F)
+      (show formMul e (formMul (a : Form 2) (x.2 : Form 2)) ∈ EA ⊔ F
+        from (show EA ≤ EA ⊔ F from le_sup_left) hea)
+      (show formMul f (c • (x.2 : Form 2)) ∈ EA ⊔ F
+        from (show F ≤ EA ⊔ F from le_sup_right) hfs)
+    have hprodEq : formMul (x.1 : Form 3) (x.2 : Form 2) =
+        formMul e (formMul (a : Form 2) (x.2 : Form 2)) +
+          formMul f (c • (x.2 : Form 2)) := by
+      rw [← hgh, ← ha, ← hc]
+      apply Subtype.ext
+      simp only [formMulLeft,
+        LinearMap.domRestrict_apply, LinearMap.coe_mk, AddHom.coe_mk,
+        formMul, Submodule.coe_add, Submodule.coe_smul,
+        MvPolynomial.smul_eq_C_mul]
+      ring
+    change formMul (x.1 : Form 3) (x.2 : Form 2) ∈ EA ⊔ F
+    rw [hprodEq]
+    exact hsum
+  have hgrassEF := Submodule.finrank_sup_add_finrank_inf_eq EA F
+  have hsupEF : Module.finrank ℝ ↑(EA ⊔ F) ≤ 17 := by
+    rw [hEA, hF] at hgrassEF
+    omega
+  exact (Submodule.finrank_mono hproductLe).trans hsupEF
+
 /-- The honest sharp persistence statement required only when the actual CI
 fixed blocks have maximal overlap four.  It asserts `11 → ≤ 17` under the
 complete-intersection presentation hypotheses; no claim is made that the
@@ -3686,6 +4363,15 @@ def HasFlat22ShadowElevenMaximalOverlapPersistence : Prop :=
         fixedQuadraticFactorBlock L q) = 4 →
     Module.finrank ℝ
         (submoduleProduct L (⊤ : Submodule ℝ (Form 2))) ≤ 17
+
+/-- The maximal-overlap persistence predicate is unconditional.  In fact,
+the point-ideal Grassmann argument above does not need the stated
+eleven-dimensional first-shadow hypothesis. -/
+theorem hasFlat22ShadowElevenMaximalOverlapPersistence :
+    HasFlat22ShadowElevenMaximalOverlapPersistence := by
+  intro L e q he hq hL heq hrange hnoCommon _hshadow hoverlap
+  exact finrank_quadraticProduct_le_seventeen_of_flat22_maximalOverlap
+    L e q he hq hL heq hrange hnoCommon hoverlap
 
 /-- Weak generic persistence handles overlaps at most three, while the
 direct normalized sharp statement handles maximal overlap four. -/
