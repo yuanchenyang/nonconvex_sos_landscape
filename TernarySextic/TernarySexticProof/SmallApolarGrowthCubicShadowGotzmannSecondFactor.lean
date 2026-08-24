@@ -22,12 +22,12 @@ theorem ReducedCubicShadowData.hasCommonLinearFactor_of_secondVariable
       (cubicExponentShadow D.exponentSet).card) :
     CubicSubspaceHasCommonLinearFactor Q := by
   classical
-  have he01 : cubicExponent01 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he02 : cubicExponent02 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he03 : cubicExponent03 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he11 : cubicExponent11 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he12 : cubicExponent12 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he21 : cubicExponent21 ∈ D.exponentSet := by rw [hshape]; native_decide
+  have he01 : cubicExponent01 ∈ D.exponentSet := by rw [hshape]; decide
+  have he02 : cubicExponent02 ∈ D.exponentSet := by rw [hshape]; decide
+  have he03 : cubicExponent03 ∈ D.exponentSet := by rw [hshape]; decide
+  have he11 : cubicExponent11 ∈ D.exponentSet := by rw [hshape]; decide
+  have he12 : cubicExponent12 ∈ D.exponentSet := by rw [hshape]; decide
+  have he21 : cubicExponent21 ∈ D.exponentSet := by rw [hshape]; decide
   let q01 : Form 3 :=
     ((D.basis (D.basisIndexOfExponent cubicExponent01 he01)).1 : Form 3)
   let q02 : Form 3 :=

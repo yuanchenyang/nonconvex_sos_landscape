@@ -3,6 +3,7 @@ import TernarySextic.TernarySexticProof.SmallApolarGrowthCubicShadowGotzmannFive
 set_option autoImplicit false
 set_option warningAsError true
 set_option maxHeartbeats 1000000
+set_option maxRecDepth 100000
 
 noncomputable section
 
@@ -18,7 +19,7 @@ theorem cubicExponent_mem_homogenizingTriangleErase00_cases :
         e = cubicExponent01 ∨ e = cubicExponent02 ∨
           e = cubicExponent10 ∨ e = cubicExponent11 ∨
           e = cubicExponent20 := by
-  native_decide
+  decide
 
 theorem quarticExponent_mem_shadow_homogenizingTriangleErase00_cases :
     ∀ e : QuarticExponent,
@@ -28,7 +29,7 @@ theorem quarticExponent_mem_shadow_homogenizingTriangleErase00_cases :
           e = quarticExponent11 ∨ e = quarticExponent12 ∨
           e = quarticExponent20 ∨ e = quarticExponent21 ∨
           e = quarticExponent30 := by
-  native_decide
+  decide
 
 /-- Bounded exponent pairs of different degree bounds with the same
 coordinates give the same monomial index. -/
@@ -83,13 +84,13 @@ theorem ReducedCubicShadowData.homogenizingErase00_tail_coefficients_zero
       (cubicExponentShadow D.exponentSet).card) :
     let he10 : cubicExponent10 ∈ D.exponentSet := by
       rw [hshape]
-      native_decide
+      decide
     let he11 : cubicExponent11 ∈ D.exponentSet := by
       rw [hshape]
-      native_decide
+      decide
     let he20 : cubicExponent20 ∈ D.exponentSet := by
       rw [hshape]
-      native_decide
+      decide
     let q10 : Form 3 :=
       ((D.basis (D.basisIndexOfExponent cubicExponent10 he10)).1 : Form 3)
     let q11 : Form 3 :=
@@ -102,11 +103,11 @@ theorem ReducedCubicShadowData.homogenizingErase00_tail_coefficients_zero
       q20.1.coeff (boundedExponentFinsupp cubicExponent12) = 0 := by
   classical
   dsimp only
-  have he01 : cubicExponent01 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he02 : cubicExponent02 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he10 : cubicExponent10 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he11 : cubicExponent11 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he20 : cubicExponent20 ∈ D.exponentSet := by rw [hshape]; native_decide
+  have he01 : cubicExponent01 ∈ D.exponentSet := by rw [hshape]; decide
+  have he02 : cubicExponent02 ∈ D.exponentSet := by rw [hshape]; decide
+  have he10 : cubicExponent10 ∈ D.exponentSet := by rw [hshape]; decide
+  have he11 : cubicExponent11 ∈ D.exponentSet := by rw [hshape]; decide
+  have he20 : cubicExponent20 ∈ D.exponentSet := by rw [hshape]; decide
   have hshadow : ∀ e : QuarticExponent,
       e ∈ cubicExponentShadow D.exponentSet →
         e = quarticExponent01 ∨ e = quarticExponent02 ∨
@@ -162,45 +163,45 @@ theorem ReducedCubicShadowData.homogenizingErase00_tail_coefficients_zero
     hself q20 cubicExponent20 he20 rfl
   -- off-diagonal pivot entries
   have hq01_02 := hzero q01 cubicExponent01 cubicExponent02 he01 he02 rfl
-    (by native_decide)
+    (by decide)
   have hq01_10 := hzero q01 cubicExponent01 cubicExponent10 he01 he10 rfl
-    (by native_decide)
+    (by decide)
   have hq01_11 := hzero q01 cubicExponent01 cubicExponent11 he01 he11 rfl
-    (by native_decide)
+    (by decide)
   have hq01_20 := hzero q01 cubicExponent01 cubicExponent20 he01 he20 rfl
-    (by native_decide)
+    (by decide)
   have hq02_01 := hzero q02 cubicExponent02 cubicExponent01 he02 he01 rfl
-    (by native_decide)
+    (by decide)
   have hq02_10 := hzero q02 cubicExponent02 cubicExponent10 he02 he10 rfl
-    (by native_decide)
+    (by decide)
   have hq02_11 := hzero q02 cubicExponent02 cubicExponent11 he02 he11 rfl
-    (by native_decide)
+    (by decide)
   have hq02_20 := hzero q02 cubicExponent02 cubicExponent20 he02 he20 rfl
-    (by native_decide)
+    (by decide)
   have hq10_01 := hzero q10 cubicExponent10 cubicExponent01 he10 he01 rfl
-    (by native_decide)
+    (by decide)
   have hq10_02 := hzero q10 cubicExponent10 cubicExponent02 he10 he02 rfl
-    (by native_decide)
+    (by decide)
   have hq10_11 := hzero q10 cubicExponent10 cubicExponent11 he10 he11 rfl
-    (by native_decide)
+    (by decide)
   have hq10_20 := hzero q10 cubicExponent10 cubicExponent20 he10 he20 rfl
-    (by native_decide)
+    (by decide)
   have hq11_01 := hzero q11 cubicExponent11 cubicExponent01 he11 he01 rfl
-    (by native_decide)
+    (by decide)
   have hq11_02 := hzero q11 cubicExponent11 cubicExponent02 he11 he02 rfl
-    (by native_decide)
+    (by decide)
   have hq11_10 := hzero q11 cubicExponent11 cubicExponent10 he11 he10 rfl
-    (by native_decide)
+    (by decide)
   have hq11_20 := hzero q11 cubicExponent11 cubicExponent20 he11 he20 rfl
-    (by native_decide)
+    (by decide)
   have hq20_01 := hzero q20 cubicExponent20 cubicExponent01 he20 he01 rfl
-    (by native_decide)
+    (by decide)
   have hq20_02 := hzero q20 cubicExponent20 cubicExponent02 he20 he02 rfl
-    (by native_decide)
+    (by decide)
   have hq20_10 := hzero q20 cubicExponent20 cubicExponent10 he20 he10 rfl
-    (by native_decide)
+    (by decide)
   have hq20_11 := hzero q20 cubicExponent20 cubicExponent11 he20 he11 rfl
-    (by native_decide)
+    (by decide)
   -- entries above the leading exponent
   have hq01_03 := hlt q01 cubicExponent01 cubicExponent03 he01 rfl
     (boundedExponentFinsupp_lex_lt_of_second _ _ (by decide) (by decide))

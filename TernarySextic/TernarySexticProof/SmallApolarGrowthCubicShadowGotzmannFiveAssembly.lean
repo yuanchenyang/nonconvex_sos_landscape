@@ -37,23 +37,23 @@ theorem cubicSubspace_hasCommonLinearFactor_of_finrank_five_product_nine
     hshape | hshape | hshape | hshape | hshape | hshape | hshape | hshape |
       hshape
   · apply D.hasCommonLinearFactor_of_homogenizingErase00 hshape
-    rw [hprod, hshape]; native_decide
+    rw [hprod, hshape]; decide
   · apply D.hasCommonLinearFactor_of_homogenizingErase02 hshape
-    rw [hprod, hshape]; native_decide
+    rw [hprod, hshape]; decide
   · apply D.hasCommonLinearFactor_of_homogenizingErase20 hshape
-    rw [hprod, hshape]; native_decide
+    rw [hprod, hshape]; decide
   · apply D.hasCommonLinearFactor_of_firstVariableErase10 hshape
-    rw [hprod, hshape]; native_decide
+    rw [hprod, hshape]; decide
   · apply D.hasCommonLinearFactor_of_firstVariableErase12 hshape
-    rw [hprod, hshape]; native_decide
+    rw [hprod, hshape]; decide
   · apply D.hasCommonLinearFactor_of_firstVariableErase30 hshape
-    rw [hprod, hshape]; native_decide
+    rw [hprod, hshape]; decide
   · apply D.hasCommonLinearFactor_of_secondVariableErase01 hshape
-    rw [hprod, hshape]; native_decide
+    rw [hprod, hshape]; decide
   · apply D.hasCommonLinearFactor_of_secondVariableErase03 hshape
-    rw [hprod, hshape]; native_decide
+    rw [hprod, hshape]; decide
   · apply D.hasCommonLinearFactor_of_secondVariableErase21 hshape
-    rw [hprod, hshape]; native_decide
+    rw [hprod, hshape]; decide
 
 /-- The five-dimensional Gotzmann equality statement holds. -/
 theorem fiveDimensionalCubicGotzmannEquality :

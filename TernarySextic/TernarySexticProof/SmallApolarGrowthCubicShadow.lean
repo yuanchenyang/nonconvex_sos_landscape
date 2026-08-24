@@ -4,6 +4,7 @@ import Mathlib.RingTheory.MvPolynomial.MonomialOrder
 set_option autoImplicit false
 set_option warningAsError true
 set_option maxHeartbeats 800000
+set_option maxRecDepth 100000
 
 noncomputable section
 
@@ -54,35 +55,35 @@ successors.  This is the finite `h₃ = 3` Macaulay count. -/
 theorem cubicExponentShadow_card_ge_twelve_of_card_seven :
     ∀ S : Finset CubicExponent,
       S.card = 7 → 12 ≤ (cubicExponentShadow S).card := by
-  native_decide
+  decide
 
 /-- Eight cubic leading monomials have at least thirteen distinct linear
 successors. -/
 theorem cubicExponentShadow_card_ge_thirteen_of_card_eight :
     ∀ S : Finset CubicExponent,
       S.card = 8 → 13 ≤ (cubicExponentShadow S).card := by
-  native_decide
+  decide
 
 /-- Nine cubic leading monomials have at least fourteen distinct linear
 successors. -/
 theorem cubicExponentShadow_card_ge_fourteen_of_card_nine :
     ∀ S : Finset CubicExponent,
       S.card = 9 → 14 ≤ (cubicExponentShadow S).card := by
-  native_decide
+  decide
 
 /-- Six cubic leading monomials have at least ten distinct linear
 successors. -/
 theorem cubicExponentShadow_card_ge_ten_of_card_six :
     ∀ S : Finset CubicExponent,
       S.card = 6 → 10 ≤ (cubicExponentShadow S).card := by
-  native_decide
+  decide
 
 /-- Five cubic leading monomials have at least nine distinct linear
 successors. -/
 theorem cubicExponentShadow_card_ge_nine_of_card_five :
     ∀ S : Finset CubicExponent,
       S.card = 5 → 9 ≤ (cubicExponentShadow S).card := by
-  native_decide
+  decide
 
 private theorem finsuppExponent_sum_eq_finset_sum
     (s : Fin 2 →₀ ℕ) :

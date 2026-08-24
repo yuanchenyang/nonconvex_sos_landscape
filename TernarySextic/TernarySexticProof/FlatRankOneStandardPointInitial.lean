@@ -2,6 +2,7 @@ import TernarySextic.TernarySexticProof.SmallApolarGrowthCubicShadow
 
 set_option autoImplicit false
 set_option warningAsError true
+set_option maxRecDepth 100000
 
 noncomputable section
 
@@ -37,7 +38,7 @@ theorem cubicExponent_localAntichain_card_le_four :
       (∀ a ∈ S, ∀ b ∈ S,
         CubicExponent.LocalDivides a b → a = b) →
       S.card ≤ 4 := by
-  native_decide
+  decide
 
 /-- Consequently, any five distinct nonconstant cubic exponents contain a
 strict local-divisibility pair.  This is the finite staircase contradiction

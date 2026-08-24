@@ -26,20 +26,20 @@ theorem cubicSubspace_hasCommonLinearFactor_of_finrank_six_product_ten
           (submoduleProduct Q (⊤ : Submodule ℝ (Form 1))) = 10 := hprod
       _ = (cubicExponentShadow D.exponentSet).card := by
         rw [hshape]
-        native_decide
+        decide
   · apply D.hasCommonLinearFactor_of_firstVariable hshape
     calc
       Module.finrank ℝ
           (submoduleProduct Q (⊤ : Submodule ℝ (Form 1))) = 10 := hprod
       _ = (cubicExponentShadow D.exponentSet).card := by
         rw [hshape]
-        native_decide
+        decide
   · apply D.hasCommonLinearFactor_of_secondVariable hshape
     calc
       Module.finrank ℝ
           (submoduleProduct Q (⊤ : Submodule ℝ (Form 1))) = 10 := hprod
       _ = (cubicExponentShadow D.exponentSet).card := by
         rw [hshape]
-        native_decide
+        decide
 
 end TernarySextic

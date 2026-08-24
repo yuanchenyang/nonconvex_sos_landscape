@@ -4,6 +4,7 @@ import Mathlib.Tactic.LinearCombination
 set_option autoImplicit false
 set_option warningAsError true
 set_option maxHeartbeats 1000000
+set_option maxRecDepth 100000
 
 noncomputable section
 
@@ -23,7 +24,7 @@ theorem cubicExponent_mem_firstVariableTriangleErase10_cases :
         e = cubicExponent11 ∨ e = cubicExponent12 ∨
           e = cubicExponent20 ∨ e = cubicExponent21 ∨
           e = cubicExponent30 := by
-  native_decide
+  decide
 
 theorem quarticExponent_mem_shadow_firstVariableTriangleErase10_cases :
     ∀ e : QuarticExponent,
@@ -33,7 +34,7 @@ theorem quarticExponent_mem_shadow_firstVariableTriangleErase10_cases :
           e = quarticExponent21 ∨ e = quarticExponent22 ∨
           e = quarticExponent30 ∨ e = quarticExponent31 ∨
           e = quarticExponent40 := by
-  native_decide
+  decide
 
 /-- Bounded exponent pairs of different degree bounds with the same
 coordinates give the same monomial index. -/
@@ -94,11 +95,11 @@ theorem ReducedCubicShadowData.hasCommonLinearFactor_of_firstVariableErase10
       (cubicExponentShadow D.exponentSet).card) :
     CubicSubspaceHasCommonLinearFactor Q := by
   classical
-  have he11 : cubicExponent11 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he12 : cubicExponent12 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he20 : cubicExponent20 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he21 : cubicExponent21 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he30 : cubicExponent30 ∈ D.exponentSet := by rw [hshape]; native_decide
+  have he11 : cubicExponent11 ∈ D.exponentSet := by rw [hshape]; decide
+  have he12 : cubicExponent12 ∈ D.exponentSet := by rw [hshape]; decide
+  have he20 : cubicExponent20 ∈ D.exponentSet := by rw [hshape]; decide
+  have he21 : cubicExponent21 ∈ D.exponentSet := by rw [hshape]; decide
+  have he30 : cubicExponent30 ∈ D.exponentSet := by rw [hshape]; decide
   have hshadow : ∀ e : QuarticExponent,
       e ∈ cubicExponentShadow D.exponentSet →
         e = quarticExponent11 ∨ e = quarticExponent12 ∨
@@ -145,45 +146,45 @@ theorem ReducedCubicShadowData.hasCommonLinearFactor_of_firstVariableErase10
     hself q30 cubicExponent30 he30 rfl
   -- off-diagonal pivot entries
   have hq11_12 := hzero q11 cubicExponent11 cubicExponent12 he11 he12 rfl
-    (by native_decide)
+    (by decide)
   have hq11_20 := hzero q11 cubicExponent11 cubicExponent20 he11 he20 rfl
-    (by native_decide)
+    (by decide)
   have hq11_21 := hzero q11 cubicExponent11 cubicExponent21 he11 he21 rfl
-    (by native_decide)
+    (by decide)
   have hq11_30 := hzero q11 cubicExponent11 cubicExponent30 he11 he30 rfl
-    (by native_decide)
+    (by decide)
   have hq12_11 := hzero q12 cubicExponent12 cubicExponent11 he12 he11 rfl
-    (by native_decide)
+    (by decide)
   have hq12_20 := hzero q12 cubicExponent12 cubicExponent20 he12 he20 rfl
-    (by native_decide)
+    (by decide)
   have hq12_21 := hzero q12 cubicExponent12 cubicExponent21 he12 he21 rfl
-    (by native_decide)
+    (by decide)
   have hq12_30 := hzero q12 cubicExponent12 cubicExponent30 he12 he30 rfl
-    (by native_decide)
+    (by decide)
   have hq20_11 := hzero q20 cubicExponent20 cubicExponent11 he20 he11 rfl
-    (by native_decide)
+    (by decide)
   have hq20_12 := hzero q20 cubicExponent20 cubicExponent12 he20 he12 rfl
-    (by native_decide)
+    (by decide)
   have hq20_21 := hzero q20 cubicExponent20 cubicExponent21 he20 he21 rfl
-    (by native_decide)
+    (by decide)
   have hq20_30 := hzero q20 cubicExponent20 cubicExponent30 he20 he30 rfl
-    (by native_decide)
+    (by decide)
   have hq21_11 := hzero q21 cubicExponent21 cubicExponent11 he21 he11 rfl
-    (by native_decide)
+    (by decide)
   have hq21_12 := hzero q21 cubicExponent21 cubicExponent12 he21 he12 rfl
-    (by native_decide)
+    (by decide)
   have hq21_20 := hzero q21 cubicExponent21 cubicExponent20 he21 he20 rfl
-    (by native_decide)
+    (by decide)
   have hq21_30 := hzero q21 cubicExponent21 cubicExponent30 he21 he30 rfl
-    (by native_decide)
+    (by decide)
   have hq30_11 := hzero q30 cubicExponent30 cubicExponent11 he30 he11 rfl
-    (by native_decide)
+    (by decide)
   have hq30_12 := hzero q30 cubicExponent30 cubicExponent12 he30 he12 rfl
-    (by native_decide)
+    (by decide)
   have hq30_20 := hzero q30 cubicExponent30 cubicExponent20 he30 he20 rfl
-    (by native_decide)
+    (by decide)
   have hq30_21 := hzero q30 cubicExponent30 cubicExponent21 he30 he21 rfl
-    (by native_decide)
+    (by decide)
   -- free coefficients
   obtain ⟨c10, hc10⟩ : ∃ a : ℝ,
       q11.1.coeff (boundedExponentFinsupp cubicExponent10) = a := ⟨_, rfl⟩

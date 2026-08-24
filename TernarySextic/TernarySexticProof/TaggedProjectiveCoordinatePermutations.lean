@@ -228,6 +228,6 @@ theorem taggedCoordinatePermutation_eq_one_of_six :
       σ = taggedCoordinatePermutationSwap12 ∨
       σ = taggedCoordinatePermutationCycle012 ∨
       σ = taggedCoordinatePermutationCycle021 := by
-  native_decide
+  decide
 
 end TernarySextic

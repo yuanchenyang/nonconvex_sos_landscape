@@ -2,7 +2,8 @@ import TernarySextic.TernarySexticProof.SmallApolarGrowthCubicShadowReducedBasis
 
 set_option autoImplicit false
 set_option warningAsError true
-set_option maxHeartbeats 800000
+set_option maxHeartbeats 10000000
+set_option maxRecDepth 100000
 
 noncomputable section
 
@@ -252,8 +253,12 @@ theorem ReducedCubicShadowData.productBasis_span_eq_top
   have hLIg : LinearIndependent ℝ g := by
     apply LinearIndependent.of_comp P.subtype
     simpa [g] using D.productBasis_linearIndependent
-  apply hLIg.span_eq_top_of_card_eq_finrank'
-  simpa [P] using hcard.symm
+  have hcard' : Fintype.card (cubicExponentShadow D.exponentSet) =
+      Module.finrank ℝ P := by
+    simpa [P] using hcard.symm
+  exact LinearIndependent.span_eq_top_of_card_eq_finrank'
+    (K := ℝ) (V := P) (ι := cubicExponentShadow D.exponentSet) (b := g)
+    hLIg hcard'
 
 /-- Consequently the leading exponent of every nonzero element of the
 minimal product space belongs to the finite monomial shadow. -/
@@ -334,17 +339,17 @@ def quarticExponentSecondVariableTetrahedron : Finset QuarticExponent :=
 theorem cubicExponentShadow_homogenizingTriangle :
     cubicExponentShadow cubicExponentHomogenizingTriangle =
       quarticExponentHomogenizingTetrahedron := by
-  native_decide
+  decide
 
 theorem cubicExponentShadow_firstVariableTriangle :
     cubicExponentShadow cubicExponentFirstVariableTriangle =
       quarticExponentFirstVariableTetrahedron := by
-  native_decide
+  decide
 
 theorem cubicExponentShadow_secondVariableTriangle :
     cubicExponentShadow cubicExponentSecondVariableTriangle =
       quarticExponentSecondVariableTetrahedron := by
-  native_decide
+  decide
 
 /-- In the first-coordinate equality shape, the coefficients divisible by
 the first variable determine an element of the product space. -/

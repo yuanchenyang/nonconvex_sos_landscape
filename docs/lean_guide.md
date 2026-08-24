@@ -71,10 +71,9 @@ Shared-definition and solution files should set `warningAsError = true`, so
 intentionally contains the sorried theorem that Comparator replaces with the
 solution declaration during comparison.
 
-The ternary-sextic proof currently depends on generated `native_decide` axioms,
-which are intentionally absent from its Comparator allowlist. Its Comparator
-check will remain red until those computations are replaced by kernel-checked
-proofs.
+The ternary-sextic proof is checked against exactly the standard axiom list
+above. Its finite computations are kernel-checked, so the verification harness
+does not provide an option to allow additional generated axioms.
 
 ### File-Scope Rules
 

@@ -3,6 +3,7 @@ import TernarySextic.TernarySexticProof.SmallApolarGrowthCubicShadowGotzmann
 set_option autoImplicit false
 set_option warningAsError true
 set_option maxHeartbeats 800000
+set_option maxRecDepth 100000
 
 noncomputable section
 
@@ -66,7 +67,7 @@ theorem cubicExponentSet_eq_coordinateTriangleErase_of_card_five_shadow_nine :
   have hmem : ∀ S : Finset CubicExponent,
       S.card = 5 → (cubicExponentShadow S).card = 9 →
         S ∈ cubicExponentCoordinateTriangleEraseShapes := by
-    native_decide
+    decide
   intro S hS hshadow
   simpa [cubicExponentCoordinateTriangleEraseShapes] using
     hmem S hS hshadow

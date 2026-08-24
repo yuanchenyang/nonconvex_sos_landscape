@@ -216,7 +216,7 @@ theorem exists_factorColumnEmbedding_ne_three (x y z : Fin 7) :
       factorColumnEmbedding t ≠ x ∧
       factorColumnEmbedding t ≠ y ∧
       factorColumnEmbedding t ≠ z := by
-  fin_cases x <;> fin_cases y <;> fin_cases z <;> native_decide
+  fin_cases x <;> fin_cases y <;> fin_cases z <;> decide
 
 /-- The unconditional pointwise output of the augmented-rank-three branch:
 one augmented maximal-minor relation is an honest cubic syzygy and remains

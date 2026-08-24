@@ -3,6 +3,7 @@ import TernarySextic.TernarySexticProof.SmallApolarGrowthCubicShadowProduct
 set_option autoImplicit false
 set_option warningAsError true
 set_option maxHeartbeats 800000
+set_option maxRecDepth 100000
 
 noncomputable section
 
@@ -39,7 +40,7 @@ theorem cubicExponentSet_hasCoordinateFactor_of_card_six_shadow_card_ten :
     ∀ S : Finset CubicExponent,
       S.card = 6 → (cubicExponentShadow S).card = 10 →
         CubicExponentSetHasCoordinateFactor S := by
-  native_decide
+  decide
 
 /-- In dimension six, containment upgrades to equality with one of the three
 six-element coordinate triangles. -/
@@ -49,7 +50,7 @@ theorem cubicExponentSet_eq_coordinateTriangle_of_card_six_shadow_card_ten :
         S = cubicExponentHomogenizingTriangle ∨
           S = cubicExponentFirstVariableTriangle ∨
           S = cubicExponentSecondVariableTriangle := by
-  native_decide
+  decide
 
 /-- A five-element cubic exponent set with the minimal nine-element shadow
 is contained in one of the same three coordinate-linear triangles. -/
@@ -57,6 +58,6 @@ theorem cubicExponentSet_hasCoordinateFactor_of_card_five_shadow_card_nine :
     ∀ S : Finset CubicExponent,
       S.card = 5 → (cubicExponentShadow S).card = 9 →
         CubicExponentSetHasCoordinateFactor S := by
-  native_decide
+  decide
 
 end TernarySextic

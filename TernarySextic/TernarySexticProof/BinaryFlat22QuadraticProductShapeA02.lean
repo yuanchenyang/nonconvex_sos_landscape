@@ -3,6 +3,7 @@ import TernarySextic.TernarySexticProof.BinaryFlat22QuadraticProductShadowEleven
 set_option autoImplicit false
 set_option warningAsError true
 set_option maxHeartbeats 10000000
+set_option maxRecDepth 100000
 
 noncomputable section
 
@@ -94,13 +95,13 @@ theorem ReducedQuadraticBasisData.exists_shapeA02_normalRows
         e • formMul homogenizingLinearForm (variableLinearForm 1) +
         f • formMul (variableLinearForm 1) (variableLinearForm 1) := by
   have he00 : quadraticExponent00 ∈ D.exponentSet := by
-    rw [hshape]; native_decide
+    rw [hshape]; decide
   have he10 : quadraticExponent10 ∈ D.exponentSet := by
-    rw [hshape]; native_decide
+    rw [hshape]; decide
   have he11 : quadraticExponent11 ∈ D.exponentSet := by
-    rw [hshape]; native_decide
+    rw [hshape]; decide
   have he20 : quadraticExponent20 ∈ D.exponentSet := by
-    rw [hshape]; native_decide
+    rw [hshape]; decide
   let q00 : Form 2 :=
     ((D.basis (D.basisIndexOfExponent quadraticExponent00 he00)).1 : Form 2)
   let q10 : Form 2 :=
@@ -123,21 +124,21 @@ theorem ReducedQuadraticBasisData.exists_shapeA02_normalRows
     all_goals rw [a02_coeff_z2]
     · simpa only [if_pos rfl] using
         D.coeff_basisIndexOfExponent_self quadraticExponent00 he00
-    · simpa only [if_neg (show quadraticExponent01 ≠ quadraticExponent00 by native_decide)] using
+    · simpa only [if_neg (show quadraticExponent01 ≠ quadraticExponent00 by decide)] using
         D.coeff_basisIndexOfExponent_of_lt quadraticExponent00 quadraticExponent01
           he00 a02_quadraticExponent00_lt_01
-    · simpa only [if_neg (show quadraticExponent02 ≠ quadraticExponent00 by native_decide)] using
+    · simpa only [if_neg (show quadraticExponent02 ≠ quadraticExponent00 by decide)] using
         D.coeff_basisIndexOfExponent_of_lt quadraticExponent00 quadraticExponent02
           he00 a02_quadraticExponent00_lt_02
-    · simpa only [if_neg (show quadraticExponent10 ≠ quadraticExponent00 by native_decide)] using
+    · simpa only [if_neg (show quadraticExponent10 ≠ quadraticExponent00 by decide)] using
         D.coeff_basisIndexOfExponent_of_ne quadraticExponent00 quadraticExponent10
-          he00 he10 (by native_decide)
-    · simpa only [if_neg (show quadraticExponent11 ≠ quadraticExponent00 by native_decide)] using
+          he00 he10 (by decide)
+    · simpa only [if_neg (show quadraticExponent11 ≠ quadraticExponent00 by decide)] using
         D.coeff_basisIndexOfExponent_of_ne quadraticExponent00 quadraticExponent11
-          he00 he11 (by native_decide)
-    · simpa only [if_neg (show quadraticExponent20 ≠ quadraticExponent00 by native_decide)] using
+          he00 he11 (by decide)
+    · simpa only [if_neg (show quadraticExponent20 ≠ quadraticExponent00 by decide)] using
         D.coeff_basisIndexOfExponent_of_ne quadraticExponent00 quadraticExponent20
-          he00 he20 (by native_decide)
+          he00 he20 (by decide)
   have hq10 : q10 = formMul (variableLinearForm 0) homogenizingLinearForm +
       a • formMul homogenizingLinearForm (variableLinearForm 1) +
       b • formMul (variableLinearForm 1) (variableLinearForm 1) := by
@@ -146,7 +147,7 @@ theorem ReducedQuadraticBasisData.exists_shapeA02_normalRows
     rcases quadraticExponent_cases s with rfl | rfl | rfl | rfl | rfl | rfl
     all_goals simp only [Submodule.coe_add, Submodule.coe_smul,
       MvPolynomial.coeff_add, MvPolynomial.coeff_smul]
-    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he10 he00 (by native_decide),
+    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he10 he00 (by decide),
         a02_coeff_xz, a02_coeff_zy, a02_coeff_y2]
       simp [quadraticExponent00, quadraticExponent01, quadraticExponent02,
         quadraticExponent10]
@@ -157,11 +158,11 @@ theorem ReducedQuadraticBasisData.exists_shapeA02_normalRows
     · rw [D.coeff_basisIndexOfExponent_self _ he10,
         a02_coeff_xz, a02_coeff_zy, a02_coeff_y2]
       simp [quadraticExponent01, quadraticExponent02, quadraticExponent10]
-    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he10 he11 (by native_decide),
+    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he10 he11 (by decide),
         a02_coeff_xz, a02_coeff_zy, a02_coeff_y2]
       simp [quadraticExponent01, quadraticExponent02, quadraticExponent10,
         quadraticExponent11]
-    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he10 he20 (by native_decide),
+    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he10 he20 (by decide),
         a02_coeff_xz, a02_coeff_zy, a02_coeff_y2]
       simp [quadraticExponent01, quadraticExponent02, quadraticExponent10,
         quadraticExponent20]
@@ -173,7 +174,7 @@ theorem ReducedQuadraticBasisData.exists_shapeA02_normalRows
     rcases quadraticExponent_cases s with rfl | rfl | rfl | rfl | rfl | rfl
     all_goals simp only [Submodule.coe_add, Submodule.coe_smul,
       MvPolynomial.coeff_add, MvPolynomial.coeff_smul]
-    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he11 he00 (by native_decide),
+    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he11 he00 (by decide),
         a02_coeff_xy, a02_coeff_zy, a02_coeff_y2]
       simp [quadraticExponent00, quadraticExponent01, quadraticExponent02,
         quadraticExponent11]
@@ -181,14 +182,14 @@ theorem ReducedQuadraticBasisData.exists_shapeA02_normalRows
       simp [c, quadraticExponent01, quadraticExponent02, quadraticExponent11]
     · rw [a02_coeff_xy, a02_coeff_zy, a02_coeff_y2]
       simp [d, quadraticExponent01, quadraticExponent02, quadraticExponent11]
-    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he11 he10 (by native_decide),
+    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he11 he10 (by decide),
         a02_coeff_xy, a02_coeff_zy, a02_coeff_y2]
       simp [quadraticExponent01, quadraticExponent02, quadraticExponent10,
         quadraticExponent11]
     · rw [D.coeff_basisIndexOfExponent_self _ he11,
         a02_coeff_xy, a02_coeff_zy, a02_coeff_y2]
       simp [quadraticExponent01, quadraticExponent02, quadraticExponent11]
-    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he11 he20 (by native_decide),
+    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he11 he20 (by decide),
         a02_coeff_xy, a02_coeff_zy, a02_coeff_y2]
       simp [quadraticExponent01, quadraticExponent02, quadraticExponent11,
         quadraticExponent20]
@@ -200,7 +201,7 @@ theorem ReducedQuadraticBasisData.exists_shapeA02_normalRows
     rcases quadraticExponent_cases s with rfl | rfl | rfl | rfl | rfl | rfl
     all_goals simp only [Submodule.coe_add, Submodule.coe_smul,
       MvPolynomial.coeff_add, MvPolynomial.coeff_smul]
-    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he20 he00 (by native_decide),
+    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he20 he00 (by decide),
         a02_coeff_x2, a02_coeff_zy, a02_coeff_y2]
       simp [quadraticExponent00, quadraticExponent01, quadraticExponent02,
         quadraticExponent20]
@@ -208,11 +209,11 @@ theorem ReducedQuadraticBasisData.exists_shapeA02_normalRows
       simp [e, quadraticExponent01, quadraticExponent02, quadraticExponent20]
     · rw [a02_coeff_x2, a02_coeff_zy, a02_coeff_y2]
       simp [f, quadraticExponent01, quadraticExponent02, quadraticExponent20]
-    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he20 he10 (by native_decide),
+    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he20 he10 (by decide),
         a02_coeff_x2, a02_coeff_zy, a02_coeff_y2]
       simp [quadraticExponent01, quadraticExponent02, quadraticExponent10,
         quadraticExponent20]
-    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he20 he11 (by native_decide),
+    · rw [D.coeff_basisIndexOfExponent_of_ne _ _ he20 he11 (by decide),
         a02_coeff_x2, a02_coeff_zy, a02_coeff_y2]
       simp [quadraticExponent01, quadraticExponent02, quadraticExponent11,
         quadraticExponent20]
@@ -308,7 +309,7 @@ theorem ReducedQuadraticBasisData.hasLinearFactorBlock_of_shapeA02
       (submoduleProduct V (⊤ : Submodule ℝ (Form 1))) =
       (boundedExponentLinearShadow D.exponentSet).card := by
     rw [hprod, hshape]
-    native_decide
+    decide
   let F₁ : Form 3 :=
     (a - d) • a02CubicMonomialZY2 + b • a02CubicMonomialY3
   have hF₁mem : F₁ ∈
@@ -339,28 +340,28 @@ theorem ReducedQuadraticBasisData.hasLinearFactorBlock_of_shapeA02
       subst t
       have : cubicExponent02 ∉
           boundedExponentLinearShadow quadraticFourEightPivotShapeA02 := by
-        native_decide
+        decide
       exact this ht
     have ht03 : t ≠ cubicExponent03 := by
       intro h
       subst t
       have : cubicExponent03 ∉
           boundedExponentLinearShadow quadraticFourEightPivotShapeA02 := by
-        native_decide
+        decide
       exact this ht
     simp [F₁, ht02, ht03]
   have hb : b = 0 := by
     have hcoeff := congrArg
       (MvPolynomial.coeff (boundedExponentFinsupp cubicExponent03))
       (congrArg Subtype.val hF₁zero)
-    have hne : cubicExponent03 ≠ cubicExponent02 := by native_decide
+    have hne : cubicExponent03 ≠ cubicExponent02 := by decide
     simp [F₁, hne] at hcoeff
     exact hcoeff
   have hd : d = a := by
     have hcoeff := congrArg
       (MvPolynomial.coeff (boundedExponentFinsupp cubicExponent02))
       (congrArg Subtype.val hF₁zero)
-    have hne : cubicExponent02 ≠ cubicExponent03 := by native_decide
+    have hne : cubicExponent02 ≠ cubicExponent03 := by decide
     simp [F₁, hne] at hcoeff
     linarith
   let F₂ : Form 3 :=
@@ -399,28 +400,28 @@ theorem ReducedQuadraticBasisData.hasLinearFactorBlock_of_shapeA02
       subst t
       have : cubicExponent02 ∉
           boundedExponentLinearShadow quadraticFourEightPivotShapeA02 := by
-        native_decide
+        decide
       exact this ht
     have ht03 : t ≠ cubicExponent03 := by
       intro h
       subst t
       have : cubicExponent03 ∉
           boundedExponentLinearShadow quadraticFourEightPivotShapeA02 := by
-        native_decide
+        decide
       exact this ht
     simp [F₂, ht02, ht03]
   have he : e = -(2 * a * c) := by
     have hcoeff := congrArg
       (MvPolynomial.coeff (boundedExponentFinsupp cubicExponent02))
       (congrArg Subtype.val hF₂zero)
-    have hne : cubicExponent02 ≠ cubicExponent03 := by native_decide
+    have hne : cubicExponent02 ≠ cubicExponent03 := by decide
     simp [F₂, hne] at hcoeff
     linarith
   have hf : f = -(a * a) := by
     have hcoeff := congrArg
       (MvPolynomial.coeff (boundedExponentFinsupp cubicExponent03))
       (congrArg Subtype.val hF₂zero)
-    have hne : cubicExponent03 ≠ cubicExponent02 := by native_decide
+    have hne : cubicExponent03 ≠ cubicExponent02 := by decide
     simp [F₂, hne] at hcoeff
     linarith
   let n : Form 1 :=

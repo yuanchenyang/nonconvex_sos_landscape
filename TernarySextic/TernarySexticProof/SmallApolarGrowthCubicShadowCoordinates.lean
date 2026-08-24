@@ -189,20 +189,20 @@ theorem cubicExponent_cases : ∀ e : CubicExponent,
       e = cubicExponent10 ∨ e = cubicExponent11 ∨
       e = cubicExponent12 ∨ e = cubicExponent20 ∨
       e = cubicExponent21 ∨ e = cubicExponent30 := by
-  native_decide
+  decide
 
 theorem cubicExponent00_mem_homogenizingTriangle :
-    cubicExponent00 ∈ cubicExponentHomogenizingTriangle := by native_decide
+    cubicExponent00 ∈ cubicExponentHomogenizingTriangle := by decide
 theorem cubicExponent01_mem_homogenizingTriangle :
-    cubicExponent01 ∈ cubicExponentHomogenizingTriangle := by native_decide
+    cubicExponent01 ∈ cubicExponentHomogenizingTriangle := by decide
 theorem cubicExponent02_mem_homogenizingTriangle :
-    cubicExponent02 ∈ cubicExponentHomogenizingTriangle := by native_decide
+    cubicExponent02 ∈ cubicExponentHomogenizingTriangle := by decide
 theorem cubicExponent10_mem_homogenizingTriangle :
-    cubicExponent10 ∈ cubicExponentHomogenizingTriangle := by native_decide
+    cubicExponent10 ∈ cubicExponentHomogenizingTriangle := by decide
 theorem cubicExponent11_mem_homogenizingTriangle :
-    cubicExponent11 ∈ cubicExponentHomogenizingTriangle := by native_decide
+    cubicExponent11 ∈ cubicExponentHomogenizingTriangle := by decide
 theorem cubicExponent20_mem_homogenizingTriangle :
-    cubicExponent20 ∈ cubicExponentHomogenizingTriangle := by native_decide
+    cubicExponent20 ∈ cubicExponentHomogenizingTriangle := by decide
 
 /-- Every exponent in the reduced leading set occurs at a basis index. -/
 theorem ReducedCubicShadowData.exists_basisIndexOfExponent

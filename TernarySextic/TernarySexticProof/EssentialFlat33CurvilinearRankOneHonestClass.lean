@@ -31,7 +31,7 @@ private theorem exists_unused_factorColumn (x y z : Fin 7) :
       factorColumnEmbedding i ≠ x ∧
       factorColumnEmbedding i ≠ y ∧
       factorColumnEmbedding i ≠ z := by
-  fin_cases x <;> fin_cases y <;> fin_cases z <;> native_decide
+  fin_cases x <;> fin_cases y <;> fin_cases z <;> decide
 
 /-! ## The seven-column first-jet calculation -/
 

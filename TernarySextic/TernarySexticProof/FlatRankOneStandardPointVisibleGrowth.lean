@@ -2,7 +2,8 @@ import TernarySextic.TernarySexticProof.FlatRankOneStandardPoint
 
 set_option autoImplicit false
 set_option warningAsError true
-set_option maxHeartbeats 1200000
+set_option maxHeartbeats 10000000
+set_option maxRecDepth 100000
 
 noncomputable section
 
@@ -201,17 +202,87 @@ four, and five. -/
 theorem visibleExponentShadow_three_card_ge_seven :
     ∀ S : Finset (BoundedExponentPair 3),
       5 ≤ S.card → 7 ≤ (visibleExponentShadow S).card := by
-  native_decide
+  decide
 
 theorem visibleExponentShadow_four_card_ge_fifteen :
     ∀ S : Finset (BoundedExponentPair 4),
       12 ≤ S.card → 15 ≤ (visibleExponentShadow S).card := by
-  native_decide
+  have hthree : ∀ T :
+      {T : Finset (BoundedExponentPair 4) //
+        T ∈ Finset.powersetCard 3
+          (Finset.univ : Finset (BoundedExponentPair 4))},
+      15 ≤ (visibleExponentShadow (Finset.univ \ T.1)).card := by
+    decide
+  intro S hS
+  obtain ⟨T, hTS, hTcard⟩ := Finset.exists_subset_card_eq hS
+  have hTuniv : T ⊆ (Finset.univ : Finset (BoundedExponentPair 4)) :=
+    Finset.subset_univ T
+  have hcompcard : (Finset.univ \ T).card = 3 := by
+    rw [Finset.card_sdiff]
+    have hinter : T ∩ (Finset.univ : Finset (BoundedExponentPair 4)) = T := by
+      ext x
+      simp
+    rw [hinter]
+    have huniv : (Finset.univ : Finset (BoundedExponentPair 4)).card = 15 := by
+      decide
+    omega
+  have hcompmem : Finset.univ \ T ∈
+      Finset.powersetCard 3
+        (Finset.univ : Finset (BoundedExponentPair 4)) := by
+    rw [Finset.mem_powersetCard]
+    exact ⟨Finset.sdiff_subset, hcompcard⟩
+  have hshadowT : 15 ≤ (visibleExponentShadow T).card := by
+    have h := hthree ⟨Finset.univ \ T, hcompmem⟩
+    have hdouble :
+        Finset.univ \ (Finset.univ \ T) = T := by
+      ext x
+      simp
+    simpa [hdouble] using h
+  exact hshadowT.trans (Finset.card_le_card (by
+    dsimp [visibleExponentShadow]
+    exact Finset.union_subset_union
+      (Finset.image_subset_image hTS)
+      (Finset.image_subset_image hTS)))
 
 theorem visibleExponentShadow_five_card_ge_twentyFive :
     ∀ S : Finset (BoundedExponentPair 5),
       20 ≤ S.card → 25 ≤ (visibleExponentShadow S).card := by
-  native_decide
+  have hone : ∀ T :
+      {T : Finset (BoundedExponentPair 5) //
+        T ∈ Finset.powersetCard 1
+          (Finset.univ : Finset (BoundedExponentPair 5))},
+      25 ≤ (visibleExponentShadow (Finset.univ \ T.1)).card := by
+    decide
+  intro S hS
+  obtain ⟨T, hTS, hTcard⟩ := Finset.exists_subset_card_eq hS
+  have hTuniv : T ⊆ (Finset.univ : Finset (BoundedExponentPair 5)) :=
+    Finset.subset_univ T
+  have hcompcard : (Finset.univ \ T).card = 1 := by
+    rw [Finset.card_sdiff]
+    have hinter : T ∩ (Finset.univ : Finset (BoundedExponentPair 5)) = T := by
+      ext x
+      simp
+    rw [hinter]
+    have huniv : (Finset.univ : Finset (BoundedExponentPair 5)).card = 21 := by
+      decide
+    omega
+  have hcompmem : Finset.univ \ T ∈
+      Finset.powersetCard 1
+        (Finset.univ : Finset (BoundedExponentPair 5)) := by
+    rw [Finset.mem_powersetCard]
+    exact ⟨Finset.sdiff_subset, hcompcard⟩
+  have hshadowT : 25 ≤ (visibleExponentShadow T).card := by
+    have h := hone ⟨Finset.univ \ T, hcompmem⟩
+    have hdouble :
+        Finset.univ \ (Finset.univ \ T) = T := by
+      ext x
+      simp
+    simpa [hdouble] using h
+  exact hshadowT.trans (Finset.card_le_card (by
+    dsimp [visibleExponentShadow]
+    exact Finset.union_subset_union
+      (Finset.image_subset_image hTS)
+      (Finset.image_subset_image hTS)))
 
 theorem finrank_standardPointVisibleProduct_degree_three_ge_seven
     (Q : Submodule ℝ (Form 3))

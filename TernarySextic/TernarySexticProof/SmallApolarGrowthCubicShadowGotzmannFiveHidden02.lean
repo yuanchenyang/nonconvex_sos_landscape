@@ -3,6 +3,7 @@ import TernarySextic.TernarySexticProof.SmallApolarGrowthCubicShadowGotzmannFive
 set_option autoImplicit false
 set_option warningAsError true
 set_option maxHeartbeats 1000000
+set_option maxRecDepth 100000
 
 noncomputable section
 
@@ -18,7 +19,7 @@ theorem cubicExponent_mem_homogenizingTriangleErase02_cases :
         e = cubicExponent00 ∨ e = cubicExponent01 ∨
           e = cubicExponent10 ∨ e = cubicExponent11 ∨
           e = cubicExponent20 := by
-  native_decide
+  decide
 
 private def quarticExponent00Hidden02 : QuarticExponent := ⟨![0, 0], by decide⟩
 
@@ -30,7 +31,7 @@ private theorem quarticExponent_mem_shadow_homogenizingTriangleErase02_cases :
           e = quarticExponent11 ∨ e = quarticExponent12 ∨
           e = quarticExponent20 ∨ e = quarticExponent21 ∨
           e = quarticExponent30 := by
-  native_decide
+  decide
 
 /-- In the hidden triangle missing `y²z`, a product-space element whose
 coefficients vanish on the nine shadow monomials is zero. -/
@@ -75,13 +76,13 @@ theorem ReducedCubicShadowData.homogenizingErase02_tail_coefficients_zero
       (cubicExponentShadow D.exponentSet).card) :
     let he10 : cubicExponent10 ∈ D.exponentSet := by
       rw [hshape]
-      native_decide
+      decide
     let he11 : cubicExponent11 ∈ D.exponentSet := by
       rw [hshape]
-      native_decide
+      decide
     let he20 : cubicExponent20 ∈ D.exponentSet := by
       rw [hshape]
-      native_decide
+      decide
     let q10 : Form 3 :=
       ((D.basis (D.basisIndexOfExponent cubicExponent10 he10)).1 : Form 3)
     let q11 : Form 3 :=
@@ -94,11 +95,11 @@ theorem ReducedCubicShadowData.homogenizingErase02_tail_coefficients_zero
       q20.1.coeff (boundedExponentFinsupp cubicExponent12) = 0 := by
   classical
   dsimp only
-  have he00 : cubicExponent00 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he01 : cubicExponent01 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he10 : cubicExponent10 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he11 : cubicExponent11 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he20 : cubicExponent20 ∈ D.exponentSet := by rw [hshape]; native_decide
+  have he00 : cubicExponent00 ∈ D.exponentSet := by rw [hshape]; decide
+  have he01 : cubicExponent01 ∈ D.exponentSet := by rw [hshape]; decide
+  have he10 : cubicExponent10 ∈ D.exponentSet := by rw [hshape]; decide
+  have he11 : cubicExponent11 ∈ D.exponentSet := by rw [hshape]; decide
+  have he20 : cubicExponent20 ∈ D.exponentSet := by rw [hshape]; decide
   let q01 : Form 3 :=
     ((D.basis (D.basisIndexOfExponent cubicExponent01 he01)).1 : Form 3)
   let q10 : Form 3 :=
@@ -148,25 +149,25 @@ theorem ReducedCubicShadowData.homogenizingErase02_tail_coefficients_zero
       (boundedExponentFinsupp cubicExponent20) = 1 :=
     hself q20 cubicExponent20 he20 rfl
   have hq01_00 := hzero q01 cubicExponent01 cubicExponent00 he01 he00 rfl
-    (by native_decide)
+    (by decide)
   have hq10_00 := hzero q10 cubicExponent10 cubicExponent00 he10 he00 rfl
-    (by native_decide)
+    (by decide)
   have hq10_01 := hzero q10 cubicExponent10 cubicExponent01 he10 he01 rfl
-    (by native_decide)
+    (by decide)
   have hq11_00 := hzero q11 cubicExponent11 cubicExponent00 he11 he00 rfl
-    (by native_decide)
+    (by decide)
   have hq11_01 := hzero q11 cubicExponent11 cubicExponent01 he11 he01 rfl
-    (by native_decide)
+    (by decide)
   have hq11_10 := hzero q11 cubicExponent11 cubicExponent10 he11 he10 rfl
-    (by native_decide)
+    (by decide)
   have hq20_00 := hzero q20 cubicExponent20 cubicExponent00 he20 he00 rfl
-    (by native_decide)
+    (by decide)
   have hq20_01 := hzero q20 cubicExponent20 cubicExponent01 he20 he01 rfl
-    (by native_decide)
+    (by decide)
   have hq20_10 := hzero q20 cubicExponent20 cubicExponent10 he20 he10 rfl
-    (by native_decide)
+    (by decide)
   have hq20_11 := hzero q20 cubicExponent20 cubicExponent11 he20 he11 rfl
-    (by native_decide)
+    (by decide)
   have hq01_02 := hlt q01 cubicExponent01 cubicExponent02 he01 rfl
     (boundedExponentFinsupp_lex_lt_of_second _ _ (by decide) (by decide))
   have hq01_10 := hlt q01 cubicExponent01 cubicExponent10 he01 rfl

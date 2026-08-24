@@ -3,6 +3,7 @@ import TernarySextic.TernarySexticProof.SmallApolarGrowthCubicShadowGotzmannFive
 set_option autoImplicit false
 set_option warningAsError true
 set_option maxHeartbeats 1000000
+set_option maxRecDepth 100000
 
 noncomputable section
 
@@ -18,7 +19,7 @@ theorem cubicExponent_mem_homogenizingTriangleErase20_cases :
         e = cubicExponent00 ∨ e = cubicExponent01 ∨
           e = cubicExponent02 ∨ e = cubicExponent10 ∨
           e = cubicExponent11 := by
-  native_decide
+  decide
 
 /-- The bounded-coordinate form of hidden-coordinate injectivity also works
 for an arbitrary leading subset of the hidden triangle. -/
@@ -55,10 +56,10 @@ theorem ReducedCubicShadowData.homogenizingErase20_tail_coefficients_zero
       (cubicExponentShadow D.exponentSet).card) :
     let he10 : cubicExponent10 ∈ D.exponentSet := by
       rw [hshape]
-      native_decide
+      decide
     let he11 : cubicExponent11 ∈ D.exponentSet := by
       rw [hshape]
-      native_decide
+      decide
     let q10 : Form 3 :=
       ((D.basis (D.basisIndexOfExponent cubicExponent10 he10)).1 : Form 3)
     let q11 : Form 3 :=
@@ -67,11 +68,11 @@ theorem ReducedCubicShadowData.homogenizingErase20_tail_coefficients_zero
       q11.1.coeff (boundedExponentFinsupp cubicExponent03) = 0 := by
   classical
   dsimp only
-  have he00 : cubicExponent00 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he01 : cubicExponent01 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he02 : cubicExponent02 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he10 : cubicExponent10 ∈ D.exponentSet := by rw [hshape]; native_decide
-  have he11 : cubicExponent11 ∈ D.exponentSet := by rw [hshape]; native_decide
+  have he00 : cubicExponent00 ∈ D.exponentSet := by rw [hshape]; decide
+  have he01 : cubicExponent01 ∈ D.exponentSet := by rw [hshape]; decide
+  have he02 : cubicExponent02 ∈ D.exponentSet := by rw [hshape]; decide
+  have he10 : cubicExponent10 ∈ D.exponentSet := by rw [hshape]; decide
+  have he11 : cubicExponent11 ∈ D.exponentSet := by rw [hshape]; decide
   have hsubset : D.exponentSet ⊆ cubicExponentHomogenizingTriangle := by
     rw [hshape]
     exact Finset.erase_subset _ _
@@ -116,29 +117,29 @@ theorem ReducedCubicShadowData.homogenizingErase20_tail_coefficients_zero
       (boundedExponentFinsupp cubicExponent11) = 1 :=
     hself q11 cubicExponent11 he11 rfl
   have hq02_00 := hzero q02 cubicExponent02 cubicExponent00 he02 he00 rfl
-    (by native_decide)
+    (by decide)
   have hq02_01 := hzero q02 cubicExponent02 cubicExponent01 he02 he01 rfl
-    (by native_decide)
+    (by decide)
   have hq02_10 := hzero q02 cubicExponent02 cubicExponent10 he02 he10 rfl
-    (by native_decide)
+    (by decide)
   have hq02_11 := hzero q02 cubicExponent02 cubicExponent11 he02 he11 rfl
-    (by native_decide)
+    (by decide)
   have hq10_00 := hzero q10 cubicExponent10 cubicExponent00 he10 he00 rfl
-    (by native_decide)
+    (by decide)
   have hq10_01 := hzero q10 cubicExponent10 cubicExponent01 he10 he01 rfl
-    (by native_decide)
+    (by decide)
   have hq10_02 := hzero q10 cubicExponent10 cubicExponent02 he10 he02 rfl
-    (by native_decide)
+    (by decide)
   have hq10_11 := hzero q10 cubicExponent10 cubicExponent11 he10 he11 rfl
-    (by native_decide)
+    (by decide)
   have hq11_00 := hzero q11 cubicExponent11 cubicExponent00 he11 he00 rfl
-    (by native_decide)
+    (by decide)
   have hq11_01 := hzero q11 cubicExponent11 cubicExponent01 he11 he01 rfl
-    (by native_decide)
+    (by decide)
   have hq11_02 := hzero q11 cubicExponent11 cubicExponent02 he11 he02 rfl
-    (by native_decide)
+    (by decide)
   have hq11_10 := hzero q11 cubicExponent11 cubicExponent10 he11 he10 rfl
-    (by native_decide)
+    (by decide)
   have hq02_03 := hlt q02 cubicExponent02 cubicExponent03 he02 rfl
     (boundedExponentFinsupp_lex_lt_of_second _ _ (by decide) (by decide))
   have hq02_20 := hlt q02 cubicExponent02 cubicExponent20 he02 rfl

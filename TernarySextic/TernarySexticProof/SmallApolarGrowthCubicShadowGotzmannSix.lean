@@ -3,6 +3,7 @@ import TernarySextic.TernarySexticProof.SmallApolarGrowthCubicShadowCoordinates
 set_option autoImplicit false
 set_option warningAsError true
 set_option maxHeartbeats 800000
+set_option maxRecDepth 100000
 
 noncomputable section
 
@@ -29,14 +30,14 @@ theorem cubicExponent_mem_homogenizingTriangle_cases :
       e = cubicExponent00 ∨ e = cubicExponent01 ∨
       e = cubicExponent02 ∨ e = cubicExponent10 ∨
       e = cubicExponent11 ∨ e = cubicExponent20 := by
-  native_decide
+  decide
 
 theorem cubicExponent_degree_three_cases :
     ∀ e : CubicExponent,
       (e.1 0).val + (e.1 1).val = 3 →
         e = cubicExponent03 ∨ e = cubicExponent12 ∨
           e = cubicExponent21 ∨ e = cubicExponent30 := by
-  native_decide
+  decide
 
 theorem ReducedCubicShadowData.basisIndexOfExponent_eq_of_total
     {Q : Submodule ℝ (Form 3)} (D : ReducedCubicShadowData Q)
@@ -101,36 +102,36 @@ theorem ReducedCubicShadowData.homogenizing_cross_relation
     ((D.basis (D.basisIndexOfExponent cubicExponent20 he20)).1 : Form 3)
   have hq11_00 : q11.1.coeff (boundedExponentFinsupp cubicExponent00) = 0 := by
     simpa [q11] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent11 cubicExponent00 he11 he00 (by native_decide)
+      cubicExponent11 cubicExponent00 he11 he00 (by decide)
   have hq11_01 : q11.1.coeff (boundedExponentFinsupp cubicExponent01) = 0 := by
     simpa [q11] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent11 cubicExponent01 he11 he01 (by native_decide)
+      cubicExponent11 cubicExponent01 he11 he01 (by decide)
   have hq11_02 : q11.1.coeff (boundedExponentFinsupp cubicExponent02) = 0 := by
     simpa [q11] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent11 cubicExponent02 he11 he02 (by native_decide)
+      cubicExponent11 cubicExponent02 he11 he02 (by decide)
   have hq11_10 : q11.1.coeff (boundedExponentFinsupp cubicExponent10) = 0 := by
     simpa [q11] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent11 cubicExponent10 he11 he10 (by native_decide)
+      cubicExponent11 cubicExponent10 he11 he10 (by decide)
   have hq11_11 : q11.1.coeff (boundedExponentFinsupp cubicExponent11) = 1 := by
     simpa [q11] using D.coeff_basisIndexOfExponent_self cubicExponent11 he11
   have hq11_20 : q11.1.coeff (boundedExponentFinsupp cubicExponent20) = 0 := by
     simpa [q11] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent11 cubicExponent20 he11 he20 (by native_decide)
+      cubicExponent11 cubicExponent20 he11 he20 (by decide)
   have hq20_00 : q20.1.coeff (boundedExponentFinsupp cubicExponent00) = 0 := by
     simpa [q20] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent20 cubicExponent00 he20 he00 (by native_decide)
+      cubicExponent20 cubicExponent00 he20 he00 (by decide)
   have hq20_01 : q20.1.coeff (boundedExponentFinsupp cubicExponent01) = 0 := by
     simpa [q20] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent20 cubicExponent01 he20 he01 (by native_decide)
+      cubicExponent20 cubicExponent01 he20 he01 (by decide)
   have hq20_02 : q20.1.coeff (boundedExponentFinsupp cubicExponent02) = 0 := by
     simpa [q20] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent20 cubicExponent02 he20 he02 (by native_decide)
+      cubicExponent20 cubicExponent02 he20 he02 (by decide)
   have hq20_10 : q20.1.coeff (boundedExponentFinsupp cubicExponent10) = 0 := by
     simpa [q20] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent20 cubicExponent10 he20 he10 (by native_decide)
+      cubicExponent20 cubicExponent10 he20 he10 (by decide)
   have hq20_11 : q20.1.coeff (boundedExponentFinsupp cubicExponent11) = 0 := by
     simpa [q20] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent20 cubicExponent11 he20 he11 (by native_decide)
+      cubicExponent20 cubicExponent11 he20 he11 (by decide)
   have hq20_20 : q20.1.coeff (boundedExponentFinsupp cubicExponent20) = 1 := by
     simpa [q20] using D.coeff_basisIndexOfExponent_self cubicExponent20 he20
   let F : Form 4 :=
@@ -328,55 +329,55 @@ theorem ReducedCubicShadowData.homogenizing_square_relation
   let c : ℝ := q20.1.coeff (boundedExponentFinsupp cubicExponent12)
   have hq10_00 : q10.1.coeff (boundedExponentFinsupp cubicExponent00) = 0 := by
     simpa [q10] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent10 cubicExponent00 he10 he00 (by native_decide)
+      cubicExponent10 cubicExponent00 he10 he00 (by decide)
   have hq10_01 : q10.1.coeff (boundedExponentFinsupp cubicExponent01) = 0 := by
     simpa [q10] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent10 cubicExponent01 he10 he01 (by native_decide)
+      cubicExponent10 cubicExponent01 he10 he01 (by decide)
   have hq10_02 : q10.1.coeff (boundedExponentFinsupp cubicExponent02) = 0 := by
     simpa [q10] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent10 cubicExponent02 he10 he02 (by native_decide)
+      cubicExponent10 cubicExponent02 he10 he02 (by decide)
   have hq10_10 : q10.1.coeff (boundedExponentFinsupp cubicExponent10) = 1 := by
     simpa [q10] using D.coeff_basisIndexOfExponent_self cubicExponent10 he10
   have hq10_11 : q10.1.coeff (boundedExponentFinsupp cubicExponent11) = 0 := by
     simpa [q10] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent10 cubicExponent11 he10 he11 (by native_decide)
+      cubicExponent10 cubicExponent11 he10 he11 (by decide)
   have hq10_20 : q10.1.coeff (boundedExponentFinsupp cubicExponent20) = 0 := by
     simpa [q10] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent10 cubicExponent20 he10 he20 (by native_decide)
+      cubicExponent10 cubicExponent20 he10 he20 (by decide)
   have hq11_00 : q11.1.coeff (boundedExponentFinsupp cubicExponent00) = 0 := by
     simpa [q11] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent11 cubicExponent00 he11 he00 (by native_decide)
+      cubicExponent11 cubicExponent00 he11 he00 (by decide)
   have hq11_01 : q11.1.coeff (boundedExponentFinsupp cubicExponent01) = 0 := by
     simpa [q11] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent11 cubicExponent01 he11 he01 (by native_decide)
+      cubicExponent11 cubicExponent01 he11 he01 (by decide)
   have hq11_02 : q11.1.coeff (boundedExponentFinsupp cubicExponent02) = 0 := by
     simpa [q11] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent11 cubicExponent02 he11 he02 (by native_decide)
+      cubicExponent11 cubicExponent02 he11 he02 (by decide)
   have hq11_10 : q11.1.coeff (boundedExponentFinsupp cubicExponent10) = 0 := by
     simpa [q11] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent11 cubicExponent10 he11 he10 (by native_decide)
+      cubicExponent11 cubicExponent10 he11 he10 (by decide)
   have hq11_11 : q11.1.coeff (boundedExponentFinsupp cubicExponent11) = 1 := by
     simpa [q11] using D.coeff_basisIndexOfExponent_self cubicExponent11 he11
   have hq11_20 : q11.1.coeff (boundedExponentFinsupp cubicExponent20) = 0 := by
     simpa [q11] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent11 cubicExponent20 he11 he20 (by native_decide)
+      cubicExponent11 cubicExponent20 he11 he20 (by decide)
   have hq20_00 : q20.1.coeff (boundedExponentFinsupp cubicExponent00) = 0 := by
     simpa [q20] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent20 cubicExponent00 he20 he00 (by native_decide)
+      cubicExponent20 cubicExponent00 he20 he00 (by decide)
   have hq20_01 : q20.1.coeff (boundedExponentFinsupp cubicExponent01) = 0 := by
     simpa [q20] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent20 cubicExponent01 he20 he01 (by native_decide)
+      cubicExponent20 cubicExponent01 he20 he01 (by decide)
   have hq20_02 : q20.1.coeff (boundedExponentFinsupp cubicExponent02) = 0 := by
     simpa [q20] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent20 cubicExponent02 he20 he02 (by native_decide)
+      cubicExponent20 cubicExponent02 he20 he02 (by decide)
   have hq20_03 : q20.1.coeff (boundedExponentFinsupp cubicExponent03) = 0 := by
     exact (D.homogenizing_cross_coefficients hshape hcard).2
   have hq20_10 : q20.1.coeff (boundedExponentFinsupp cubicExponent10) = 0 := by
     simpa [q20] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent20 cubicExponent10 he20 he10 (by native_decide)
+      cubicExponent20 cubicExponent10 he20 he10 (by decide)
   have hq20_11 : q20.1.coeff (boundedExponentFinsupp cubicExponent11) = 0 := by
     simpa [q20] using D.coeff_basisIndexOfExponent_of_ne
-      cubicExponent20 cubicExponent11 he20 he11 (by native_decide)
+      cubicExponent20 cubicExponent11 he20 he11 (by decide)
   have hq20_12 : q20.1.coeff (boundedExponentFinsupp cubicExponent12) = c := rfl
   have hq20_20 : q20.1.coeff (boundedExponentFinsupp cubicExponent20) = 1 := by
     simpa [q20] using D.coeff_basisIndexOfExponent_self cubicExponent20 he20
