@@ -171,10 +171,12 @@ theorem scalarPivotVector_mem_flatQuadraticKernel
       rw [hdQuad, hdScalar']
       exact sub_eq_zero.mpr ((mul_zero _).trans (zero_mul _).symm)
 
-/-- A lifted relation of the pivot quadrics converts explicitly to a cubic
-syzygy of the original complete-intersection factors without changing its
-flat coefficient vector. -/
-theorem flat33CofactorKernelIsHonestlyRealized_of_scalarPivot
+/-- A single lifted relation of the pivot quadrics converts explicitly to a
+cubic syzygy of the original complete-intersection factors without changing
+its flat coefficient vector.  This pointwise form is the one needed for the
+socle-selected argument: no realization statement for the rest of the
+cofactor kernel is assumed. -/
+theorem exists_flat33CofactorCubicSyzygy_of_scalarPivotRelation
     {B : DotForm} {p : Poly} {u : RankFiveVec}
     (hu : IsAdmissiblePoint u) (ell : Form 1)
     (hflat : IsFlatLefschetzForm (residualFunctional B p u) ell)
@@ -183,14 +185,16 @@ theorem flat33CofactorKernelIsHonestlyRealized_of_scalarPivot
     (huEq : ∀ t : Fin 5,
       admissiblePointCubics u hu t = formMul e (a t) + c t • g)
     (k : Fin 5) (hk : c k ≠ 0)
-    (hlift : FlatQuadraticKernelIsHonestlyRealized hflat
-      (flat33ScalarPivotQuadrics a c k)) :
-    Flat33CofactorKernelIsHonestlyRealized hu ell hflat a c := by
-  intro d hd
-  have hd' : d ∈ LinearMap.ker
-      (flatQuadraticRelationMap (flat33ScalarPivotQuadrics a c k)) :=
-    scalarPivotVector_mem_flatQuadraticKernel a c k d hd
-  obtain ⟨w, hwRelation, hwRho⟩ := hlift d hd'
+    (d : Fin 5 → FlatOperatorAlgebra hflat)
+    (hd : d ∈ LinearMap.ker (flat33CofactorRelationMap a c))
+    (w : Fin 5 → Form 3)
+    (hwRelation : indexedFormMulMap (b := 3)
+      (flat33ScalarPivotQuadrics a c k) w = 0)
+    (hwRho : flatRhoThreeVector hflat w = d) :
+    ∃ v : Fin 5 → Form 3,
+      v ∈ LinearMap.ker
+          (indexedFormMulMap (b := 3) (admissiblePointCubics u hu)) ∧
+        flatRhoThreeVector hflat v = d := by
   let scalarSum : Form 3 := ∑ i : Fin 5, c i • w i
   let scalarCorrection : Form 3 := (c k)⁻¹ • scalarSum
   let v : Fin 5 → Form 3 := fun i ↦
@@ -288,5 +292,28 @@ theorem flat33CofactorKernelIsHonestlyRealized_of_scalarPivot
     · rw [Pi.single_eq_of_ne hik]
       simp only [map_zero, sub_zero]
       exact hwi
+
+/-- Honest realization of every pivot-quadratic relation therefore realizes
+the whole two-row cofactor kernel.  This is the bundled consequence of the
+pointwise conversion above. -/
+theorem flat33CofactorKernelIsHonestlyRealized_of_scalarPivot
+    {B : DotForm} {p : Poly} {u : RankFiveVec}
+    (hu : IsAdmissiblePoint u) (ell : Form 1)
+    (hflat : IsFlatLefschetzForm (residualFunctional B p u) ell)
+    (e : Form 1) (g : Form 3)
+    (a : Fin 5 → Form 2) (c : Fin 5 → ℝ)
+    (huEq : ∀ t : Fin 5,
+      admissiblePointCubics u hu t = formMul e (a t) + c t • g)
+    (k : Fin 5) (hk : c k ≠ 0)
+    (hlift : FlatQuadraticKernelIsHonestlyRealized hflat
+      (flat33ScalarPivotQuadrics a c k)) :
+    Flat33CofactorKernelIsHonestlyRealized hu ell hflat a c := by
+  intro d hd
+  have hd' : d ∈ LinearMap.ker
+      (flatQuadraticRelationMap (flat33ScalarPivotQuadrics a c k)) :=
+    scalarPivotVector_mem_flatQuadraticKernel a c k d hd
+  obtain ⟨w, hwRelation, hwRho⟩ := hlift d hd'
+  exact exists_flat33CofactorCubicSyzygy_of_scalarPivotRelation
+    hu ell hflat e g a c huEq k hk d hd w hwRelation hwRho
 
 end TernarySextic
