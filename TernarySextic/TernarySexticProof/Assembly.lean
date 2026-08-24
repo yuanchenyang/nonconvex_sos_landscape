@@ -11,6 +11,14 @@ import TernarySextic.TernarySexticProof.BinaryFlat22QuadraticSyzygyDimension
 import TernarySextic.TernarySexticProof.BinaryFlat33NonzeroResidueEndpoint
 import TernarySextic.TernarySexticProof.BinaryFlat33ReducedRangeFiber
 import TernarySextic.TernarySexticProof.BinaryFlat33SocleSelectedCofactorProduct
+import TernarySextic.TernarySexticProof.BinaryFlat33SocleSelectedCubicKernelPersistence
+import TernarySextic.TernarySexticProof.BinaryFlat33SocleSelectedPivotCorrection
+import TernarySextic.TernarySexticProof.BinaryFlat33SelectedPivotPersistence
+import TernarySextic.TernarySexticProof.BinaryFlat33AdaptedPivotGlobalPersistence
+import TernarySextic.TernarySexticProof.BinaryFlat33AdaptedUniversalPersistenceProof
+import TernarySextic.TernarySexticProof.BinaryFlat33DegreeSixInterpolationCriterion
+import TernarySextic.TernarySexticProof.BinaryFlat33CanonicalCIPersistence
+import TernarySextic.TernarySexticProof.BinaryFlat33CanonicalPersistenceClosure
 import TernarySextic.TernarySexticProof.EssentialFlat33MinorSyzygies
 import TernarySextic.TernarySexticProof.EssentialFlat33CubicRestrictionSurjectivity
 import TernarySextic.TernarySexticProof.EssentialFlat33SocleSelectedCubicRestriction
@@ -21,6 +29,27 @@ import TernarySextic.TernarySexticProof.EssentialFlat33QuadraticConormalMatrixCr
 import TernarySextic.TernarySexticProof.EssentialFlat33CubicKernelPersistence
 import TernarySextic.TernarySexticProof.EssentialFlat33AugmentedUniversalEndpoint
 import TernarySextic.TernarySexticProof.EssentialFlat33LocalConormalRelations
+import TernarySextic.TernarySexticProof.EssentialFlat33AugmentedRankThreeHonestClass
+import TernarySextic.TernarySexticProof.EssentialFlat33AugmentedRankThreeSocleLift
+import TernarySextic.TernarySexticProof.EssentialFlat33AugmentedRankTwoMinorLifting
+import TernarySextic.TernarySexticProof.EssentialFlat33AugmentedRankTwoSocleClass
+import TernarySextic.TernarySexticProof.EssentialFlat33AugmentedRankTwoSocleLift
+import TernarySextic.TernarySexticProof.EssentialFlat33RankTwoTransversePersistence
+import TernarySextic.TernarySexticProof.EssentialFlat33RankTwoGcdFreeTransversality
+import TernarySextic.TernarySexticProof.EssentialFlat33RankTwoFailureNormalFormProof
+import TernarySextic.TernarySexticProof.EssentialFlat33RankOneRealResidueCoordinates
+import TernarySextic.TernarySexticProof.EssentialFlat33RankOneFactorNormalForm
+import TernarySextic.TernarySexticProof.EssentialFlat33AugmentedRankOneLocalCases
+import TernarySextic.TernarySexticProof.EssentialFlat33RankOneMixedComponents
+import TernarySextic.TernarySexticProof.EssentialFlat33SocleLandingPersistenceProof
+import TernarySextic.TernarySexticProof.SelectedDegreeSixPersistenceProof
+import TernarySextic.TernarySexticProof.EssentialFlat33GlobalSelectedRegularity
+import TernarySextic.TernarySexticProof.EssentialFlat33DegreeSixInterpolationCriterion
+import TernarySextic.TernarySexticProof.EssentialFlat33DegreeSixRelationDefect
+import TernarySextic.TernarySexticProof.EssentialFlat33SuitableSelectedRegularity
+import TernarySextic.TernarySexticProof.EssentialFlat33RangeFiberCriterion
+import TernarySextic.TernarySexticProof.EssentialFlat33RealQuadraticRange
+import TernarySextic.TernarySexticProof.FiveVectorCodimensionOneNormalForm
 import TernarySextic.TernarySexticProof.FlatEssential33Obstruction
 import TernarySextic.TernarySexticProof.GcdFreeRankCases
 import TernarySextic.TernarySexticProof.SmallApolarGrowthCubicShadowGotzmannFiveAssembly
@@ -76,6 +105,140 @@ theorem ternarySextic_rankFive_no_spurious_socp_of_rank_cases_two_three
     TernarySexticRankFiveNoSpuriousSOCP :=
   ternarySextic_rankFive_no_spurious_socp_of_rank_cases_le_three
     gcdFreeRankResolution_one h2 h3
+
+/-- Residual ranks one and two are unconditional, so the public theorem is
+reduced exactly to the residual rank-three branch. -/
+theorem ternarySextic_rankFive_no_spurious_socp_of_rank_case_three
+    (h3 : HasGcdFreeRankResolutionTheorem 3) :
+    TernarySexticRankFiveNoSpuriousSOCP :=
+  ternarySextic_rankFive_no_spurious_socp_of_rank_cases_two_three
+    gcdFreeRankResolution_two h3
+
+/-- Sharp pivot-free rank-three assembly boundary.  The binary chart asks
+only for one suitable visible universal socle class, without choosing a
+single pivot uniformly across all maximal components.  The essential chart
+asks only for one visible honest socle-local relation. -/
+theorem ternarySextic_rankFive_no_spurious_socp_of_binarySocleAdaptedUniversalPersistence_essentialVisibleGoodLocalRelation
+    (hbinary : HasGcdFreeRankThreeBinarySocleAdaptedUniversalPersistence)
+    (hessential :
+      HasGcdFreeRankThreeEssentialVisibleGoodSocleLocalRelation) :
+    TernarySexticRankFiveNoSpuriousSOCP :=
+  ternarySextic_rankFive_no_spurious_socp_of_rank_case_three
+    (gcdFreeRankResolution_three_of_binarySocleAdaptedUniversalPersistence_and_essentialVisibleGoodLocalRelation
+      hbinary hessential)
+
+/-- Canonical-CI version of the sharp rank-three boundary.  Unlike the
+older adapted-persistence premise, this asks for the binary local theorem
+only for the actual apolar generators returned by the decomposition. -/
+theorem ternarySextic_rankFive_no_spurious_socp_of_binaryCanonicalPersistence_essentialVisibleGoodLocalRelation
+    (hbinary :
+      HasGcdFreeRankThreeBinaryCanonicalSocleAdaptedUniversalPersistence)
+    (hessential :
+      HasGcdFreeRankThreeEssentialVisibleGoodSocleLocalRelation) :
+    TernarySexticRankFiveNoSpuriousSOCP := by
+  apply ternarySextic_rankFive_no_spurious_socp_of_rank_case_three
+  apply gcdFreeRankResolution_of_flatInterpolation
+  intro B p u hsymm _hpos _hp hu hsocp hli hgcdFree hrank
+  obtain ⟨h2, h3⟩ :=
+    residual_flat_hilbert_pair_33_of_rank_three_unconditional hrank
+  obtain ⟨ell, hflat⟩ :=
+    exists_residual_flatLefschetzForm_of_rank_three_unconditional hrank
+  have hnonzero :
+      HasNonzeroUniversalFlatCubicSyzygyResidues hu ell hflat := by
+    rcases
+        residual_apolarHilbertValue_one_five_eq_two_or_three_of_rank_gt_one
+          (B := B) (p := p) (u := u) (by omega) with h1 | h1
+    · apply
+        (binaryFlat33_oneLocalCubicFinBasisLifts_iff_nonzeroResidues
+          hu ell hflat h2).mp
+      exact
+        binaryFlat33_oneLocalCubicFinBasisLifts_of_canonicalUniversalPersistence
+          hbinary hsymm hu hsocp hli hgcdFree hrank h1 h2 h3 ell hflat
+    · have hessentialSelected :
+          HasGcdFreeRankThreeEssentialSocleSelectedCubicRestrictionLifts :=
+        hasGcdFreeRankThreeEssentialSocleSelectedCubicRestrictionLifts_of_visibleGoodLocalRelation
+          hessential
+      exact
+        essentialFlat33_nonzeroUniversalResidues_of_gcdFreeSelectedTheorem
+          hessentialSelected hsymm hu hsocp hli hgcdFree hrank h1 h2 h3
+            ell hflat
+  have hnonisotropic :
+      HasNonisotropicUniversalFlatCubicSyzygyResidues hu ell hflat :=
+    hasNonisotropicUniversalFlatCubicSyzygyResidues_of_nonzero
+      hsymm hu hsocp ell hflat hnonzero
+  exact ⟨ell, hflat, ⟨
+    flatSyzygyInterpolationData_of_universalResidues
+      hu ell hflat hnonisotropic⟩⟩
+
+/-- Canonical binary CI persistence paired directly with honest essential
+universal residues.  This is the most economical interface for the new
+quadratic range-fiber proof of the essential branch. -/
+theorem ternarySextic_rankFive_no_spurious_socp_of_binaryCanonicalPersistence_essentialNonzeroUniversalResidues
+    (hbinary :
+      HasGcdFreeRankThreeBinaryCanonicalSocleAdaptedUniversalPersistence)
+    (hessential :
+      HasGcdFreeRankThreeEssentialNonzeroUniversalCubicSyzygyResidues) :
+    TernarySexticRankFiveNoSpuriousSOCP := by
+  apply ternarySextic_rankFive_no_spurious_socp_of_rank_case_three
+  apply gcdFreeRankResolution_of_flatInterpolation
+  intro B p u hsymm _hpos _hp hu hsocp hli hgcdFree hrank
+  obtain ⟨h2, h3⟩ :=
+    residual_flat_hilbert_pair_33_of_rank_three_unconditional hrank
+  obtain ⟨ell, hflat⟩ :=
+    exists_residual_flatLefschetzForm_of_rank_three_unconditional hrank
+  have hnonzero :
+      HasNonzeroUniversalFlatCubicSyzygyResidues hu ell hflat := by
+    rcases
+        residual_apolarHilbertValue_one_five_eq_two_or_three_of_rank_gt_one
+          (B := B) (p := p) (u := u) (by omega) with h1 | h1
+    · apply
+        (binaryFlat33_oneLocalCubicFinBasisLifts_iff_nonzeroResidues
+          hu ell hflat h2).mp
+      exact
+        binaryFlat33_oneLocalCubicFinBasisLifts_of_canonicalUniversalPersistence
+          hbinary hsymm hu hsocp hli hgcdFree hrank h1 h2 h3 ell hflat
+    · exact hessential B p u hu hsocp.1 hli hgcdFree hrank h1 ell hflat h2 h3
+  have hnonisotropic :
+      HasNonisotropicUniversalFlatCubicSyzygyResidues hu ell hflat :=
+    hasNonisotropicUniversalFlatCubicSyzygyResidues_of_nonzero
+      hsymm hu hsocp ell hflat hnonzero
+  exact ⟨ell, hflat, ⟨
+    flatSyzygyInterpolationData_of_universalResidues
+      hu ell hflat hnonisotropic⟩⟩
+
+/-- The essential `(3,3)` branch is unconditional by the real/nonreal
+quadratic range-fiber argument, leaving only canonical binary CI
+persistence in residual rank three. -/
+theorem ternarySextic_rankFive_no_spurious_socp_of_binaryCanonicalPersistence
+    (hbinary :
+      HasGcdFreeRankThreeBinaryCanonicalSocleAdaptedUniversalPersistence) :
+    TernarySexticRankFiveNoSpuriousSOCP :=
+  ternarySextic_rankFive_no_spurious_socp_of_binaryCanonicalPersistence_essentialNonzeroUniversalResidues
+    hbinary
+    gcdFreeRankThreeEssentialNonzeroUniversalCubicSyzygyResidues
+
+/-- Literal blueprint-facing form of the sharp rank-three boundary: both
+branches choose a suitable local socle relation existentially, and only
+that relation's fixed degree-six lifts are required. -/
+theorem ternarySextic_rankFive_no_spurious_socp_of_binarySocleAdaptedUniversalPersistence_essentialSuitableSelectedRegularity
+    (hbinary : HasGcdFreeRankThreeBinarySocleAdaptedUniversalPersistence)
+    (hessential :
+      HasGcdFreeRankThreeEssentialSuitableSelectedGlobalRegularity) :
+    TernarySexticRankFiveNoSpuriousSOCP :=
+  ternarySextic_rankFive_no_spurious_socp_of_binarySocleAdaptedUniversalPersistence_essentialVisibleGoodLocalRelation
+    hbinary
+    (hasGcdFreeRankThreeEssentialVisibleGoodSocleLocalRelation_of_suitableSelectedGlobalRegularity
+      hessential)
+
+/-- Stronger fixed-pivot variant of the preceding rank-three boundary. -/
+theorem ternarySextic_rankFive_no_spurious_socp_of_binarySocleAdaptedPivotPersistence_essentialVisibleGoodLocalRelation
+    (hbinary : HasGcdFreeRankThreeBinarySocleAdaptedPivotPersistence)
+    (hessential :
+      HasGcdFreeRankThreeEssentialVisibleGoodSocleLocalRelation) :
+    TernarySexticRankFiveNoSpuriousSOCP :=
+  ternarySextic_rankFive_no_spurious_socp_of_rank_case_three
+    (gcdFreeRankResolution_three_of_binarySocleAdaptedPivotPersistence_and_essentialVisibleGoodLocalRelation
+      hbinary hessential)
 
 /-- Sharp current geometric assembly boundary.  For residual ranks two and
 three it is enough that every maximal fiber of the honest universal cubic
@@ -491,6 +654,22 @@ theorem ternarySextic_rankFive_no_spurious_socp_of_rankTwoLowShadow_binarySocleS
     (gcdFreeRankResolution_three_of_binarySocleSelectedProductUpgrade_and_essentialSelectedKernelSquareUpgrade
       h3binary h3essential)
 
+/-- Rank three reduced to the two honest fixed-degree regularity statements.
+The rank-two input is unconditional.  On the essential chart the hypothesis
+is the inclusion of the three prescribed socle targets in the restriction
+image of exact cubic syzygies. -/
+theorem ternarySextic_rankFive_no_spurious_socp_of_binarySocleSelectedProduct_essentialGlobalSelectedRegularity
+    (hbinary :
+      HasGcdFreeRankThreeBinarySocleSelectedCofactorProductUpgrade)
+    (hessential :
+      HasGcdFreeRankThreeEssentialGlobalSelectedRegularity) :
+    TernarySexticRankFiveNoSpuriousSOCP :=
+  ternarySextic_rankFive_no_spurious_socp_of_rankTwoLowShadow_binarySocleSelectedProduct_essentialSelectedKernelSquareUpgrade
+    hasGcdFreeRankTwoLowShadowQuadraticProductCodimensionFive
+    hbinary
+    (hasGcdFreeRankThreeEssentialSelectedKernelSquareToFactorKernel_of_globalSelectedRegularity
+      hessential)
+
 /-- Finite-dimensional form of the sharp split-free selected boundary.  In
 the essential branch the remaining hypothesis is exactly that the span of
 the three intrinsic classes in `S₆ / (L K₃)` has finrank zero; its finrank
@@ -520,6 +699,81 @@ theorem ternarySextic_rankFive_no_spurious_socp_of_rankTwoLowShadow_binarySocleS
     (gcdFreeRankResolution_two_of_lowShadowQuadraticProductCodimensionFive h2)
     (gcdFreeRankResolution_three_of_binarySocleSelectedProductUpgrade_and_essentialVisibleGoodLocalRelation
       h3binary h3essential)
+
+/-- After the unconditional socle normal-form persistence theorem, the
+rank-two side of the clean existential assembly boundary retains only the
+sharp maximal fixed-block overlap case. -/
+theorem ternarySextic_rankFive_no_spurious_socp_of_rankTwoMaximalOverlap_binarySocleSelectedProduct_essentialVisibleGoodLocalRelation
+    (h2 : HasFlat22ShadowElevenMaximalOverlapPersistence)
+    (h3binary :
+      HasGcdFreeRankThreeBinarySocleSelectedCofactorProductUpgrade)
+    (h3essential :
+      HasGcdFreeRankThreeEssentialVisibleGoodSocleLocalRelation) :
+    TernarySexticRankFiveNoSpuriousSOCP :=
+  ternarySextic_rankFive_no_spurious_socp_of_rank_cases_two_three
+    (gcdFreeRankResolution_two_of_maximalOverlapPersistence h2)
+    (gcdFreeRankResolution_three_of_binarySocleSelectedProductUpgrade_and_essentialVisibleGoodLocalRelation
+      h3binary h3essential)
+
+/-- Residual rank two is now unconditional.  The public theorem therefore
+retains only the two genuinely rank-three local regularity inputs. -/
+theorem ternarySextic_rankFive_no_spurious_socp_of_binarySocleSelectedProduct_essentialVisibleGoodLocalRelation
+    (h3binary :
+      HasGcdFreeRankThreeBinarySocleSelectedCofactorProductUpgrade)
+    (h3essential :
+      HasGcdFreeRankThreeEssentialVisibleGoodSocleLocalRelation) :
+    TernarySexticRankFiveNoSpuriousSOCP :=
+  ternarySextic_rankFive_no_spurious_socp_of_rank_cases_two_three
+    gcdFreeRankResolution_two
+    (gcdFreeRankResolution_three_of_binarySocleSelectedProductUpgrade_and_essentialVisibleGoodLocalRelation
+      h3binary h3essential)
+
+/-- Refined binary rank-three assembly boundary.  The binary branch now asks
+only for correction of the three socle-selected scalar-pivot classes used by
+the proof; it no longer assumes a global linear-syzygy residue or full
+quadratic-kernel persistence statement. -/
+theorem ternarySextic_rankFive_no_spurious_socp_of_binarySelectedPivotCorrection_essentialVisibleGoodLocalRelation
+    (h3binary :
+      HasGcdFreeRankThreeBinarySocleSelectedPivotCorrection)
+    (h3essential :
+      HasGcdFreeRankThreeEssentialVisibleGoodSocleLocalRelation) :
+    TernarySexticRankFiveNoSpuriousSOCP :=
+  ternarySextic_rankFive_no_spurious_socp_of_binarySocleSelectedProduct_essentialVisibleGoodLocalRelation
+    (hasGcdFreeRankThreeBinarySocleSelectedCofactorProductUpgrade_of_pivotCorrection
+      h3binary)
+    h3essential
+
+/-- Clean Assembly-facing residue boundary after the unconditional rank-two
+theorem.  In the binary Hilbert branch it asks only that the honest global
+linear-syzygy kernel have nonzero image at every maximal residue; no
+alignment with an arbitrarily selected cofactor relation is required.  The
+essential branch retains the existing visible-good local relation premise. -/
+theorem ternarySextic_rankFive_no_spurious_socp_of_binaryNonzeroLinearSyzygyResidues_essentialVisibleGoodLocalRelation
+    (h3binary :
+      ∀ (B : DotForm) (p : Poly) (u : RankFiveVec),
+      ∀ (hu : IsAdmissiblePoint u),
+      IsFOCP B p u →
+      LinearIndependent ℝ u →
+      ¬ FactorCubicsHaveCommonLinearFactor u →
+      Module.finrank ℝ
+          (LinearMap.range (catalecticantMap B p u)) = 3 →
+      apolarHilbertValue (residualFunctional B p u) 1 5 = 2 →
+      ∀ (ell : Form 1)
+        (hflat : IsFlatLefschetzForm (residualFunctional B p u) ell)
+        (_h2 : apolarHilbertValue (residualFunctional B p u) 2 4 = 3)
+        (m : MaximalSpectrum (FlatOperatorAlgebra hflat)),
+        ∃ s : LinearMap.ker (factorLinearSyzygyMap u hu),
+          maximalResidueVector m
+            (flatRhoOneVector hflat (s : Fin 5 → Form 1)) ≠ 0)
+    (h3essential :
+      HasGcdFreeRankThreeEssentialVisibleGoodSocleLocalRelation) :
+    TernarySexticRankFiveNoSpuriousSOCP :=
+  ternarySextic_rankFive_no_spurious_socp_of_rank_case_three
+    (gcdFreeRankResolution_three_of_binaryOneLocalCubicFinBasisLifts_and_essentialSocleSelectedLifts
+      (hasGcdFreeRankThreeBinaryOneLocalCubicFinBasisLifts_of_nonzero_linearSyzygyResidues
+        h3binary)
+      (hasGcdFreeRankThreeEssentialSocleSelectedCubicRestrictionLifts_of_visibleGoodLocalRelation
+        h3essential))
 
 /-- Alternative lower-degree essential boundary.  Instead of the large
 augmented-row cokernel, it asks only that the exact quadratic augmented
