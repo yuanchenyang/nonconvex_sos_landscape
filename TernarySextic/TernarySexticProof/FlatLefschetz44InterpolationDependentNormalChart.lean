@@ -97,7 +97,7 @@ theorem dependentNormalChartRightKernelSyzygy_rows
     simp [quadraticCofactorRowMap, dependentNormalChartCofactors,
       dependentNormalChartRightKernelSyzygy,
       Fin.sum_univ_five, formMul]
-    ring
+    ring_nf
   · apply Subtype.ext
     simp [quadraticCofactorRowMap, dependentNormalChartCofactors,
       dependentNormalChartRightKernelSyzygy,
@@ -115,7 +115,7 @@ theorem dependentNormalChartRightTransverseSyzygy_rows
     simp [quadraticCofactorRowMap, dependentNormalChartCofactors,
       dependentNormalChartRightTransverseSyzygy,
       Fin.sum_univ_five, formMul]
-    ring
+    ring_nf
   · apply Subtype.ext
     simp [quadraticCofactorRowMap, dependentNormalChartCofactors,
       dependentNormalChartRightTransverseSyzygy,

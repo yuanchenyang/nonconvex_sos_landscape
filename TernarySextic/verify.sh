@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$repo_dir"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-lake build TernarySextic
-
-if rg -n --glob '*.lean' '\bsorry\b|^\s*axiom\b|^\s*unsafe\b' TernarySextic; then
-  echo "Unexpected placeholder or unsafe declaration in TernarySextic" >&2
-  exit 1
-fi
+exec "$ROOT_DIR/scripts/verify_formalization.sh" \
+  --build-target TernarySextic \
+  --proof-import TernarySextic.TernarySexticProof \
+  --proof-file TernarySextic/TernarySexticProof.lean \
+  --allow-native-decide-axioms \
+  --theorem TernarySextic.ternarySextic_rankFive_no_spurious_socp

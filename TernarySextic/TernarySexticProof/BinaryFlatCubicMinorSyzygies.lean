@@ -105,7 +105,7 @@ theorem indexedFormMulMap_eq_zero_of_linearQuadratic_decomposition
       e.1 * (∑ i : Fin 5, (a i).1 * (s i).1) +
         q.1 * (∑ i : Fin 5, (b i).1 * (s i).1) by
     simp only [add_mul, Finset.sum_add_distrib, Finset.mul_sum]
-    ring]
+    ring_nf]
   change (∑ i : Fin 5, (a i).1 * (s i).1) = 0 at haVal
   change (∑ i : Fin 5, (b i).1 * (s i).1) = 0 at hbVal
   rw [haVal, hbVal]

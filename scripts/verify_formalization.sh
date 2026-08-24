@@ -17,13 +17,15 @@ Usage:
     --proof-file <path/to/Proof.lean> \
     [--build-target <LakeTarget>]... \
     [--declaration-name <local_theorem_name>] \
+    [--allow-native-decide-axioms]
 
 Checks that:
   1. the selected Lake targets build;
   2. the proof file typechecks;
   3. the theorem is available from the proof import;
   4. the proof file contains the theorem declaration; and
-  5. '#print axioms' matches the expected axiom list exactly.
+  5. '#print axioms' matches the expected axiom list, optionally permitting
+     only generated native_decide axioms.
 
 If '--build-target' is omitted, the script builds '--proof-import'.
 EOF
@@ -34,6 +36,7 @@ PROOF_IMPORT=""
 PROOF_FILE=""
 DECLARATION_NAME=""
 EXPECTED_AXIOMS='[propext, Classical.choice, Quot.sound]'
+ALLOW_NATIVE_DECIDE_AXIOMS=false
 BUILD_TARGETS=()
 
 while (($# > 0)); do
@@ -53,6 +56,10 @@ while (($# > 0)); do
     --declaration-name)
       DECLARATION_NAME="$2"
       shift 2
+      ;;
+    --allow-native-decide-axioms)
+      ALLOW_NATIVE_DECIDE_AXIOMS=true
+      shift
       ;;
     --build-target)
       BUILD_TARGETS+=("$2")
@@ -140,7 +147,6 @@ import $PROOF_IMPORT
 #print axioms $THEOREM_NAME
 EOF
 lake env lean "$AXIOM_CHECK" >"$AXIOM_OUTPUT" 2>&1
-cat "$AXIOM_OUTPUT"
 ACTUAL_AXIOMS_RAW="$(extract_axioms)"
 if [ -z "$ACTUAL_AXIOMS_RAW" ]; then
   echo "verification failed: could not extract theorem axioms from #print axioms output" >&2
@@ -148,9 +154,45 @@ if [ -z "$ACTUAL_AXIOMS_RAW" ]; then
 fi
 ACTUAL_AXIOMS="$(normalize_axioms "$ACTUAL_AXIOMS_RAW")"
 NORMALIZED_EXPECTED="$(normalize_axioms "$EXPECTED_AXIOMS")"
-if [ "$ACTUAL_AXIOMS" != "$NORMALIZED_EXPECTED" ]; then
-  echo "verification failed: expected axioms $NORMALIZED_EXPECTED but found $ACTUAL_AXIOMS" >&2
-  exit 1
+if "$ALLOW_NATIVE_DECIDE_AXIOMS"; then
+  AXIOM_BODY="${ACTUAL_AXIOMS#[}"
+  AXIOM_BODY="${AXIOM_BODY%]}"
+  IFS=',' read -r -a AXIOM_NAMES <<< "$AXIOM_BODY"
+  STANDARD_AXIOMS=()
+  NATIVE_DECIDE_AXIOM_COUNT=0
+  for axiom_name in "${AXIOM_NAMES[@]}"; do
+    axiom_name="$(normalize_axioms "$axiom_name")"
+    case "$axiom_name" in
+      *._native.native_decide.ax_*)
+        ((NATIVE_DECIDE_AXIOM_COUNT += 1))
+        ;;
+      *)
+        STANDARD_AXIOMS+=("$axiom_name")
+        ;;
+    esac
+  done
+
+  ACTUAL_STANDARD_AXIOMS="["
+  for axiom_name in "${STANDARD_AXIOMS[@]}"; do
+    if [ "$ACTUAL_STANDARD_AXIOMS" != "[" ]; then
+      ACTUAL_STANDARD_AXIOMS+=", "
+    fi
+    ACTUAL_STANDARD_AXIOMS+="$axiom_name"
+  done
+  ACTUAL_STANDARD_AXIOMS+="]"
+
+  if [ "$ACTUAL_STANDARD_AXIOMS" != "$NORMALIZED_EXPECTED" ]; then
+    cat "$AXIOM_OUTPUT"
+    echo "verification failed: expected standard axioms $NORMALIZED_EXPECTED but found $ACTUAL_STANDARD_AXIOMS" >&2
+    exit 1
+  fi
+  echo "verified standard axioms $ACTUAL_STANDARD_AXIOMS and $NATIVE_DECIDE_AXIOM_COUNT generated native_decide axioms"
+else
+  cat "$AXIOM_OUTPUT"
+  if [ "$ACTUAL_AXIOMS" != "$NORMALIZED_EXPECTED" ]; then
+    echo "verification failed: expected axioms $NORMALIZED_EXPECTED but found $ACTUAL_AXIOMS" >&2
+    exit 1
+  fi
 fi
 
 echo

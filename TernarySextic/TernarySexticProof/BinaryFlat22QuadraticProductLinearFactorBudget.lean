@@ -508,7 +508,7 @@ theorem flat22_linearFactor_conormalImage_le_two
         rw [hdecomp', formMul_add_left]
         apply Subtype.ext
         simp only [bForm, formMul]
-        ring
+        ring_nf
       have hsplit : formMul (admissiblePointCubics u hu i)
           (fs.2 : Form 2) =
           formMul (admissiblePointCubics u hu i) k +
