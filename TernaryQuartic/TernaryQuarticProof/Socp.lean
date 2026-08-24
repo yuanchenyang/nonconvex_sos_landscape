@@ -1,6 +1,6 @@
 import Mathlib.LinearAlgebra.BilinearForm.Properties
 import Mathlib.LinearAlgebra.QuadraticForm.Basic
-import TernaryQuartic.TernaryQuartic
+import TernaryQuartic.TernaryQuarticDefs
 
 set_option autoImplicit false
 set_option warningAsError true

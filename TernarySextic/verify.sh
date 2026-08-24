@@ -8,5 +8,4 @@ exec "$ROOT_DIR/scripts/verify_formalization.sh" \
   --build-target TernarySextic \
   --proof-import TernarySextic.TernarySexticProof \
   --proof-file TernarySextic/TernarySexticProof.lean \
-  --allow-native-decide-axioms \
   --theorem TernarySextic.ternarySextic_rankFive_no_spurious_socp

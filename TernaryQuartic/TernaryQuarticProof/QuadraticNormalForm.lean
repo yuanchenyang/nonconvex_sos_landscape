@@ -1,5 +1,5 @@
 import Mathlib
-import TernaryQuartic.TernaryQuartic
+import TernaryQuartic.TernaryQuarticDefs
 
 set_option autoImplicit false
 set_option warningAsError true

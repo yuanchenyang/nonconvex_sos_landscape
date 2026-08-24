@@ -1,0 +1,12 @@
+{
+  "challenge_module": "QuaternaryQuartic.QuaternaryQuartic",
+  "solution_module": "QuaternaryQuartic.QuaternaryQuarticProof",
+  "theorem_names": [
+    "QuaternaryQuartic.quaternaryQuartic_rankSeven_no_spurious_socp"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

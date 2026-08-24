@@ -17,12 +17,14 @@ The methodology combines:
 ## Repository Structure
 
 ```
-<Track>/<Track>.lean             - Immutable statement file (read-only) for one proof track
+<Track>/<Track>.lean             - Trusted Comparator theorem statement (with `sorry`)
+<Track>/<Track>Defs.lean         - Shared immutable definitions for challenge and solution
 <Track>/<Track>Proof.lean        - Root import file for that track's final theorem
 <Track>/<Track>Proof/            - Track-local Lean proof modules
+<Track>/comparator.json          - Comparator modules, theorem names, and axiom allowlist
 <Track>/prompt.md                - Track-specific proof task prompt
 <Track>/run.sh                   - Track-specific proof agent launcher
-<Track>/verify.sh                - Track-specific verification wrapper
+<Track>/verify.sh                - Track-specific Comparator launcher
 scripts/                         - Helper scripts (verification harnesses, Vagrant helpers, agent launcher)
 julia/                           - Computational search code (Julia)
 julia/<Track>_explorations/            - Saved experiment scripts, grouped by proof track

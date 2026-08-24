@@ -1,6 +1,6 @@
 import Mathlib.LinearAlgebra.BilinearForm.Properties
 import Mathlib.LinearAlgebra.QuadraticForm.Basic
-import TernarySextic.TernarySextic
+import TernarySextic.TernarySexticDefs
 
 set_option autoImplicit false
 set_option warningAsError true

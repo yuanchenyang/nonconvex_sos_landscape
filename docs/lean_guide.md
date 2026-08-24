@@ -8,16 +8,17 @@ independent of the univariate submodule.
 
 ### Project Layout
 
-- `<Track>/<Track>.lean` — Immutable statement file for one SOS proof track.
+- `<Track>/<Track>.lean` — Trusted Comparator theorem statement, with `sorry`
+  in place of the proof.
+- `<Track>/<Track>Defs.lean` — Shared immutable definitions imported by the
+  challenge and solution modules.
 - `<Track>/<Track>Proof.lean` — Root import file for the track proof; it must
   keep the final theorem declaration targeted by the verification wrapper.
 - `<Track>/<Track>Proof/` — Track-local helper lemmas and proof development.
+- `<Track>/comparator.json` — Comparator configuration for the track.
 - `<Track>/prompt.md` — Track-specific proof prompt and workflow.
-- `<Track>/verify.sh` — Track-specific wrapper around the generic verification
-  harness.
+- `<Track>/verify.sh` — Track-specific Comparator launcher.
 - `<Track>/run.sh` — Track-specific agent launcher.
-- `scripts/verify_formalization.sh` — Generic theorem/proof verification
-  harness.
 - `lakefile.toml` — Lake build configuration (pinned mathlib `v4.29.0`).
 
 Current root tracks include:
@@ -38,47 +39,52 @@ lake build
 
 ### Verification Harness Details
 
+Install `comparator`, `landrun`, and a Lean-version-compatible `lean4export`
+as described in the [Comparator documentation](https://github.com/leanprover/comparator).
+All three binaries should be in `PATH`. Full paths for the sandbox and exporter
+may instead be supplied through `COMPARATOR_LANDRUN` and
+`COMPARATOR_LEAN4EXPORT`; set `COMPARATOR_BIN` to override the Comparator
+executable itself.
+
 Use the project-specific verification scripts for routine workflows:
 
 - `TernaryQuartic/verify.sh` for the completed ternary-quartic target
 - `QuaternaryQuartic/verify.sh` for the quaternary-quartic track
+- `TernarySextic/verify.sh` for the ternary-sextic track
 - `<Track>/verify.sh` for any future track
 
-Track-specific scripts should delegate to the generic harness. The generic
-harness normalizes multi-line `#print axioms` output before comparing it to the
-expected list.
-
-The generic harness can also be used directly for other theorem/proof pairs:
-
-```bash
-./scripts/verify_formalization.sh \
-  --theorem TernaryQuartic.ternaryQuartic_rankFour_no_spurious_socp \
-  --proof-import TernaryQuartic.TernaryQuarticProof \
-  --proof-file TernaryQuartic/TernaryQuarticProof.lean \
-  --build-target TernaryQuartic \
-```
+Each launcher runs Comparator through the documented outer `systemd-run`
+isolation. Comparator independently builds and exports the trusted challenge
+and solution modules, checks that the named declarations have the same
+statement, enforces the JSON axiom allowlist, and replays the solution in the
+Lean kernel.
 
 A track formalization counts as successful only if all of the following hold:
 
 - its track-specific `verify.sh` exits successfully;
-- the selected Lake targets build;
-- the proof file typechecks;
-- the theorem is available from the proof import;
-- the proof file contains the theorem declaration; and
-- the axiom check reports exactly these axioms and no others:
+- Comparator accepts the theorem statement and proof; and
+- the proof uses no axioms outside:
   `propext`, `Classical.choice`, `Quot.sound`.
 
-Statement and root proof files should set `warningAsError = true`, so `sorry`
-is not allowed in a successful formalization.
+Shared-definition and solution files should set `warningAsError = true`, so
+`sorry` is not allowed in a successful solution. The trusted challenge module
+intentionally contains the sorried theorem that Comparator replaces with the
+solution declaration during comparison.
+
+The ternary-sextic proof currently depends on generated `native_decide` axioms,
+which are intentionally absent from its Comparator allowlist. Its Comparator
+check will remain red until those computations are replaced by kernel-checked
+proofs.
 
 ### File-Scope Rules
 
 - For a given track, add new Lean files only inside `<Track>/<Track>Proof/`.
 - Modify `<Track>/<Track>Proof.lean` only as needed to import modules and keep
   the final theorem declaration.
-- Treat `<Track>/<Track>.lean` as the immutable statement file unless the user
+- Treat `<Track>/<Track>.lean` as the immutable challenge module and
+  `<Track>/<Track>Defs.lean` as its shared definitions unless the user
   explicitly asks to change the theorem statement.
-- Treat `scripts/verify_formalization.sh` and `<Track>/verify.sh` as stable
+- Treat `<Track>/comparator.json` and `<Track>/verify.sh` as stable
   verification infrastructure unless explicitly requested to change them.
 - Add `import <Track>.<Track>Proof.<Module>` lines to the root
   `<Track>/<Track>Proof.lean` as needed.
@@ -87,12 +93,14 @@ is not allowed in a successful formalization.
 ### Track Targets
 
 Each track should document its fixed proposition and required theorem name in
-its `prompt.md` and `verify.sh`. Current targets:
+its `prompt.md` and `comparator.json`. Current targets:
 
 - `TernaryQuartic.TernaryQuarticRankFourNoSpuriousSOCP`, proved as
   `TernaryQuartic.ternaryQuartic_rankFour_no_spurious_socp`.
 - `QuaternaryQuartic.QuaternaryQuarticRankSevenNoSpuriousSOCP`, proved as
   `QuaternaryQuartic.quaternaryQuartic_rankSeven_no_spurious_socp`.
+- `TernarySextic.TernarySexticRankFiveNoSpuriousSOCP`, proved as
+  `TernarySextic.ternarySextic_rankFive_no_spurious_socp`.
 
 ## Univariate Lean Reference Project
 

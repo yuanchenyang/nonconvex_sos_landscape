@@ -1,0 +1,12 @@
+{
+  "challenge_module": "TernarySextic.TernarySextic",
+  "solution_module": "TernarySextic.TernarySexticProof",
+  "theorem_names": [
+    "TernarySextic.ternarySextic_rankFive_no_spurious_socp"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

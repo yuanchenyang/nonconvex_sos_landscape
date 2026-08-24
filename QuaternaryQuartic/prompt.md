@@ -27,10 +27,13 @@ See [docs/lean_guide.md](../docs/lean_guide.md) for full build instructions.
 
 - Add new Lean files **only** inside `QuaternaryQuartic/QuaternaryQuarticProof/`. Add `import QuaternaryQuartic.QuaternaryQuarticProof.<Module>` to the root file as needed.
 - You may modify `QuaternaryQuartic/QuaternaryQuarticProof.lean` (root import file).
-- You may **not** modify `QuaternaryQuartic/QuaternaryQuartic.lean`, `scripts/verify_formalization.sh`, or `QuaternaryQuartic/verify.sh`.
+- You may **not** modify `QuaternaryQuartic/QuaternaryQuartic.lean`,
+  `QuaternaryQuartic/QuaternaryQuarticDefs.lean`,
+  `QuaternaryQuartic/comparator.json`, or `QuaternaryQuartic/verify.sh`.
 - Do **not** weaken, rename, or restate `QuaternaryQuarticRankSevenNoSpuriousSOCP`.
 
-Both `.lean` files set `warningAsError = true` — `sorry` is forbidden.
+The shared-definition and solution files set `warningAsError = true` — `sorry`
+is forbidden outside the trusted challenge module.
 
 # Verification
 

@@ -1,0 +1,12 @@
+{
+  "challenge_module": "TernaryQuartic.TernaryQuartic",
+  "solution_module": "TernaryQuartic.TernaryQuarticProof",
+  "theorem_names": [
+    "TernaryQuartic.ternaryQuartic_rankFour_no_spurious_socp"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

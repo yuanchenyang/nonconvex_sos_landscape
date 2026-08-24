@@ -2,7 +2,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Group.Units.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Ring
-import TernarySextic.TernarySextic
+import TernarySextic.TernarySexticDefs
 
 set_option autoImplicit false
 set_option warningAsError true

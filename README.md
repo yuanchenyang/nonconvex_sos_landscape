@@ -156,8 +156,9 @@ Run the ternary-quartic verification harness:
 ./TernaryQuartic/verify.sh
 ```
 
-The harness builds the Lean targets, typechecks the proof file, confirms the
-theorem declaration, and checks that the theorem depends exactly on:
+The script runs [Comparator](https://github.com/leanprover/comparator) in the
+documented `systemd-run` isolation. Comparator checks the proof against the
+trusted challenge statement and permits only:
 
 ```text
 propext, Classical.choice, Quot.sound
